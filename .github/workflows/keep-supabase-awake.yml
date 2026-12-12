@@ -1,0 +1,39 @@
+# Keeps the free-tier Supabase project from being auto-paused for inactivity.
+# Supabase pauses Free plan projects that get too few database requests over 7 days,
+# so this makes one small read-only request a few times a day.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 5,13,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Same public values the app already ships in index.html.
+      SUPABASE_URL: https://lbygdpogkssdxedazwxk.supabase.co
+      SUPABASE_KEY: sb_publishable_rjC9mjWTM9aIIMLTg4Nkgw_DB7tfRmF
+    steps:
+      - name: Read from the database
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 10 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/app_list" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_name":null,"p_pass":null}')
+          echo "HTTP $status"
+          test "$status" = "200"
+
+      - name: Keep this schedule from being disabled
+        # GitHub turns off scheduled workflows in public repos after 60 days
+        # without repository activity; re-enabling the workflow resets that.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-supabase-awake.yml/enable"
