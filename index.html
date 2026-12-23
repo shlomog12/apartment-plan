@@ -70,6 +70,15 @@ button.danger{color:var(--sel)}
 .chk input{width:15px;height:15px;accent-color:var(--accent)}
 .stage{position:relative;min-height:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);user-select:none;-webkit-user-select:none}
 #cv,#ev,#td{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#photo{position:fixed;inset:0;z-index:90;background:#0d1015;color:#eef2f7;display:flex;flex-direction:column}
+#photo[hidden]{display:none}
+.phoview{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#phoCv{max-width:100%;max-height:100%;background:#171c24;border-radius:4px}
+.phobar{height:3px;background:#2a313c}
+#phoBar{height:100%;width:0;background:#8FB0FF;transition:width .3s}
+.phofoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.phofoot button{min-height:44px;background:#1c2430;color:#eef2f7;border-color:#3a4555}
+#phoMsg{flex:1 0 100%;text-align:center;font-size:14px;min-height:20px}
 #td canvas{display:block;width:100%;height:100%;touch-action:none}
 .ovl{position:absolute;display:flex;gap:4px;align-items:center;z-index:3;pointer-events:none}
 .ovl>*{pointer-events:auto} /* the empty parts of a button column must not swallow taps on the plan */
@@ -295,19 +304,6 @@ button.danger{color:var(--sel)}
 .dlg.side .dlg-box{pointer-events:auto;width:min(360px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25)}
 .dlg.side .dlg-box{max-height:calc(100vh - 130px)}
 @media (max-width:760px){.dlg.side{place-items:end center;padding:8px}.dlg.side .dlg-box{max-height:48vh}}
-/* colours panel: a head that stays in view, with ⓘ and × */
-#dlgMat .dlg-box{padding-top:0}
-#dlgMat .mhead{position:sticky;top:0;z-index:2;background:var(--panel);padding-top:12px;margin:0 -14px;padding-inline:14px}
-#dlgMat h2{display:flex;align-items:center;gap:6px;margin:0}
-#dlgMat h2>span:first-child{flex:1}
-#dlgMat .ib{width:30px;height:30px;padding:0;border-radius:50%;font-size:15px;line-height:1}
-#dlgMat .grip{display:none}
-#dlgMat h2{flex-wrap:wrap}
-#dlgMat #matPick{order:5;flex:0 0 100%;display:block}
-.mpick{width:100%}
-.mpick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 0 6px}
-.mpick select{flex:1;min-width:0;font-size:14px;height:34px}
-#matInfo{display:none}
 .mnum{display:inline-flex;align-items:center;gap:6px}
 .stp{display:inline-flex;align-items:center;direction:rtl}
 .stp button{width:26px;height:26px;padding:0;font-size:15px;line-height:1}
@@ -315,30 +311,6 @@ button.danger{color:var(--sel)}
 .stp button:last-child{border-radius:6px 0 0 6px}
 .stp input{width:52px;height:26px;text-align:center;border-radius:0;border-inline:0;-moz-appearance:textfield}
 .stp input::-webkit-outer-spin-button,.stp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-@media (max-width:760px){
-  /* ט1: the panel open: the 3D toolbars step aside and the panel starts lower; drag the grip to resize */
-  .app.matopen #tdTools,.app.v3d.matopen #zoomBox,.app.matopen #pad,.app.matopen .tdmap{display:none!important}
-  #dlgMat.dlg.side .dlg-box{max-height:var(--mh,42vh);transition:max-height .12s}
-  #dlgMat .grip{display:flex;justify-content:center;align-items:center;height:22px;margin-top:-6px;touch-action:none;cursor:ns-resize}
-  #dlgMat .grip i{width:44px;height:5px;border-radius:3px;background:var(--line)}
-  #dlgMat .mhead{padding-top:8px}
-  /* ט2: one picker instead of three rows of room tabs, in the title's place; the explanation after the first time behind ⓘ */
-  #dlgMat h2{flex-wrap:nowrap}
-  #dlgMat h2>span:first-child{display:none}
-  #dlgMat #matPick{order:0;flex:1 1 auto;min-width:0}
-  .mpick{padding:0;font-size:14px}
-  .mpick select{height:44px;font-size:16px}
-  #matInfo{display:inline-block}
-  #dlgMat.seen:not(.hint) .mathint{display:none}
-  #dlgMat .ib{width:40px;height:40px;font-size:18px}
-  /* ט3: finger-sized controls, and 16px text so iOS does not zoom when a field is tapped */
-  #dlgMat .matrow select,#dlgMat .mopts select{font-size:16px;height:40px}
-  #dlgMat .swc{height:40px;font-size:14px;padding:0 12px}
-  #dlgMat .stp button{width:40px;height:40px;font-size:20px}
-  #dlgMat .stp input{width:56px;height:40px;font-size:16px}
-  #dlgMat .mguide summary{min-height:44px;font-size:14px}
-  .mline{gap:8px 10px}
-}
 .mathint{margin:0;font-size:12px;color:var(--muted)}
 .matrow{display:grid;gap:5px;padding:7px 0;border-top:1px solid var(--line)}
 .matrow .mh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
@@ -350,11 +322,6 @@ button.danger{color:var(--sel)}
 .swc i{width:13px;height:13px;border-radius:3px;border:1px solid rgba(0,0,0,.25);display:inline-block}
 .swc input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .swc:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.mtabs{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:4px}
-.mtabs button{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 8px;border-radius:14px}
-.mtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-.mtabs b{color:var(--sel);font-size:10px}
-.mtabs i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-block}
 .mfrom{font-size:12px;color:var(--muted)}
 .mopts{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px}
 .mopts select{font:inherit;font-size:12px;max-width:150px}
@@ -377,10 +344,6 @@ button.danger{color:var(--sel)}
 @media (pointer:coarse){.mguide summary{min-height:44px}}
 .mcuts.warn{color:var(--sel)}
 .lnk{border:none;background:none;padding:0;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
-.mitem{background:var(--paper);border:1px solid var(--line)}
-.mitem{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 10px;margin:4px 0;border-radius:8px;background:color-mix(in srgb,var(--sel) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--sel) 45%,var(--line))}
-.mitem span{font-size:12px;color:var(--muted);flex-basis:100%}
-.mitem b{flex:1;font-size:14px}
 .tdtip{position:fixed;z-index:30;display:none;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;padding:4px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
 .mapply{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
 .mapply .mwhat{margin:0 0 4px;color:var(--muted);font-size:12px;line-height:1.4}
@@ -459,7 +422,6 @@ button.danger{color:var(--sel)}
 @media (max-width:760px){
   .sunbox:not(.only){top:auto;bottom:8px;left:8px;right:8px;width:auto}
   .sundial{width:112px;height:112px}
-  .app.sunopen.v3d #pad,.app.sunopen.v3d .tdmap{display:none!important}
 }
 .mini{position:absolute;z-index:3;bottom:8px;left:8px;width:132px;height:172px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mini svg{width:100%;height:100%;display:block}
@@ -544,6 +506,129 @@ button.danger{color:var(--sel)}
 .pw .txt{flex:1}
 @keyframes hl{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--sel) 45%,transparent)}}
 button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
+/* ---------- 3D view: one row of tools, and panels as sheets ----------
+   #tdTools: the view (three joined buttons), a place for #vPhoto, colours, sun, and a menu with the rest.
+   A tool is <span class="ic">icon</span><span class="lb">label</span><span class="sb">short label for a phone</span>. */
+#tdTools{left:8px;right:8px;max-width:none;flex-wrap:nowrap;z-index:7;gap:6px}
+#tdTools .sb{display:none}
+#tdTools .tl{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.vseg{display:flex}
+.vseg button{border-radius:0;margin-inline-start:-1px}
+.vseg button:first-child{border-radius:0 6px 6px 0;margin:0}
+.vseg button:last-child{border-radius:6px 0 0 6px}
+.tdmore{position:absolute;top:calc(100% + 6px);right:0;width:236px;display:grid;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.tdmore[hidden]{display:none}
+.tdmore button{height:36px;text-align:start;box-shadow:none}
+.tdmore button[hidden]{display:none}
+.tdmore .zr{display:none}
+/* colours panel: a fixed head (rooms, what is edited, kinds of rows) and a body that scrolls */
+#dlgMat .dlg-box{display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;width:min(380px,100%)}
+#dlgMat .mhead{flex:none;padding:8px 12px 0}
+#dlgMat .mbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 12px}
+#dlgMat h2{display:flex;align-items:center;font-size:15px;margin-bottom:6px}
+#dlgMat h2 span{flex:1}
+#dlgMat .ib{flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.grip{display:none}
+.mrooms{display:flex;flex-wrap:wrap;gap:5px}
+.mrooms button{flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:18px;padding:0 10px;font-size:13px}
+.mrooms i{width:15px;height:15px;border-radius:4px;border:1px solid rgba(0,0,0,.3)}
+.mrooms b{width:7px;height:7px;border-radius:50%;background:var(--sel)}
+.mrooms button.on{background:var(--accent);color:var(--paper);border-color:var(--accent);box-shadow:none}
+.mscope{display:flex;align-items:center;gap:6px;min-height:36px;padding-top:6px;font-size:13px}
+.mscope .ms{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mscope small{color:var(--muted);font-size:12px}
+.mscope button{flex:none;font-size:12px;padding:0 8px}
+.mtabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:6px -12px 0;padding:0 12px;border-bottom:1px solid var(--line)}
+.mtabs button{flex:none;border:none;background:none;border-radius:0;padding:0 10px;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;box-shadow:none}
+.mtabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:none;box-shadow:none}
+.mtabs[hidden],.mone[hidden],.matrow[hidden]{display:none}
+.mone{display:flex;padding-top:8px}
+.mone button{flex:1;border-radius:0}
+.mone button:first-child{border-radius:0 6px 6px 0}
+.mone button:last-child{border-radius:6px 0 0 6px;margin-inline-start:-1px}
+#matRows .matrow.first{border-top:none}
+.mathint{padding-top:8px}
+/* samples: a tile of the colour or picture with its name under it */
+#dlgMat .sw{gap:6px}
+#dlgMat .sw button,#dlgMat .swc{flex:none;flex-direction:column;justify-content:flex-start;gap:3px;width:54px;height:62px;padding:3px;font-size:11px;line-height:1.1;text-align:center;overflow:hidden}
+#dlgMat .sw i{width:100%;height:32px;flex:none;border-radius:4px}
+#dlgMat .sw button{white-space:normal}
+@media (min-width:761px){.app.v3d.matopen #zoomBox{right:400px}.app.matopen .toast{left:calc(50% - 195px);max-width:min(520px,calc(100% - 420px))}}
+@media (max-width:760px){
+  #tdTools{top:6px;left:6px;right:6px;gap:4px}
+  #tdTools .lb{display:none}
+  #tdTools .sb{display:block;font-size:10.5px;line-height:1}
+  #tdTools .tl{flex:0 1 48px;min-width:44px;height:46px;padding:0;flex-direction:column;gap:3px;overflow:hidden}
+  #tdTools .tl .ic{font-size:17px;line-height:1.1}
+  .vseg{flex:1 1 auto;min-width:0}
+  .vseg button{flex:1 1 0;min-width:44px;height:46px;padding:0;font-size:12.5px}
+  @media (max-width:385px){.vseg button{font-size:11px}}
+  .tdmore{right:auto;left:0;width:min(250px,100%)}
+  .tdmore button{height:46px;font-size:15px}
+  .tdmore .zr{display:flex;gap:4px}
+  .tdmore .zr button{flex:1;text-align:center;font-size:20px}
+  /* pinch zooms on a phone (and the menu has + and −), so only "fit" stays on the picture */
+  .app.v3d #zoomBox{top:58px;right:6px;left:auto;bottom:auto;transform:none}
+  .app.v3d #zoomBox #zoomIn,.app.v3d #zoomBox #zoomOut{display:none}
+  .app.v3d #zoomBox button{width:44px;height:44px}
+  .app.v3d .verbar{top:58px}
+  .stage:has(#verBar:not([hidden])) #zoomBox{z-index:2}
+  /* an open sheet: the pad and the map step aside; with the sheet folded they stand above it */
+  .app.v3d:is(.matopen,.sunopen):not(.peek) :is(#pad,.tdmap){display:none!important}
+  .app.v3d .pad{bottom:calc(12px + var(--cov,0px))}
+  .app.v3d .tdmap{bottom:calc(12px + var(--cov,0px))}
+  .grip{display:flex;justify-content:center;align-items:center;flex:none;height:24px;margin-bottom:-5px;touch-action:none;cursor:ns-resize}
+  .grip i{width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 60%,var(--line))}
+  #dlgMat.dlg.side{padding:0;place-items:end stretch}
+  #dlgMat.dlg.side .dlg-box{width:100%;height:var(--mh,clamp(240px,38vh,320px));max-height:none;border-radius:14px 14px 0 0;border-width:1px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.28);transition:height .14s}
+  #dlgMat.drag .dlg-box{transition:none}
+  #dlgMat.peek .mbody,#dlgMat.peek .mtabs{display:none}
+  #dlgMat.dlg.side.peek .dlg-box{height:auto;padding-bottom:8px}
+  #dlgMat .mhead{padding-top:0}
+  #dlgMat h2{position:absolute;inset-inline-end:6px;top:19px;margin:0;z-index:1;background:var(--panel);padding-inline-start:6px}
+  #dlgMat h2 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #dlgMat .ib{width:44px;height:44px;border:none;background:none;font-size:24px}
+  #dlgMat .dlg-box{position:relative}
+  .mrooms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px 44px;padding-inline:12px 8px}
+  .mrooms button{height:44px;border-radius:22px;padding:0 13px;font-size:14px}
+  #matScope{touch-action:none;cursor:ns-resize;line-height:44px}
+  .mscope{min-height:44px;padding-top:2px;font-size:14px}
+  .mscope button{height:44px;font-size:13px}
+  .mtabs{margin-top:0}
+  .mtabs button{flex:1 0 auto;height:44px;font-size:14px;padding:0 8px}
+  .mone button{height:44px}
+  #dlgMat .sw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:1px 12px}
+  #dlgMat .sw button,#dlgMat .swc{width:68px;height:68px;font-size:12px}
+  #dlgMat .sw i{height:34px}
+  .matrow{padding:6px 0}
+  .matrow:not(:has(.mh select)){grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline}
+  .matrow:not(:has(.mh select))>:not(.mh,.mfrom){grid-column:1/-1}
+  /* 16px text so iOS does not zoom when a field is tapped */
+  #dlgMat .matrow select,#dlgMat .mopts select{font-size:16px;height:44px}
+  #dlgMat .mfrom .lnk{height:32px;margin-block:-6px;font-size:13px}
+  #dlgMat .stp button{width:44px;height:44px;font-size:20px}
+  #dlgMat .stp input{width:56px;height:44px;font-size:16px}
+  #dlgMat .mguide summary{min-height:44px;font-size:14px}
+  .mline{gap:8px 10px}
+  /* sun: the hour first, then the dial; folded, only the hour is left */
+  .sunbox:not(.only){display:flex;flex-direction:column;left:0;right:0;bottom:0;max-width:none;padding:0 12px 10px;border-radius:14px 14px 0 0;border-width:1px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.28)}
+  .sunbox[hidden]{display:none!important}
+  .sunbox.only .grip{display:none}
+  .sunbox:not(.only) .sunhd{position:absolute;top:19px;inset-inline-end:12px;margin:0}
+  .sunbox:not(.only) .sunhd b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .sunbox:not(.only) .sunhd button{width:44px;height:44px;border:none;background:none;font-size:24px;margin-inline-end:-8px}
+  .sunbox:not(.only) .sunbt{order:2}
+  .sunbox:not(.only) .suntime{margin-top:0;padding-inline-end:40px}
+  .sunbox:not(.only) .sunends{padding:0 88px}
+  .sunbox:not(.only) .suntx label:not(.chk){display:flex;align-items:center;gap:8px}
+  .sunbox:not(.only) .suntx select{flex:1;width:auto;min-width:0}
+  .sunbox:not(.only) .suntime button,.sunbox:not(.only) .suntx select{height:44px}
+  .sunbox:not(.only) .suntime input{height:44px}
+  .sunbox:not(.only) .sunrow{order:3;margin-top:6px}
+  .sunbox:not(.only) .suntx .chk{min-height:36px}
+  .sunbox:not(.only) .sundial{width:104px;height:104px}
+  .app.peek .sunbox:not(.only) :is(.sunrow,.sunends,#sunR){display:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -624,16 +709,23 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
       <label class="chk" for="elGrid"><input id="elGrid" type="checkbox">הצג רשת</label>
     </div>
     <div class="ovl tr" id="tdTools" hidden>
-      <button id="vOrbit" type="button" class="on">מבחוץ</button>
-      <button id="vTop" type="button">מלמעלה</button>
-      <button id="vIn" type="button">מבפנים</button>
-      <button id="vPts" type="button" class="on" hidden title="הצג או הסתר את נקודות החשמל">⚡ חשמל</button>
-      <button id="vPlumb" type="button" class="on" hidden title="הצג או הסתר את נקודות האינסטלציה">💧 אינסטלציה</button>
-      <button id="vDoors" type="button" class="on" title="פתיחה או סגירה של כל הדלתות. אפשר גם ללחוץ על דלת אחת">🚪 דלתות פתוחות</button>
-      <button id="vMat" type="button" title="צבע לקירות, לאלומיניום, לדלתות ולמטבח, וסוג וצבע לרצפה">🎨 צבעים וחומרים</button>
-      <button id="vSun" type="button" title="איפה הצפון, והשמש לפי תאריך ושעה">☀ שמש וצפון</button>
-      <button id="vDecor" type="button" title="וילונות, תמונות ועציצים להמחשה. הם לא חלק מהתוכנית">🪴 נוי</button>
-      <button id="vPng" type="button">שמור תמונה</button>
+      <div class="vseg" role="group" aria-label="מאיפה מסתכלים">
+        <button id="vOrbit" type="button" class="on">מבחוץ</button>
+        <button id="vTop" type="button">מלמעלה</button>
+        <button id="vIn" type="button">מבפנים</button>
+      </div>
+      <button id="vPhoto" type="button" class="tl pri" aria-label="תמונה ריאליסטית" title="תמונה אחת באיכות של צילום, מהמקום שבו אתם עומדים"><span class="ic">📷</span><span class="lb">תמונה ריאליסטית</span><span class="sb">תמונה</span></button>
+      <button id="vMat" type="button" class="tl" aria-label="צבעים וחומרים" title="צבע וריצוף לכל הבית או לכל חדר בנפרד"><span class="ic">🎨</span><span class="lb">צבעים וחומרים</span><span class="sb">עיצוב</span></button>
+      <button id="vSun" type="button" class="tl" aria-label="שמש וצפון" title="איפה הצפון, והשמש לפי תאריך ושעה"><span class="ic">☀</span><span class="lb">שמש וצפון</span><span class="sb">שמש</span></button>
+      <button id="vMore" type="button" class="tl" aria-label="עוד" aria-expanded="false" aria-controls="tdMore" title="דלתות, נוי, שכבות ושמירת תמונה"><span class="ic">⋯</span><span class="lb">עוד</span><span class="sb">עוד</span></button>
+      <div class="tdmore" id="tdMore" role="group" aria-label="עוד" hidden>
+        <button id="vDoors" type="button" class="on" title="פתיחה או סגירה של כל הדלתות. אפשר גם ללחוץ על דלת אחת">🚪 דלתות פתוחות</button>
+        <button id="vDecor" type="button" title="וילונות, תמונות ועציצים להמחשה. הם לא חלק מהתוכנית">🪴 נוי</button>
+        <button id="vPts" type="button" class="on" hidden title="הצג או הסתר את נקודות החשמל">⚡ חשמל</button>
+        <button id="vPlumb" type="button" class="on" hidden title="הצג או הסתר את נקודות האינסטלציה">💧 אינסטלציה</button>
+        <button id="vPng" type="button">💾 שמור תמונה</button>
+        <div class="zr"><button id="vZout" type="button" aria-label="הקטן">−</button><button id="vZin" type="button" aria-label="הגדל">+</button></div>
+      </div>
     </div>
     <div class="pad" id="pad" hidden>
       <button type="button" data-k="ArrowUp" aria-label="קדימה" title="קדימה">▲</button>
@@ -644,6 +736,7 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
     <div class="mini" id="mini" hidden></div>
     <button id="northBtn" class="northbtn" type="button" aria-label="כיוון הצפון" title="כיוון הצפון. לחצו כדי לסובב"></button>
     <div class="sunbox only" id="sunBox" role="group" aria-label="שמש וצפון" hidden>
+      <div class="grip" id="sunGrip" role="button" tabindex="0" aria-label="קיפול או פתיחה של החלונית"><i></i></div>
       <div class="sunhd"><b class="s3">☀ שמש וצפון</b><b class="s2">כיוון הצפון</b><button id="sunX" type="button" aria-label="סגור" title="סגור (Esc)">×</button></div>
       <div class="sunrow">
         <div class="sundial" id="sunDial" role="slider" tabindex="0" aria-label="כיוון הצפון" aria-valuemin="0" aria-valuemax="359"></div>
@@ -653,7 +746,7 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
           <label class="s3 chk"><input id="sunLamp" type="checkbox"> מנורות דולקות</label>
         </div>
       </div>
-      <div class="s3">
+      <div class="s3 sunbt">
         <div class="suntime"><button id="sunPlay" type="button">▶ הרץ יום</button><input id="sunT" type="range" step="5" dir="ltr" aria-label="שעה"><output id="sunH" for="sunT"></output></div>
         <div class="sunends" dir="ltr"><span id="sunRise" dir="rtl"></span><span id="sunSet" dir="rtl"></span></div>
         <div id="sunR" role="status"></div>
@@ -699,11 +792,11 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
       <ul>
         <li>גרירה מסובבת, וגלגלת או צביטה מקרבות. <b>מבחוץ</b>, <b>מלמעלה</b> או <b>מבפנים</b>.</li>
         <li>במבט מבפנים: לחיצה על הרצפה הולכת לשם, והמפה הקטנה מראה איפה אתם. קירות עוצרים, דלתות לא.</li>
-        <li>לחיצה על דלת פותחת או סוגרת אותה, ו־<b>🚪</b> עושה זאת לכולן. <b>שמור תמונה</b> שומר את מה שרואים.</li>
+        <li>לחיצה על דלת פותחת או סוגרת אותה, ו־<b>🚪</b> עושה זאת לכולן. הכפתור הזה, וגם <b>שמור תמונה</b>, בתפריט <b>⋯ עוד</b>.</li>
       </ul>
       <h3>🎨 צבעים וריצוף</h3>
       <ul>
-        <li>בהדמיה: <b>🎨 צבעים וחומרים</b>. ב<b>"עורכים:"</b> בוחרים את כל הבית או חדר אחד. כשהפנל פתוח, לחיצה בהדמיה על קיר, דלת, חלון או נישה צובעת רק אותם. במחשב, מעבר עם העכבר מראה מה ייבחר.</li>
+        <li>בהדמיה: <b>🎨 צבעים וחומרים</b>. בשורה העליונה בוחרים את כל הבית או חדר אחד, כך שלכל חדר יכול להיות ריצוף משלו. כשהחלונית פתוחה, לחיצה בהדמיה על רצפה או קיר בוחרת את החדר, ולחיצה על דלת, חלון או נישה בוחרת רק אותם. במחשב, מעבר עם העכבר מראה מה ייבחר.</li>
         <li>רצפה: חלקה, פרקט, דמוי קרמיקה או בטון, עם גודל, פריסה ורובה. ב<b>📏 הנחיות לרצף</b> רואים איפה יהיו החיתוכים, ו<b>✨ התאם אוטומטית</b> מתקן חיתוך צר.</li>
         <li><b>📋 החל גם על…</b> מעתיק את ההגדרות של חדר לחדרים אחרים (יש קיצורים: חדרים רטובים, יבשים, הכל).</li>
         <li>אפשר גם להגיע מהתוכנית: בחלון של חדר, <b>🎨 ריצוף וצבעים</b>.</li>
@@ -913,7 +1006,13 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
       <div class="row"><button id="thSend" type="button" class="pri">שלח תגובה</button><button id="thRes" type="button"></button><button id="thGo" type="button">🎯 הצג בתוכנית</button><button id="thClose" type="button">סגור</button></div>
     </div>
   </div>
-  <div class="dlg sheet" id="dlgExp" hidden>
+  <div id="photo" role="dialog" aria-modal="true" aria-label="תמונה ריאליסטית" hidden>
+  <div class="phoview"><canvas id="phoCv"></canvas></div>
+  <div class="phobar"><div id="phoBar"></div></div>
+  <div class="phofoot"><div id="phoMsg" role="status"></div>
+    <button id="phoSave" type="button">💾 שמור</button><button id="phoShare" type="button">📤 שתף</button><button id="phoTurn" type="button">↕ לגובה</button><button id="phoX" type="button">✕ חזרה לדירה</button></div>
+</div>
+<div class="dlg sheet" id="dlgExp" hidden>
     <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="expTitle">
       <h2 id="expTitle">⬇ ייצוא PDF</h2>
       <p class="sub">בחרו מה ייכנס לקובץ. יוצא קובץ אחד, עמוד לכל נושא. המידות מחושבות לבד מהמצב העדכני של התוכנית.</p>
@@ -977,12 +1076,17 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
   <div class="dlg side" id="dlgMat" hidden>
     <div class="dlg-box" role="dialog" aria-labelledby="matTitle">
       <div class="mhead">
-        <div class="grip" id="matGrip" role="button" tabindex="0" aria-label="הגדלה או הקטנה של החלונית" title="גררו או לחצו כדי להגדיל או להקטין"><i></i></div>
-        <h2 id="matTitle"><span>🎨 צבעים וחומרים</span><span id="matPick"></span><button type="button" id="matInfo" class="ib" aria-label="הסבר" title="הסבר" aria-expanded="false">ⓘ</button><button type="button" id="matX" class="ib" aria-label="סגור" title="סגור (Esc)">×</button></h2>
+        <div class="grip" id="matGrip" role="button" tabindex="0" aria-label="קיפול או פתיחה של החלונית" title="לחיצה מקפלת, גרירה משנה גובה"><i></i></div>
+        <h2 id="matTitle"><span>🎨 צבעים וחומרים</span><button type="button" id="matX" class="ib" aria-label="סגור" title="סגור (Esc)">×</button></h2>
+        <div class="mrooms" id="matPick" role="group" aria-label="מה עורכים: כל הבית או חדר אחד"></div>
+        <div class="mscope"><span class="ms" id="matScope" aria-live="polite"></span><button type="button" id="matApplyBtn">📋 החל גם על…</button><button id="matReset" type="button">איפוס</button></div>
+        <div class="mtabs" id="matTabs" role="group" aria-label="מה צובעים"></div>
       </div>
-      <p class="mathint">בוחרים לכל הבית, ואפשר לשנות חדר אחד. השליכט החיצוני נמצא בלשונית כל הבית. כשהחלונית פתוחה, לחיצה בהדמיה על רצפה, קיר, דלת או חלון בוחרת אותם.</p>
-      <div id="matRows"></div>
-      <div class="row"><button id="matReset" type="button">חזרה לברירת המחדל</button><span style="flex:1"></span><button id="matClose" type="button" class="pri">סגור</button></div>
+      <div class="mbody" id="matBody">
+        <div class="mone" id="matOne" hidden></div>
+        <div id="matRows"></div>
+        <p class="mathint" id="matHint"></p>
+      </div>
     </div>
   </div>
   <div class="dlg" id="dlgConfirm" hidden>
@@ -2752,7 +2856,7 @@ function grainU(k){
 /* lay the grain on a material by position in the flat, so it has its real size on every piece, whatever its shape */
 function grain(m,kind,k){
   var G=GRAIN[kind],u=grainU(kind),st={value:G.s*(k===undefined?1:k)},b={value:G.b},z={value:1/G.size};
-  m.extensions={derivatives:true};
+  m.extensions={derivatives:true};m.userData.gr=[kind,k===undefined?1:k];
   m.onBeforeCompile=function(sh){
     sh.uniforms.grT=u;sh.uniforms.grS=st;sh.uniforms.grB=b;sh.uniforms.grZ=z;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGp,vGn;')
@@ -4869,8 +4973,9 @@ function sunSync(){
   $('sunR').textContent=t;
 }
 function sunShow(v){
-  if(v&&!$('dlgMat').hidden)closeMat();
+  if(v){tdMore(false);if(!$('dlgMat').hidden)closeMat();}
   $('sunBox').hidden=!v;$('app').classList.toggle('sunopen',v);$('vSun').classList.toggle('on',v);if(!v)SUN.play=false;
+  sheetSet('mid');
   sunSync();sunApply();
 }
 /* turning the dial; one turn is one step to undo */
@@ -5403,6 +5508,8 @@ function artTex(n,wide,ratio){
   else{x.fillStyle=P[2];x.fillRect(W*.18,H*.2,W*.36,H*.42);x.fillStyle=P[1];x.beginPath();x.arc(W*.6,H*.6,W*.2,0,7);x.fill();x.fillStyle=P[3];x.fillRect(W*.48,H*.24,W*.05,H*.55);}
   x.restore();return new THREE.CanvasTexture(c);
 }
+/* lets part of the light through (used in the realistic photo) */
+function sheer(m,k){m.userData.sheer=k;return m;}
 /* blinds over a window: folded cloth, a roller, or wooden slats. Local x along the wall, z out of it */
 function blind(k,o,yt,mat,rod){
   var K=kit3d(),W=o.w+8,Hh=yt-(o.sl-4),i;
@@ -5427,7 +5534,7 @@ function tdDecor(MT){
   function place(K,x,y,ry,flat){var g=K.group();g.position.set(x/100,0,y/100);g.rotation.y=ry;g.userData.flat=flat;F.add(g);return g;}
   function cmat(k,c){
     var q=k+c;if(CM[q])return CM[q];var x=k==='venet'?{roughness:.5,tex:'wood',texK:woodK(c)}:{tex:'fabric',side:THREE.DoubleSide};
-    if(k==='sheer'){x.transparent=true;x.opacity=.62;x.texK=.5;}return CM[q]=m3(hexN(c),x);
+    if(k==='sheer'){x.transparent=true;x.opacity=.62;x.texK=.5;}var mt=m3(hexN(c),x);return CM[q]=k==='venet'?mt:sheer(mt,k==='sheer'?.7:.4);
   }
   /* curtains on windows to the outside, except in kitchens and wet rooms; a room that chose its own has them anyway */
   opens.forEach(function(o){
@@ -5499,6 +5606,263 @@ function tdDecor(MT){
   });
 }
 
+/* ---------- a realistic photo of the current view ----------
+   Follows light rays through the real triangles of the flat, many per pixel, and shows the picture as it clears up.
+   Light from windows, lamps and the sun is aimed at directly; after the first bounce the grid of bounced light is
+   used, so it settles in far fewer rays than following every bounce. */
+/* all visible triangles in world space, with a tree of boxes over them */
+function phScene(){
+  var P=[],MI=[],mats=[],maps=[],gk=[],mid=new Map(),n=0,v=new THREE.Vector3(),q=new THREE.Vector3(),nm=new THREE.Matrix3();
+  function mat(m){
+    if(mid.has(m))return mid.get(m);
+    var id=mats.length,layer=-1,mir=m.userData.mirror,im=!mir&&m.map&&m.map.image;
+    if(im&&im.width){layer=maps.indexOf(im);if(layer<0&&maps.length<40){layer=maps.length;maps.push(im);}}
+    var gr=m.userData.gr;if(gr&&gk.indexOf(gr[0])<0){if(gk.length<6)gk.push(gr[0]);else gr=null;}var g=gr?GRAIN[gr[0]]:null,e=m.emissive&&m.emissiveIntensity>0?m.emissive.clone().multiplyScalar(m.emissiveIntensity):new THREE.Color(0),em=Math.max(e.r,e.g,e.b)>.25;
+    var fl=em?2:m.userData.sheer?3:m.transparent&&m.opacity<.6?1:0;
+    mats.push([mir?.9:m.color.r,mir?.92:m.color.g,mir?.91:m.color.b,mir?.03:m.roughness,e.r,e.g,e.b,mir?1:m.metalness,g?gk.indexOf(gr[0])+1:0,g?g.s*gr[1]:0,g?g.b:0,g?1/g.size:1,layer,m.userData.sheer||0,m.bumpMap?1:0,0]);
+    mid.set(m,[id,fl]);return mid.get(m);
+  }
+  var root=T.root;root.updateMatrixWorld(true);
+  (function go(o){
+    if(!o.visible||o===T.pins)return;
+    if(o.isMesh&&o.material){
+      var g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ix=g.index,M=[].concat(o.material),cnt=ix?ix.count:pa.count,G=Array.isArray(o.material)?g.groups:[{start:0,count:cnt,materialIndex:0}];
+      nm.getNormalMatrix(o.matrixWorld);
+      G.forEach(function(s){
+        var m=M[s.materialIndex];if(!m||!m.visible||m.colorWrite===false||!m.isMeshStandardMaterial)return;var w=mat(m);
+        for(var i=s.start;i+2<Math.min(cnt,s.start+s.count);i+=3){
+          var t=[];
+          for(var k=0;k<3;k++){var a=ix?ix.getX(i+k):i+k;v.fromBufferAttribute(pa,a).applyMatrix4(o.matrixWorld);q.fromBufferAttribute(na,a).applyMatrix3(nm).normalize();t.push(v.x,v.y,v.z,q.x,q.y,q.z,ua?ua.getX(a):0,ua?ua.getY(a):0);}
+          P.push(t);MI.push(w);n++;
+        }
+      });
+    }
+    o.children.forEach(go);
+  })(root);
+  /* the tree */
+  var B=new Float32Array(n*6),C=new Float32Array(n*3),id=new Uint32Array(n),i,k,a;
+  for(i=0;i<n;i++){id[i]=i;t=P[i];for(a=0;a<3;a++){var lo=Math.min(t[a],t[8+a],t[16+a]),hi=Math.max(t[a],t[8+a],t[16+a]);B[i*6+a]=lo;B[i*6+3+a]=hi;C[i*3+a]=(lo+hi)/2;}}
+  var N=new Float32Array(Math.max(1,2*n)*8),nn=1,st=[[0,0,n,0]],NB=12,t;
+  while(st.length){
+    var s=st.pop(),at=s[0]*8,b=s[1],e=s[2],bx=[1e9,1e9,1e9,-1e9,-1e9,-1e9],cb=[1e9,1e9,1e9,-1e9,-1e9,-1e9];
+    for(i=b;i<e;i++){k=id[i];for(a=0;a<3;a++){bx[a]=Math.min(bx[a],B[k*6+a]);bx[a+3]=Math.max(bx[a+3],B[k*6+3+a]);cb[a]=Math.min(cb[a],C[k*3+a]);cb[a+3]=Math.max(cb[a+3],C[k*3+a]);}}
+    for(a=0;a<3;a++){N[at+a]=bx[a]-1e-5;N[at+4+a]=bx[a+3]+1e-5;}
+    var best=1e30,bA=-1,bS=0;
+    if(e-b>3&&s[3]<26)for(a=0;a<3;a++){
+      var w0=cb[a+3]-cb[a];if(w0<1e-6)continue;
+      var bn=new Float64Array(NB*7);for(k=0;k<NB;k++)for(var j=0;j<3;j++){bn[k*7+j]=1e9;bn[k*7+3+j]=-1e9;}
+      for(i=b;i<e;i++){k=id[i];var q0=Math.min(NB-1,(C[k*3+a]-cb[a])/w0*NB|0)*7;bn[q0+6]++;for(j=0;j<3;j++){if(B[k*6+j]<bn[q0+j])bn[q0+j]=B[k*6+j];if(B[k*6+3+j]>bn[q0+3+j])bn[q0+3+j]=B[k*6+3+j];}}
+      var R=[],r=[1e9,1e9,1e9,-1e9,-1e9,-1e9,0],ar=function(x){var d=x[3]-x[0],f=x[4]-x[1],g=x[5]-x[2];return x[6]?(d*f+f*g+g*d)*x[6]:0;},add=function(x,k){for(var j=0;j<3;j++){x[j]=Math.min(x[j],bn[k*7+j]);x[3+j]=Math.max(x[3+j],bn[k*7+3+j]);}x[6]+=bn[k*7+6];};
+      for(k=NB-1;k>0;k--){add(r,k);R[k]=ar(r);}
+      r=[1e9,1e9,1e9,-1e9,-1e9,-1e9,0];for(k=0;k<NB-1;k++){add(r,k);var c=ar(r)+R[k+1];if(r[6]&&r[6]<e-b&&c<best){best=c;bA=a;bS=k;}}
+    }
+    if(bA<0){N[at+3]=b;N[at+7]=e-b;continue;}
+    var lo2=b,hi2=e-1,w1=cb[bA+3]-cb[bA];
+    while(lo2<=hi2){if(Math.min(NB-1,(C[id[lo2]*3+bA]-cb[bA])/w1*NB|0)<=bS)lo2++;else{var x=id[lo2];id[lo2]=id[hi2];id[hi2--]=x;}}
+    N[at+3]=nn;N[at+7]=0;st.push([nn,b,lo2,s[3]+1],[nn+1,lo2,e,s[3]+1]);nn+=2;
+  }
+  var W=1024,hT=Math.ceil(n*3/W)||1,A=new Float32Array(W*hT*4),D=new Float32Array(W*hT*4);
+  for(i=0;i<n;i++){
+    t=P[id[i]];var m=MI[id[i]],o=i*12;
+    for(a=0;a<3;a++){A[o+a]=t[a];A[o+4+a]=t[8+a]-t[a];A[o+8+a]=t[16+a]-t[a];}A[o+3]=m[0];A[o+7]=m[1];
+    for(k=0;k<3;k++){var nx=t[k*8+3],ny=t[k*8+4],nz=t[k*8+5],l=Math.abs(nx)+Math.abs(ny)+Math.abs(nz)||1;nx/=l;ny/=l;if(nz<0){var ox=nx;nx=(1-Math.abs(ny))*(ox<0?-1:1);ny=(1-Math.abs(ox))*(ny<0?-1:1);}D[o+k*4]=nx;D[o+k*4+1]=ny;D[o+k*4+2]=t[k*8+6];D[o+k*4+3]=t[k*8+7];}
+  }
+  function tex(d,w,h){var x=new THREE.DataTexture(d,w,h,THREE.RGBAFormat,THREE.FloatType);x.needsUpdate=true;return x;}
+  var hN=Math.ceil(nn*2/W),Nd=new Float32Array(W*hN*4);Nd.set(N.subarray(0,nn*8));
+  var Md=new Float32Array(mats.length*16);mats.forEach(function(q,i){Md.set(q,i*16);});
+  /* pictures (floors, prints) as one stack */
+  var S=maps.length>12?512:1024,L=Math.max(1,maps.length),pix=new Uint8Array(S*S*4*L),cv=document.createElement('canvas');cv.width=cv.height=S;var cx=cv.getContext('2d',{willReadFrequently:true});
+  maps.forEach(function(im,i){cx.drawImage(im,0,0,S,S);pix.set(cx.getImageData(0,0,S,S).data,i*S*S*4);});
+  var ar2=new THREE.DataTexture2DArray(pix,S,S,L);ar2.format=THREE.RGBAFormat;ar2.type=THREE.UnsignedByteType;ar2.wrapS=ar2.wrapT=THREE.RepeatWrapping;ar2.magFilter=THREE.LinearFilter;ar2.minFilter=THREE.LinearMipmapLinearFilter;ar2.generateMipmaps=true;ar2.needsUpdate=true;
+  return {tri:tex(A,W,hT),nor:tex(D,W,hT),node:tex(Nd,W,hN),mat:tex(Md,mats.length*4,1),maps:ar2,gk:gk,n:n,nn:nn};
+}
+var PH_FS=[
+'precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;precision highp sampler2DArray;',
+'uniform sampler2D tri,nor,node,matT,prev,g1,g2,g3,g4,g5,g6;uniform sampler2DArray maps;uniform vec2 res;uniform int frame,mode;uniform vec3 cam,cx,cy,cz;uniform vec4 lens;',
+'uniform int nWin,nLamp;uniform vec4 win[36];uniform vec4 lamp[24];uniform vec3 lampC,sunD,sunC,skyL,groundL,viewK;uniform float day;out vec4 outC;',
+'const float PI=3.14159265;uint sd;',
+'uint pcg(){sd=sd*747796405u+2891336453u;uint w=((sd>>((sd>>28u)+4u))^sd)*277803737u;return(w>>22u)^w;}float rnd(){return float(pcg()>>8u)/16777216.;}',
+/* the first few choices of a path are spread evenly over the frames, which clears noise faster than plain chance */
+'uint px0;int dm;float sq(){if(dm>11)return rnd();float al[12]=float[12](.7548777,.5698403,.4142136,.7320508,.2360680,.6457513,.3166248,.6055513,.1231056,.3588989,.7958315,.3851648);uint h=px0+uint(dm)*0x9E3779B9u;h^=h>>16;h*=0x7feb352du;h^=h>>15;h*=0x846ca68bu;h^=h>>16;return fract(float(h>>8u)/16777216.+float(dm<2?frame%12:frame)*al[dm++]);}',
+'@SKY@',
+'vec4 tx(sampler2D t,int i){return texelFetch(t,ivec2(i&1023,i>>10),0);}',
+'float bx(int i,vec3 o,vec3 v,float far){vec3 a=(tx(node,i*2).xyz-o)*v,b=(tx(node,i*2+1).xyz-o)*v,m=min(a,b),x=max(a,b);float n=max(max(m.x,m.y),max(m.z,0.)),f=min(min(x.x,x.y),min(x.z,far));return n<=f?n:1e9;}',
+/* nearest triangle; with any set, the share of light that gets through before far */
+'int hT;vec2 hU;float hD;',
+'float shoot(vec3 o,vec3 d,float far,bool any){vec3 v=1./(d+vec3(equal(d,vec3(0.)))*1e-9);int st[28],sp=0,n=0;hT=-1;hD=far;float tr=1.;',
+' for(int g=0;g<900;g++){vec4 A=tx(node,n*2),B=tx(node,n*2+1);bool pop=true;',
+'  if(B.w>0.){int s=int(A.w),e=s+int(B.w);for(int i=s;i<e;i++){vec4 p=tx(tri,i*3),a=tx(tri,i*3+1),b=tx(tri,i*3+2);vec3 q=cross(d,b.xyz);float dt=dot(a.xyz,q);if(abs(dt)<1e-12)continue;float f=1./dt;vec3 s2=o-p.xyz;float u=f*dot(s2,q);if(u<0.||u>1.)continue;vec3 r=cross(s2,a.xyz);float w=f*dot(d,r);if(w<0.||u+w>1.)continue;float t=f*dot(b.xyz,r);if(t<=1e-5||t>=hD)continue;',
+'    if(any){if(a.w<.5)return 0.;if(a.w>2.5)tr*=.45;else if(a.w<1.5)tr*=.92;}else{hD=t;hT=i;hU=vec2(u,w);}}}',
+'  else{int l=int(A.w);float a=bx(l,o,v,hD),b=bx(l+1,o,v,hD);if(a<1e8||b<1e8){pop=false;if(a<=b){n=l;if(b<1e8&&sp<28)st[sp++]=l+1;}else{n=l+1;if(a<1e8&&sp<28)st[sp++]=l;}}}',
+'  if(pop){if(sp==0)break;n=st[--sp];}}return tr;}',
+'vec3 oct(vec2 e){vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x<0.?-1.:1.,n.y<0.?-1.:1.);return normalize(n);}',
+'mat3 frm(vec3 n){float s=n.z<0.?-1.:1.,a=-1./(s+n.z),b=n.x*n.y*a;return mat3(vec3(1.+s*n.x*n.x*a,s*b,-s*n.x),vec3(b,s+n.y*n.y*a,-n.y),n);}',
+'vec3 cosd(vec3 n){float r=sqrt(sq()),t=6.2831853*sq();return normalize(frm(n)*vec3(r*cos(t),r*sin(t),sqrt(max(0.,1.-r*r))));}',
+'float gt(int k,vec2 u,float l){return(k==1?textureLod(g1,u,l):k==2?textureLod(g2,u,l):k==3?textureLod(g3,u,l):k==4?textureLod(g4,u,l):k==5?textureLod(g5,u,l):textureLod(g6,u,l)).r;}',
+/* what is at the hit: place, normals, colour */
+'struct Hit{vec3 p,n,g,c,e;float r,m,s;int f;};',
+'Hit look(vec3 o,vec3 d,float lod){Hit h;int i=hT*3;vec4 p=tx(tri,i),a=tx(tri,i+1),b=tx(tri,i+2),x=tx(nor,i),y=tx(nor,i+1),z=tx(nor,i+2);float w=1.-hU.x-hU.y;h.p=p.xyz+a.xyz*hU.x+b.xyz*hU.y;h.g=normalize(cross(a.xyz,b.xyz));h.n=normalize(oct(x.xy)*w+oct(y.xy)*hU.x+oct(z.xy)*hU.y);',
+' if(dot(h.g,h.n)<0.)h.g=-h.g;vec3 fn=h.n;if(dot(h.g,d)>0.){h.g=-h.g;h.n=-h.n;}if(dot(h.n,d)>-.02)h.n=normalize(h.n-d*(dot(h.n,d)+.02));int m=int(p.w)*4;h.f=int(a.w+.5);vec4 A=texelFetch(matT,ivec2(m,0),0),B=texelFetch(matT,ivec2(m+1,0),0),C=texelFetch(matT,ivec2(m+2,0),0),D=texelFetch(matT,ivec2(m+3,0),0);',
+' h.c=A.rgb;h.r=A.w;h.e=B.rgb;h.m=B.w;h.s=D.y;vec2 uv=x.zw*w+y.zw*hU.x+z.zw*hU.y;',
+' if(D.x>-.5){vec2 q=vec2(uv.x,1.-uv.y);vec3 t=textureLod(maps,vec3(q,D.x),lod).rgb;h.c*=pow(t,vec3(2.2));',
+'  if(D.z>.5&&lod<1.){float l=dot(t,vec3(.333));vec2 e=vec2(1./512.,0.);float gx=dot(textureLod(maps,vec3(q+e.xy,D.x),1.).rgb,vec3(.333))-l,gy=dot(textureLod(maps,vec3(q+e.yx,D.x),1.).rgb,vec3(.333))-l;h.n=normalize(h.n-(vec3(1,0,0)*gx+vec3(0,0,1)*gy)*.07*step(.9,h.n.y));h.r*=1.15-.3*l;}}',
+' if(C.x>.5){int k=int(C.x+.5);vec3 q=abs(h.g);vec2 u=(q.y>q.x&&q.y>q.z?h.p.xz:q.x>q.z?h.p.zy:h.p.xy)*C.w;float g=gt(k,u,lod)-.502;h.c*=1.+g*2.*C.y;h.r*=1.-g*.5;',
+'  if(C.z>0.&&lod<1.){float e=1./700.;vec3 U=q.x>q.y&&q.x>q.z?vec3(0,0,1):vec3(1,0,0),V=q.y>q.x&&q.y>q.z?vec3(0,0,1):vec3(0,1,0);float gx=gt(k,u+vec2(e,0),.5)-g-.502,gy=gt(k,u+vec2(0,e),.5)-g-.502;h.n=normalize(h.n-(U*gx+V*gy)*C.z*C.w/e);}}',
+/* nothing is perfectly even: large surfaces wave a little and are not equally polished */
+' if(lod<1.&&h.r<.7&&h.m<.5){vec3 q=h.p*2.3;h.n=normalize(h.n+(vec3(ns(q.xz+q.y),ns(q.yx+7.+q.z),ns(q.zy+3.+q.x))-.5)*.006);h.r*=.88+.3*ns(h.p.xz*3.1+h.p.y*2.);}',
+' h.c=clamp(h.c,0.,.95);h.r=clamp(h.r,.03,1.);return h;}',
+'float D2(float c,float a){float k=c*c*(a*a-1.)+1.;return a*a/(PI*k*k);}',
+'vec3 sunAtP(vec3 p,vec3 g,vec3 n){float c=dot(n,sunD);if(c<=0.||dot(g,sunD)<=0.||sunC.r<=0.)return vec3(0.);float r=.011*sqrt(rnd()),t=6.2831853*rnd();mat3 F=frm(sunD);vec3 d=normalize(sunD+F[0]*r*cos(t)+F[1]*r*sin(t));return sunC*c*shoot(p+g*3e-4,d,200.,true);}',
+/* one of the windows and one of the lamps, chosen by how much they may give */
+'vec3 winAt(vec3 p,vec3 g,vec3 n){float w[12],s=0.;for(int i=0;i<nWin;i++){vec4 a=win[i*3],b=win[i*3+1];vec3 d=a.xyz-p;float l=dot(d,d);w[i]=a.w*b.w*(abs(dot(d,b.xyz))+.1*sqrt(l))/(l*sqrt(l)+.2)*(dot(d,n)>-max(a.w,b.w)*.6?1.:0.);s+=w[i];}if(s<=0.)return vec3(0.);float r=sq()*s;int k=0;for(int i=0;i<nWin;i++){k=i;r-=w[i];if(r<=0.)break;}',
+' vec4 a=win[k*3],b=win[k*3+1];vec3 q=a.xyz+vec3(b.z,0,-b.x)*(sq()-.5)*a.w+vec3(0,1,0)*(sq()-.5)*b.w,d=q-p;float l2=dot(d,d),l=sqrt(l2);d/=l;float c=dot(n,d);if(c<=0.||dot(g,d)<=0.)return vec3(0.);float f=min(c*abs(dot(d,b.xyz))*a.w*b.w/(l2*PI)*s/w[k],12.);return f*mix(groundL,skyL,smoothstep(-.12,.12,d.y))*shoot(p+g*3e-4,d,l+3.,true);}',
+'vec3 lampAt(vec3 p,vec3 g,vec3 n){float s=0.,w[24];for(int i=0;i<nLamp;i++){vec3 d=lamp[i].xyz-p;w[i]=lamp[i].w/(dot(d,d)+.3);s+=w[i];}if(s<=0.||lampC.r<=0.)return vec3(0.);float r=sq()*s;int k=0;for(int i=0;i<nLamp;i++){k=i;r-=w[i];if(r<=0.)break;}',
+' float z=1.-2.*rnd(),t=6.2831853*rnd(),q=sqrt(1.-z*z);vec3 d=lamp[k].xyz+vec3(q*cos(t),z*.4,q*sin(t))*.11-p;float l2=dot(d,d),l=sqrt(l2);d/=l;float c=dot(n,d);if(c<=0.||dot(g,d)<=0.)return vec3(0.);return lampC*min(lamp[k].w*c/(l2+.12)*s/w[k],20.)*shoot(p+g*3e-4,d,l-.02,true);}',
+'uniform float giMix;uniform sampler3D giV;uniform sampler2D giId,giRm;uniform vec4 giO,giS;uniform vec3 giOut;@GI@',
+'vec3 ggx(vec3 n,vec3 v,float r){float a=r*r,u=sq(),t=6.2831853*sq(),c=sqrt((1.-u)/(1.+(a*a-1.)*u)),s=sqrt(max(0.,1.-c*c));return normalize(frm(n)*vec3(s*cos(t),s*sin(t),c));}',
+'vec3 path(vec3 o,vec3 d,out vec3 al,out vec4 nz){vec3 L=vec3(0.),W=vec3(1.);bool spec=true,camP=true,thru=false;float sr=0.,tot=0.;al=vec3(1.);nz=vec4(0.,0.,0.,60.);bool first=true;int bn=0;',
+' for(int b=0;b<11;b++){shoot(o,d,1e4,false);if(hT<0){if(camP){vec3 v=skyC(normalize(d+(vec3(rnd(),rnd(),rnd())-.5)*.008))*viewK;v=mix(v,vec3(dot(v,vec3(.33))),.18);L+=W*v;if(first)al=W*v;}else if(spec)L+=W*min(skyC(d)*1.4*skyL.g,vec3(6.));else if(!thru)L+=W*(d.y>0.?skyL:groundL);break;}',
+'  Hit h=look(o,d,bn==0?0.:spec&&sr<.12?.9:4.);if(first)tot+=hD;',
+'  if(h.f==1){float c=abs(dot(h.n,d)),F=.08+.9*pow(1.-c,5.);if(mode==0&&spec&&rnd()<F){o=h.p+h.g*3e-4;d=reflect(d,h.g);camP=false;sr=0.;}else{W*=.96;thru=true;o=h.p+d*4e-4;}continue;}',
+'  if(h.f==2){if(first){al=camP?h.e*viewK*.9:vec3(1.);nz=vec4(h.n,tot);}if(spec)L+=W*h.e*(camP?viewK*.9:vec3(5.));break;}',
+'  float cv=clamp(-dot(h.n,d),0.,1.);vec3 F0=mix(vec3(.04),h.c,h.m),F=F0+(max(vec3(1.-h.r),F0)-F0)*pow(1.-cv,5.);vec3 df=h.c*(1.-h.m);',
+'  if(first&&(h.r>.12||h.m<.5||bn>0)){al=df+F0*(h.m>.5?1.:0.);nz=vec4(h.n,tot);first=false;if(mode>0)return L;}',
+'  if((!spec&&hD>.1)||(spec&&sr>.12)){L+=W*(df+F0*.6)*(giAt(h.p,h.n)+sunAtP(h.p,h.g,h.n));break;}',
+'  float pS=h.m>.5?1.:clamp(max(F.r,max(F.g,F.b))*1.6,.12,.6);',
+'  if(sq()<pS){vec3 v=-d,m=ggx(h.n,v,h.r);d=reflect(d,m);if(dot(d,h.g)<=0.)break;float a=h.r*h.r,k=a*.5,nl=max(dot(h.n,d),1e-3),nv=max(cv,1e-3),nh=max(dot(h.n,m),1e-3),vh=max(dot(v,m),1e-3);W*=(F0+(max(vec3(1.-h.r),F0)-F0)*pow(1.-vh,5.))*min(nl*vh/(nh*nv)*nv/((nl*(1.-k)+k)*(nv*(1.-k)+k)),4.)/pS;spec=true;camP=false;sr=h.r;o=h.p+h.g*3e-4;',
+'   if(bn>3)break;}',
+'  else{W*=df*(1.-F)/(1.-pS);vec3 n=h.n,g=h.g;if(h.f==3&&rnd()<h.s){n=-n;g=-g;}L+=W*(winAt(h.p,g,n)+lampAt(h.p,g,n)+sunAtP(h.p,g,n));',
+/* the sharp glint of the sun on polished things */
+'   vec3 hv=normalize(sunD-d);d=cosd(n);if(dot(d,g)<=0.)break;o=h.p+g*3e-4;spec=false;camP=false;thru=false;}',
+'  bn++;if(bn>4)break;}return L;}',
+'void main(){ivec2 p=ivec2(gl_FragCoord.xy);px0=uint(p.x)*1973u+uint(p.y)*9277u;sd=px0*26699u+uint(frame)*48271u+11u;pcg();dm=0;',
+' float r1=sq(),r2=sq(),f1=r1*2.-1.,f2=r2*2.-1.;vec2 j=vec2(sign(f1)*(1.-sqrt(1.-abs(f1))),sign(f2)*(1.-sqrt(1.-abs(f2))))*.95;vec2 q=((gl_FragCoord.xy+j)/res*2.-1.)*lens.xy+vec2(0.,lens.z);',
+' vec3 d=normalize(cx*q.x+cy*q.y+cz),al;vec4 nz;vec3 o=cam;vec3 L=path(o,d,al,nz);vec4 P=texelFetch(prev,p,0);if(frame==0)P=vec4(0.);',
+' if(mode==1)outC=P+vec4(al,1.);else if(mode==2)outC=P+nz;else{if(any(isnan(L))||any(isinf(L)))L=vec3(0.);outC=P+vec4(min(L,vec3(14.)),1.);}}'
+].join('\n');
+/* smooths what noise is left without crossing edges of shape or colour: steps of 1,2,4… pixels */
+var PH_DN=['precision highp float;uniform sampler2D c,a,g;uniform float st,k;uniform int first,last;out vec4 o;const float NS=12.;',
+'void main(){ivec2 p=ivec2(gl_FragCoord.xy),z=textureSize(c,0);vec4 a0=texelFetch(a,p,0);a0/=a0.a;vec4 g0=texelFetch(g,p,0)/NS;vec3 s=vec3(0.);float w=0.;vec4 c0=texelFetch(c,p,0);vec3 v0=first==1?c0.rgb/c0.a/max(a0.rgb,.02):c0.rgb;float l0=dot(v0,vec3(.33));',
+' for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ivec2 q=clamp(p+ivec2(x,y)*int(st),ivec2(0),z-1);vec4 A=texelFetch(a,q,0),G=texelFetch(g,q,0)/NS,C=texelFetch(c,q,0);A/=A.a;vec3 v=first==1?C.rgb/C.a/max(A.rgb,.02):C.rgb;',
+'  float h=exp(-float(x*x+y*y)*.35),dn=dot(g0.xyz-G.xyz,g0.xyz-G.xyz)*.5,dz=abs(g0.w-G.w)/(g0.w*.012*st+.004),dl=abs(dot(v,vec3(.33))-l0)/(k*(l0+.04));vec3 da=abs(A.rgb-a0.rgb);h*=exp(-dn*70.-dz*dz*.12-dl*dl-dot(da,da)*90.);s+=v*h;w+=h;}',
+' s/=w;if(last==1)s*=max(a0.rgb,.02);o=vec4(s,1.);}'].join('\n');
+/* the finish of a camera: glow around bright windows, a soft shoulder, darker corners, a trace of grain */
+var PH_OUT=['precision highp float;uniform sampler2D c,b1,b2;uniform vec2 res;uniform float ex,raw,seed;uniform vec3 wb;out vec4 o;',
+'vec3 nt(vec3 c){float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));if(p<.68)return c;float d=.32,n=1.-d*d/(p+d-.68);c*=n/p;float g=1.-1./(.13*(p-n)+1.);return mix(c,vec3(n),g);}',
+'void main(){vec2 u=gl_FragCoord.xy/res;vec4 s=texelFetch(c,ivec2(gl_FragCoord.xy),0);vec3 v=s.rgb/s.a+texture(b1,u).rgb*.045+texture(b2,u).rgb*.05;v*=ex*wb;vec2 q=(u-.5)*vec2(res.x/res.y,1.)/max(1.,res.x/res.y);v*=1.-.32*dot(q,q)*1.6;',
+' v=nt(v);v=pow(clamp(v,0.,1.),vec3(1./2.2));v=mix(v,v*v*(3.-2.*v),.34);float n=fract(sin(dot(gl_FragCoord.xy+seed,vec2(12.9898,78.233)))*43758.5453)-.5;v+=n*.012;o=vec4(v,1.);}'].join('\n');
+var PH_BL=['precision highp float;uniform sampler2D c;uniform vec2 d;uniform float th;out vec4 o;void main(){vec2 u=gl_FragCoord.xy/vec2(textureSize(c,0));@U@vec3 s=vec3(0.);float w=0.;for(int i=-12;i<=12;i++){float f=float(i)/12.,k=exp(-f*f*3.);vec4 t=texture(c,u+d*f);vec3 v=t.rgb/t.a;if(th>0.)v=max(v-th,0.);s+=min(v,vec3(8.))*k;w+=k;}o=vec4(s/w,1.);}'].join('\n').replace('@U@','u=gl_FragCoord.xy*sz;').replace('uniform vec2 d;','uniform vec2 d,sz;');
+function phMat(fs,u){return new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,uniforms:u,vertexShader:'in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:fs});}
+function phRT(w,h,f){var l=f===1?THREE.LinearFilter:THREE.NearestFilter;return new THREE.WebGLRenderTarget(w,h,{type:f?THREE.HalfFloatType:THREE.FloatType,format:THREE.RGBAFormat,minFilter:l,magFilter:l,depthBuffer:false,stencilBuffer:false});}
+function phOk(){return giOn()&&!!T.r.getContext().getExtension('EXT_color_buffer_float');}
+/* w × h pixels, spp rays per pixel; step() works for about ms and returns the share done */
+function phStart(w,h,spp,lensV){
+  var S=phScene(),R=T.r,U=giU(),D={},sky=SKY_FS.replace(/precision highp float;varying vec3 vD;uniform vec3 sun;uniform float day;/,'uniform vec3 sun;').replace('void main(){vec3 d=normalize(vD);','vec3 skyC(vec3 d){').replace(/ gl_FragColor=vec4\(c,1\.\);[\s\S]*$/,' return c;}');
+  var gi=GI_PARS.slice(GI_PARS.indexOf('vec3 giAt')),lp=T.light,W=GI.sc.win.slice(),L=GI.sc.lamp.slice(),wv=[],lv=[],p=T.pos;
+  function near(a,b){return Math.hypot(a[0]-p.x,a[2]-p.z)-Math.hypot(b[0]-p.x,b[2]-p.z);}W.sort(near);L.sort(near);W=W.slice(0,12);L=L.slice(0,24);
+  for(var i=0;i<12;i++){var q=W[i]||[0,0,0,0,0,1,0];wv.push(new THREE.Vector4(q[0],q[1],q[2],q[3]),new THREE.Vector4(q[5],0,q[6],q[4]),new THREE.Vector4());}
+  for(i=0;i<24;i++){q=L[i]||[0,0,0,0];lv.push(new THREE.Vector4(q[0],q[1],q[2],q[3]));}
+  function v3(a){return new THREE.Vector3(a[0],a[1],a[2]);}
+  /* like an architect's photo: the camera is level and the lens is shifted, so walls stay upright */
+  var yaw=T.yaw,pt=T.pitch,lev=Math.abs(pt)<.42,f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),up=new THREE.Vector3(0,1,0),tv=lensV||Math.tan(T.cam.fov*Math.PI/360),sh=lev?Math.tan(pt):0;
+  if(!lev){var c=Math.cos(pt),s=Math.sin(pt);up.set(-f.x*s,c,-f.z*s);f.set(f.x*c,s,f.z*c);}
+  var ex=T.eye||1,wb=(T.wb||[1,1,1]).slice();
+  var u={tri:{value:S.tri},nor:{value:S.nor},node:{value:S.node},matT:{value:S.mat},maps:{value:S.maps},prev:{value:null},res:{value:new THREE.Vector2(w,h)},frame:{value:0},mode:{value:0},cam:{value:new THREE.Vector3(p.x,1.6,p.z)},cx:{value:rt},cy:{value:up},cz:{value:f},lens:{value:new THREE.Vector4(tv*w/h,tv,sh,0)},
+    nWin:{value:W.length},nLamp:{value:L.length},win:{value:wv},lamp:{value:lv},lampC:{value:v3(lp.lampC)},sunD:{value:v3(lp.sun)},sunC:{value:v3(lp.sunC)},skyL:{value:v3(lp.sky)},groundL:{value:v3(lp.ground)},viewK:{value:new THREE.Vector3(2.7/ex/wb[0],2.7/ex/wb[1],2.7/ex/wb[2])},
+    sun:{value:T.sky.material.uniforms.sun.value.clone()},day:{value:T.sky.material.uniforms.day.value}};
+  for(i=0;i<6;i++)u['g'+(i+1)]={value:grainU(S.gk[i]||'wood').value};
+  ['giMix','giV','giId','giRm','giO','giS','giOut'].forEach(function(k){u[k]=U[k];});
+  var fs=PH_FS.replace('@SKY@',function(){return sky;}).replace('@GI@',function(){return gi;}),tr=phMat(fs,u);
+  var qs=new THREE.Scene(),qc=new THREE.Camera(),qm=new THREE.Mesh(new THREE.PlaneGeometry(2,2),tr);qm.frustumCulled=false;qs.add(qm);
+  var A=phRT(w,h),B=phRT(w,h),al=[phRT(w,h,2),phRT(w,h,2)],g=[phRT(w,h,2),phRT(w,h,2)],d1=null,d2=null,b=[phRT(w>>2,h>>2,1),phRT(w>>2,h>>2,1),phRT(w>>3,h>>3,1),phRT(w>>3,h>>3,1)];
+  var dn=phMat(PH_DN,{c:{value:null},a:{value:null},g:{value:null},st:{value:1},k:{value:1},first:{value:0},last:{value:0}}),bl=phMat(PH_BL,{c:{value:null},d:{value:new THREE.Vector2()},sz:{value:new THREE.Vector2()},th:{value:0}}),
+    out=phMat(PH_OUT,{c:{value:null},b1:{value:b[0].texture},b2:{value:b[2].texture},res:{value:new THREE.Vector2(w,h)},ex:{value:ex},raw:{value:0},seed:{value:0},wb:{value:v3(wb)}});
+  function draw(m,t){qm.material=m;R.setRenderTarget(t);R.render(qs,qc);}
+  var px=new Float32Array(4),gl=R.getContext(),rows=8,y=0,fr=0,NA=12,phase=0,auto=R.autoClear;
+  D.w=w;D.h=h;D.tris=S.n;D.spp=0;
+  /* one strip of the picture; the size of the strip follows the speed of the device, so the page stays responsive */
+  D.step=function(ms){
+    var t0=performance.now();R.autoClear=false;
+    while(performance.now()-t0<ms&&fr<spp+NA*2){
+      var pre=fr<NA*2,m=pre?(tr):tr,to=pre?(fr<NA?al[1]:g[1]):B;u.mode.value=pre?(fr<NA?1:2):0;u.frame.value=pre?fr%NA:fr-NA*2;u.prev.value=(pre?(fr<NA?al:g)[0]:A).texture;
+      var n=Math.min(rows,h-y),t1=performance.now();to.scissorTest=true;to.scissor.set(0,y,w,n);draw(m,to);gl.readPixels(0,y,1,1,gl.RGBA,gl.FLOAT,px);
+      var dt=performance.now()-t1;rows=clamp(Math.round(rows*clamp(32/Math.max(1,dt),.4,2)),2,h);y+=n;
+      if(y>=h){y=0;if(pre){(fr<NA?al:g).reverse();}else{var x=A;A=B;B=x;D.spp=fr-NA*2+1;}fr++;if(!pre&&(fr<NA*2+9||fr%4===0))break;}
+    }
+    R.autoClear=auto;R.setRenderTarget(null);return Math.min(1,fr/(spp+NA*2));
+  };
+  /* the picture so far on the renderer's canvas */
+  D.show=function(){
+    if(!D.spp)return;
+    if(!d1){d1=phRT(w,h,2);d2=phRT(w,h,2);}
+    var src=A,k=clamp(5.5/Math.sqrt(D.spp),.16,3),N=D.spp<60?5:D.spp<200?4:3,V=dn.uniforms;[A,B,al[0],al[1],g[0],g[1]].forEach(function(t){t.scissorTest=false;});
+    V.a.value=al[0].texture;V.g.value=g[0].texture;
+    for(var i=0;i<N;i++){V.c.value=src.texture;V.st.value=1<<i;V.k.value=k/(1+i*.5);V.first.value=i?0:1;V.last.value=i===N-1?1:0;var t=i%2?d2:d1;draw(dn,t);src=t;}
+    var Q=bl.uniforms;[[b[0],b[1],.02],[b[2],b[3],.09]].forEach(function(q){
+      Q.sz.value.set(1/q[0].width,1/q[0].height);Q.c.value=src.texture;Q.th.value=1/ex;Q.d.value.set(q[2]*h/w,0);draw(bl,q[1]);Q.c.value=q[1].texture;Q.th.value=0;Q.d.value.set(0,q[2]);draw(bl,q[0]);});
+    out.uniforms.c.value=src.texture;out.uniforms.seed.value=D.spp;draw(out,null);
+  };
+  D.free=function(){[A,B,al[0],al[1],g[0],g[1],d1,d2].concat(b).forEach(function(t){if(t)t.dispose();});[S.tri,S.nor,S.node,S.mat,S.maps].forEach(function(t){t.dispose();});[tr,dn,bl,out].forEach(function(m){m.dispose();});qm.geometry.dispose();R.setRenderTarget(null);};
+  return D;
+}
+/* the screen: takes the picture, shows it as it clears up, saves or shares it */
+var PHO=null,PH_WIDE=true,PH_PX=[1.05e6,2e6],PH_RAYS=300;
+function phOpen(){
+  if(T.mode!=='inside'){tdMode('inside');flash('עמדו במקום שרוצים לצלם, הסתכלו לכיוון הנכון, ולחצו שוב על 📷',6000);return;}
+  if(!phOk()){flash('הדפדפן הזה לא תומך בתמונה ריאליסטית. אפשר לשמור תמונה רגילה');return;}
+  tdStop();$('photo').hidden=false;$('phoX').focus();phShoot();
+}
+function phSay(t){$('phoMsg').textContent=t;}
+function phShoot(){
+  if(PHO)PHO.stop=true;
+  var P=PHO={stop:false,D:null,t:0,done:false,ratio:T.r.getPixelRatio()},cv=$('phoCv'),px=PH_PX[coarse?0:1],as=PH_WIDE?1.5:.8,w=Math.round(Math.sqrt(px*as)/8)*8,h=Math.round(w/as/8)*8;
+  cv.width=w;cv.height=h;$('phoSave').disabled=$('phoShare').disabled=true;$('phoBar').style.width='0';$('phoTurn').textContent=PH_WIDE?'↕ לגובה':'↔ לרוחב';phSay('מכין את התמונה…');
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){if(PHO!==P||P.stop||P.done)l.release();else P.lock=l;}).catch(function(){});
+  function paint(){P.D.show();cv.getContext('2d').drawImage(T.r.domElement,0,0);$('phoSave').disabled=$('phoShare').disabled=false;}
+  function end(){if(P.D){P.D.free();P.D=null;}if(P.lock){P.lock.release();P.lock=null;}T.r.setPixelRatio(P.ratio);tdResize();}
+  P.end=end;
+  function fail(){P.stop=true;end();phSay('לא הצלחתי לצלם במכשיר הזה');}
+  var shown=0,last=0;
+  function go(){
+    if(P.stop)return end();
+    try{
+      if(T.r.getContext().isContextLost())return fail();
+      if(!P.D){
+        if(!GI.ready||GI.busy||GI.again){requestAnimationFrame(go);return;}
+        T.lampNow=true;giTick(.1);T.r.setPixelRatio(1);T.r.setSize(w,h,false);
+        /* the ordinary picture first, so there is something to look at */
+        var cm=new THREE.PerspectiveCamera(2*Math.atan(PH_WIDE?.5:.72)*180/Math.PI,w/h,.05,200),cp=Math.cos(T.pitch);cm.position.set(T.pos.x,1.6,T.pos.z);cm.lookAt(T.pos.x-Math.sin(T.yaw)*cp,1.6+Math.sin(T.pitch),T.pos.z-Math.cos(T.yaw)*cp);
+        T.sky.position.copy(cm.position);if(T.ring)T.ring.visible=false;T.walk=null;T.r.render(T.sc,cm);cv.getContext('2d').drawImage(T.r.domElement,0,0);
+        P.D=phStart(w,h,PH_RAYS,PH_WIDE?.5:.72);last=performance.now();
+      }
+      var D=P.D,t=performance.now(),q=D.step(coarse?70:110),n=performance.now();P.t+=Math.min(1500,n-last);last=n;
+      /* a slow device stops after a while, with fewer rays and more smoothing */
+      if(D.spp>=48&&D.spp%12===0&&P.t>90000)q=1;
+      if(D.spp>=48&&P.t>90000)q=Math.max(q,.99);
+      var pr=Math.min(1,Math.max(q,D.spp?.02+.97*Math.min(1,P.t/90000):0));if(q<1)pr=Math.min(pr,.99);
+      $('phoBar').style.width=Math.round(pr*100)+'%';
+      if(D.spp&&(q>=1||!shown||n-shown>(D.spp<24?1200:4000))){paint();shown=performance.now();last=shown;if(q<1)phSay('התמונה מתבהרת… '+Math.round(pr*100)+'%. אפשר לשמור כבר עכשיו');}
+      if(q>=1){P.done=true;end();phSay('התמונה מוכנה');$('phoBar').style.width='100%';return;}
+    }catch(e){fail();return;}
+    requestAnimationFrame(go);
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(go);});
+}
+function phClose(){
+  if(PHO){var P=PHO;P.stop=true;if(P.D)P.end();PHO=null;}
+  $('photo').hidden=true;if(view!=='3d')return;
+  tdResize();if(!T.run){T.run=true;T.last=performance.now();requestAnimationFrame(tdFrame);}
+}
+function phBlob(f){$('phoCv').toBlob(function(b){if(b)f(b);else phSay('שמירת התמונה נכשלה');},'image/jpeg',.93);}
+$('vPhoto').addEventListener('click',phOpen);
+$('phoX').addEventListener('click',phClose);
+$('phoTurn').addEventListener('click',function(){PH_WIDE=!PH_WIDE;var P=PHO;if(P){P.stop=true;if(P.D)P.end();}phShoot();});
+$('phoSave').addEventListener('click',function(){phBlob(function(b){saveFile('apartment-photo.jpg',b);phSay('התמונה נשמרה');});});
+$('phoShare').addEventListener('click',function(){phBlob(function(b){
+  var f=new File([b],'apartment-photo.jpg',{type:'image/jpeg'});navigator.share({files:[f],title:'הדמיית הדירה'}).catch(function(e){if(e&&e.name!=='AbortError')phSay('השיתוף לא הצליח. אפשר לשמור ולשתף מהגלריה');});});});
+$('phoShare').hidden=!(navigator.share&&navigator.canShare&&window.File&&navigator.canShare({files:[new File([''],'a.jpg',{type:'image/jpeg'})]}));
+$('photo').addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')phClose();});
+
 /* ---------- saving files (PDF, PNG) ---------- */
 var toastEl=document.createElement('div');
 toastEl.className='toast';toastEl.setAttribute('role','status');toastEl.title='לחצו לסגירה';toastEl.style.display='none';
@@ -5514,8 +5878,8 @@ function flashAct(t,label,fn,ms){
 function flash(t,ms){
   var narrow=false;try{narrow=window.matchMedia('(max-width:760px)').matches;}catch(x){}
   /* on phones the inspector and the colours panel sit at the bottom: show the message at the top instead of under them */
-  var top=narrow&&(!$('panel').hidden||!$('dlgMat').hidden);
-  toastEl.style.top=top?((view==='elev'?(coarse?62:54):8)+'px'):'auto';
+  var top=narrow&&(!$('panel').hidden||!$('dlgMat').hidden||(view==='3d'&&sunOpen()));
+  toastEl.style.top=top?((view==='elev'?(coarse?62:54):view==='3d'?60:8)+'px'):'auto';
   toastEl.style.bottom=top?'auto':((view==='3d'&&T.mode==='inside')?'124px':'12px');
   toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);
   toastT=setTimeout(function(){toastEl.style.display='none';},ms||clamp(1800+t.length*60,2500,7000));
@@ -5523,7 +5887,7 @@ function flash(t,ms){
 function saveFile(name,data){
   if(!window.claude||!window.claude.use){
     try{
-      var bl=new Blob([data],{type:/\.pdf$/.test(name)?'application/pdf':/\.png$/.test(name)?'image/png':'application/json'});
+      var bl=new Blob([data],{type:/\.pdf$/.test(name)?'application/pdf':/\.png$/.test(name)?'image/png':/\.jpg$/.test(name)?'image/jpeg':'application/json'});
       var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;
       document.body.appendChild(a);a.click();
       setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);
@@ -6352,7 +6716,8 @@ $('mSnap').addEventListener('change',function(e){$('snapSel').value=e.target.val
 /* ---------- what's new (once, for people who already know the app) ---------- */
 var NEW_KEY='apt-new-3';
 var NEWS=[
-  {i:'🪴',nw:1,t:'אור וצללים אמיתיים',d:'האור חוזר מהקירות ומהרצפה, הצללים רכים, ויש מנורות, וילונות ותמונות להמחשה. הכפתור 🪴 נוי מסתיר אותם.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
+  {i:'📷',nw:1,t:'תמונה ריאליסטית',d:'עומדים בחדר, לוחצים 📷, ותוך דקה או שתיים מקבלים תמונה באיכות של צילום, לשמירה ולשיתוף.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
+  {i:'🪴',nw:1,t:'אור וצללים אמיתיים',d:'האור חוזר מהקירות ומהרצפה, הצללים רכים, ויש מנורות, וילונות ותמונות להמחשה. 🪴 נוי בתפריט ⋯ מסתיר אותם.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
   {i:'🛋',nw:1,t:'רהיטים ואביזרים חדשים',d:'עציצים, שטיחים, מנורות, תמונות, מראות, טלוויזיה, מכשירי מטבח ועוד. בוחרים ב"+ ריהוט".',a:'נסו',f:function(){if(view!=='plan')setView('plan');openAdd();}},
   {i:'☀',nw:1,t:'שמש, צפון ונוף',d:'מסובבים את חץ הצפון, בוחרים תאריך ושעה, ורואים מאיפה השמש נכנסת לכל חדר.',a:'נסו',f:function(){setView('3d');if(view==='3d'){tdMode('inside');sunShow(true);}}},
   {i:'◠',nw:1,t:'נישות וקשתות',d:'ארון ספרים קשתי, נישה לטלוויזיה, מדף במקלחת ומעבר בלי דלת. גם לדלת ולחלון אפשר קשת.',a:'נסו',f:function(){if(view==='3d')setView('plan');openNiches();}},
@@ -6861,7 +7226,7 @@ function save3dPng(){
 /* ---------- view switching ---------- */
 var elevSeen=false;
 function setView(v){
-  if(v!=='3d'&&!$('dlgMat').hidden)closeMat();
+  tdMore(false);if(v!=='3d'&&!$('dlgMat').hidden)closeMat();
   if(v!=='plan'&&!state.objs.some(function(o){return o.type==='wall';})){flash('אין קירות על הלוח. הוסיפו קיר קודם');return;}
   if(view==='3d'&&v!=='3d')tdStop();
   view=v;
@@ -7012,13 +7377,9 @@ function rowsOf(k){for(var i=0;i<MAT_ROWS.length;i++)if(MAT_ROWS[i].k===k)return
 function renderMat(){
   var MT=mats(),h='',rooms=roomRects();
   if(MS.room&&!byId(MS.room))MS={};
-  $('matPick').innerHTML='<label class="mpick"><span>עורכים:</span><select data-scope-sel aria-label="מה עורכים: כל הבית או חדר אחד"><option value=""'+(!MS.room?' selected':'')+'>🏠 כל הבית</option>'+rooms.map(function(r){
-    return '<option value="'+r.id+'"'+(MS.room===r.id?' selected':'')+'>'+esc(roomName(r.id))+(roomCustom(r.id)?' ●':'')+'</option>';
-  }).join('')+'</select></label>';
   if(MS.item){
     var it=matItems()[MS.item],kind=MS.item[0],up=kind==='a'?'כל הבית':(MS.room?roomName(MS.room):'כל הבית');
     var cur=kind==='w'?wallColOf(MS.room,MS.item.split('|')[1],+MS.item.split('|')[2],MT,MS.ext):kind==='d'?doorColOf(byId(MS.item.slice(2))||{},MT):kind==='n'?nicheColOf({id:MS.item.slice(2)},(function(){var R=MS.room?roomOver(MS.room):{};return isHex(R.wall)?R.wall:MT.wall;})()):aluColOf({id:MS.item.slice(2)},MT);
-    h+='<div class="mitem"><span>✏️ פריט אחד, מסומן בהדמיה:</span><b>'+MS.label+'</b><button type="button" data-scope="'+(MS.room||'')+'">→ חזרה ל'+(MS.room?esc(roomName(MS.room)):'כל הבית')+'</button></div>';
     if(MS.ext)up='שליכט של כל הבית';
     h+=matRow(kind==='w'?'צבע הקיר':kind==='d'?'צבע הדלת':kind==='n'?'צבע פנים הנישה':'צבע האלומיניום','v',cur,rowsOf(kind==='w'||kind==='n'?(MS.ext?'ext':'wall'):kind==='d'?'door':'alu'),isHex(it),kind==='n'?'כמו הקיר':'כמו ב'+up);
     if(kind==='w'&&!MS.ext)h+=finRow('ציפוי הקיר הזה','fin',finP(matItems()['f'+MS.item.slice(1)]),'כמו ב'+up);
@@ -7040,7 +7401,6 @@ function renderMat(){
       h+=selRow('מנורת תקרה','lamp',LAMPS,has(LAMPS,R.lamp)?R.lamp:'',LAMPS[MT.lamp].n);
       var cu=curtOf(MS.room,MT);h+=matRow('וילונות','curC',/^(auto|none)$/.test(cu.k)?null:cu.c,/^(auto|none)$/.test(cu.k)?[]:CURT_P,!!(R.cur||R.curC),'כמו בבית',selOf('cur','',tbl(CURT),R.cur||'',CURT[MT.cur].n));
     }
-    h+='<div class="row"><button type="button" id="matApplyBtn">📋 החל גם על…</button></div>';
     if(matApply){
       var others=rooms.filter(function(r){return r.id!==MS.room;}),what=[];
       if(R.floor||R.floorC||R.sz||R.lay||R.gr||R.ax||R.ay||R.dx||R.dy)what.push('ריצוף ('+tn(F.type)+(F.sz&&FLOOR_SZ[F.type]?' '+F.sz:'')+')');
@@ -7048,9 +7408,9 @@ function renderMat(){
       if(R.fin)what.push('ציפוי הקירות');
       if(R.lamp)what.push('מנורה');if(R.cur||R.curC)what.push('וילונות');
       if(isHex(R.door)||R.doorT)what.push('הדלתות');
-      h+='<div class="mapply"><p class="mwhat">'+(what.length?'יועתקו מ"'+esc(roomName(MS.room))+'": <b>'+what.join(', ')+'</b>. מה שהיה בחדרים שתסמנו יוחלף.':'ל"'+esc(roomName(MS.room))+'" אין הגדרות משלו, כך שהחדרים שתסמנו <b>יחזרו להיות כמו בבית</b>.')+'</p>'+
+      h+='<div class="mapply"><p class="mwhat">'+(what.length?'יועתקו מ"'+esc(chipName(byId(MS.room),rooms))+'": <b>'+what.join(', ')+'</b>. מה שהיה בחדרים שתסמנו יוחלף.':'ל"'+esc(chipName(byId(MS.room),rooms))+'" אין הגדרות משלו, כך שהחדרים שתסמנו <b>יחזרו להיות כמו בבית</b>.')+'</p>'+
         '<div class="mquick"><button type="button" data-ap="all">הכל</button><button type="button" data-ap="wet">חדרים רטובים</button><button type="button" data-ap="dry">חדרים יבשים</button><button type="button" data-ap="none">נקה</button></div>'+
-        others.map(function(r){return '<label><input type="checkbox" value="'+r.id+'" data-wet="'+(isWetRoom(r.label)?1:0)+'"> '+esc(roomName(r.id))+'</label>';}).join('')+
+        others.map(function(r){return '<label><input type="checkbox" value="'+r.id+'" data-wet="'+(isWetRoom(r.label)?1:0)+'"> '+esc(chipName(r,rooms))+'</label>';}).join('')+
         '<button type="button" class="pri" id="matApplyGo" disabled>סמנו חדרים</button></div>';
     }
   }else{
@@ -7069,42 +7429,140 @@ function renderMat(){
       h+=matRow(R.n,R.k,col,list,!!MT.set[R.k],null,sel,opts);
     });
   }
-  $('matRows').innerHTML=h;tdHi();
-  var scopeTxt=MS.item?'':MS.room?'איפוס החדר':'איפוס הכל';
-  $('matReset').textContent=scopeTxt;$('matReset').hidden=!scopeTxt;
+  /* a row of samples keeps its place when the panel is drawn again */
+  var keep={};$('matRows').querySelectorAll('.sw').forEach(function(e){var k=e.querySelector('[data-mk]');if(k)keep[k.getAttribute('data-mk')]=e.scrollLeft;});
+  $('matRows').innerHTML=h;matChrome(rooms,MT);
+  $('matRows').querySelectorAll('.sw').forEach(function(e){
+    var k=e.querySelector('[data-mk]'),v=k&&keep[k.getAttribute('data-mk')];
+    if(v&&matWas===(MS.item||MS.room||''))e.scrollLeft=v;else inView(e);
+  });
+  matWas=MS.item||MS.room||'';
+  tdHi();tdFit();
 }
-var MAT_HINT='apt-mat-hint';
+/* ---------- the frame of the colours panel: rooms, what is edited, and the kinds of rows ----------
+   Every .matrow is placed in a tab by the key of its first swatch or list: MAT_TAB, or `tab` on its MAT_ROWS entry, or data-tab on the
+   element itself; an unknown key goes to "עוד". A tab with no rows is not shown. */
+var MAT_TABS=[['floor','רצפה'],['wall','קירות'],['open','דלתות וחלונות'],['kit','מטבח'],['light','תאורה'],['decor','וילונות'],['more','עוד']];
+var MAT_TAB={floorC:'floor',wetC:'floor',wall:'wall',fin:'wall',finC:'wall',wetFin:'wall',wetFinC:'wall',ext:'wall',door:'open',doorT:'open',alu:'open',kitchen:'kit',kitchenT:'kit',kitchenH:'kit',counter:'kit',counterT:'kit',splash:'kit',splashC:'kit',lamp:'light',cur:'decor',curC:'decor'};
+var matTab='floor',matWas='',matOne=null; /* matOne: the wall, door or window last tapped, to paint only it */
+function rowTab(el){
+  var t=el.getAttribute('data-tab'),b=el.querySelector('[data-mk]')||el.querySelector('[data-fk]'),k=b?b.getAttribute('data-mk')||b.getAttribute('data-fk'):'';
+  if(!t)MAT_ROWS.forEach(function(R){if(R.k===k&&R.tab)t=R.tab;});
+  t=t||MAT_TAB[k];return MAT_TABS.some(function(q){return q[0]===t;})?t:'more';
+}
+/* scroll a strip sideways so its chosen button shows, without moving the page */
+function inView(box){
+  var o=box.querySelector('.on');if(!o)return;
+  var a=box.getBoundingClientRect(),b=o.getBoundingClientRect();
+  if(b.left<a.left+12||b.right>a.right-12)box.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
+}
+/* two rooms with one name are told apart by a number */
+function chipName(r,rooms){
+  var n=roomName(r.id),same=rooms.filter(function(q){return roomName(q.id)===n;});
+  return same.length>1?n+' '+(same.indexOf(r)+1):n;
+}
+function hasFloorOwn(R){return ['floor','floorC','sz','lay','gr','ax','ay','dx','dy'].some(function(k){return R[k]!==undefined&&R[k]!=='';});}
+function matChrome(rooms,MT){
+  var strip=$('matPick'),sl=strip.scrollLeft,kind=MS.item?MS.item[0]:'',on=MS.ext||kind==='a'?'':(MS.room||'');
+  function chip(id,name,col,own){return '<button type="button" data-room="'+id+'" aria-pressed="'+(on===id)+'"'+(on===id?' class="on"':'')+(own?' title="לחדר הזה יש בחירה משלו"':'')+'>'+(col?'<i style="background:'+col+'"></i>':'')+name+(own?'<b role="img" aria-label="יש בחירה משלו"></b>':'')+'</button>';}
+  strip.innerHTML=chip('','🏠 כל הבית','',false)+rooms.map(function(r){return chip(r.id,esc(chipName(r,rooms)),floorOf(r,MT).show,roomCustom(r.id));}).join('');
+  strip.scrollLeft=sl;inView(strip);
+  var rm=MS.room?byId(MS.room):null,nm=rm?esc(chipName(rm,rooms)):'',R=rm?roomOver(MS.room):{},own=[],nOwn=rooms.filter(function(r){return roomCustom(r.id);}).length,txt;
+  if(hasFloorOwn(R))own.push('ריצוף');if(isHex(R.wall)||R.fin)own.push('קירות');if(isHex(R.door)||R.doorT)own.push('דלתות');if(R.lamp)own.push('מנורה');if(R.cur||R.curC)own.push('וילונות');
+  if(rm&&!own.length&&roomCustom(MS.room))own.push('פריט');
+  if(MS.item)txt='עורכים: <b>'+MS.label+'</b>';
+  else if(rm)txt='עורכים: <b>'+nm+'</b> <small>'+(own.length?own.join(', ')+' משלו':'הכול כמו בבית')+'</small>';
+  else txt='עורכים: <b>כל הבית</b>'+(nOwn?' <small>'+(nOwn===1?'לחדר אחד יש':'ל־'+nOwn+' חדרים יש')+' בחירה משלו'.replace(/ו$/,nOwn===1?'ו':'הם')+'</small>':'');
+  $('matScope').innerHTML=txt;
+  $('matApplyBtn').hidden=!!MS.item||!rm||rooms.length<2;$('matApplyBtn').textContent=matApply?'✕ ביטול':'📋 החל גם על…';
+  var set=matObj()&&Object.keys(matObj()).some(function(k){return !/^(id|type|north)$/.test(k);});
+  $('matReset').hidden=!!MS.item||matApply||(rm?!roomCustom(MS.room):!set);$('matReset').textContent=rm?'איפוס':'איפוס הכול';
+  /* tabs */
+  var rows=Array.prototype.slice.call($('matRows').querySelectorAll('.matrow')),tabs=rows.map(rowTab);
+  if(!MS.item&&tabs.length&&tabs.indexOf(matTab)<0)matTab=tabs[0];
+  var bar=MAT_TABS.filter(function(t){return tabs.indexOf(t[0])>=0;}),bs=$('matTabs').scrollLeft;
+  $('matTabs').hidden=!!MS.item||matApply;
+  $('matTabs').innerHTML=bar.map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===matTab)+'"'+(t[0]===matTab?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
+  $('matTabs').scrollLeft=bs;inView($('matTabs'));
+  var first=true;
+  rows.forEach(function(e,i){var show=!matApply&&(!!MS.item||tabs[i]===matTab);e.hidden=!show;e.classList.toggle('first',show&&first);if(show)first=false;});
+  /* the whole room, or only what was tapped */
+  var one=matOne,k1=one?one.item[0]:'',here=one&&!matApply&&(MS.item===one.item||(!MS.item&&(MS.room||'')===(oneUp(one).room||'')&&matTab===oneTab(one)));
+  $('matOne').hidden=!here;
+  $('matOne').innerHTML=here?'<button type="button" data-one="all"'+(MS.item?'':' class="on"')+'>'+(k1==='d'?(one.room?'כל דלתות החדר':'כל הדלתות'):k1==='a'?'כל החלונות':one.ext?'כל השליכט':one.room?'כל קירות החדר':'כל הקירות')+'</button>'+
+    '<button type="button" data-one="one"'+(MS.item?' class="on"':'')+'>'+(k1==='d'?'רק הדלת הזו':k1==='a'?'רק החלון הזה':k1==='n'?'רק הנישה':'רק הקיר הזה')+'</button>':'';
+  $('matHint').textContent=matApply||MS.item?'':rm?'':matTab==='floor'?'ריצוף אחר בחדר אחד? בחרו את החדר בשורה למעלה, או לחצו על הרצפה שלו בהדמיה.':matTab==='wall'||matTab==='open'?'אפשר גם ללחוץ בהדמיה על קיר, דלת או חלון.':'';
+}
+function oneUp(m){return m.room&&!m.ext&&m.item[0]!=='a'?{room:m.room}:{};}
+function oneTab(m){return /^[da]/.test(m.item)?'open':'wall';}
 function narrowScr(){try{return window.matchMedia('(max-width:760px)').matches;}catch(x){return false;}}
-/* on a phone the panel covers the lower part of the 3D view: shift and shrink the picture so the model sits in the part still visible */
+/* the sheet that is open over the 3D view on a phone, or null */
+function tdSheet(){return !narrowScr()||view!=='3d'?null:!$('dlgMat').hidden?$('dlgMat').querySelector('.dlg-box'):sunOpen()?$('sunBox'):null;}
+/* on a phone a sheet covers the lower part of the 3D view: shift and shrink the picture so the model sits between the tools and the sheet */
 function tdFit(){
   if(!T.cam||!T.r)return;
-  var w=$('td').clientWidth,h=$('td').clientHeight,cover=0;
-  if(w&&h&&!$('dlgMat').hidden&&narrowScr()){
-    var tb=$('td').getBoundingClientRect(),bx=$('dlgMat').querySelector('.dlg-box').getBoundingClientRect();
-    cover=Math.max(0,Math.min(h*.9,tb.bottom-bx.top+8));
+  var w=$('td').clientWidth,h=$('td').clientHeight,cover=0,bar=0,box=tdSheet();
+  if(w&&h&&box){
+    var tb=$('td').getBoundingClientRect(),want=sheetH(box);
+    cover=Math.max(0,Math.min(h*.9,tb.bottom-(box.getBoundingClientRect().bottom-want)));bar=56;
   }
-  if(cover>0){T.cam.setViewOffset(w,h,0,cover/2,w,h);T.cam.zoom=Math.max(.45,Math.min(1,(h-cover)/h*1.15));}
-  else{T.cam.clearViewOffset();T.cam.zoom=1;}
+  $('app').style.setProperty('--cov',Math.round(cover)+'px');
+  if(cover>0){T.cam.setViewOffset(w,h,0,(cover-bar)/2,w,h);T.cam.zoom=Math.max(.4,Math.min(1,(h-cover-bar)/h*1.22));}
+  else if(w>820&&!$('dlgMat').hidden&&!narrowScr()){ /* a wide screen: the panel is at the side */
+    var pw=$('dlgMat').querySelector('.dlg-box').getBoundingClientRect().width+16;
+    T.cam.setViewOffset(w,h,pw/2,0,w,h);T.cam.zoom=Math.max(.6,Math.min(1,(w-pw)/w*1.35));
+  }else{T.cam.clearViewOffset();T.cam.zoom=1;}
   T.cam.updateProjectionMatrix();
 }
-(function(){
-  var g=$('matGrip'),box=$('dlgMat').querySelector('.dlg-box'),y0=0,h0=0,moved=false,down=false;
-  function vh(){return window.innerHeight/100;}
-  function setH(px){box.style.setProperty('--mh',Math.round(px)+'px');tdFit();}
+/* the height a sheet is going to have, also while it is still sliding there */
+function sheetH(box){
+  var t=box.style.transition;box.style.transition='none';var h=box.getBoundingClientRect().height;box.style.transition=t;return h;
+}
+/* 'peek': only the head is left; 'mid': the usual height; 'tall': most of the screen */
+var sheetIs='mid';
+function sheetSet(v){
+  sheetIs=v;var pk=v==='peek'&&narrowScr(),box=$('dlgMat').querySelector('.dlg-box');
+  $('app').classList.toggle('peek',pk);$('dlgMat').classList.toggle('peek',pk);$('dlgMat').classList.remove('drag');
+  if(v==='tall')box.style.setProperty('--mh','78vh');else box.style.removeProperty('--mh');
+  ['matGrip','sunGrip'].forEach(function(id){$(id).setAttribute('aria-expanded',pk?'false':'true');});
+  tdFit();
+}
+/* a tap folds or unfolds, a drag up or down goes one step (the colours sheet follows the finger) */
+function sheetGrip(g,tall,tap){
+  var box=$('dlgMat').querySelector('.dlg-box'),y0=0,h0=0,moved=false,down=false;
   g.addEventListener('pointerdown',function(e){down=true;moved=false;y0=e.clientY;h0=box.getBoundingClientRect().height;try{g.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
   g.addEventListener('pointermove',function(e){
-    if(!down)return;var d=y0-e.clientY;if(Math.abs(d)>4)moved=true;
-    if(moved)setH(Math.max(vh()*25,Math.min(vh()*88,h0+d)));
+    if(!down||!narrowScr())return;var d=y0-e.clientY;if(Math.abs(d)>6)moved=true;
+    if(moved&&tall){
+      $('app').classList.remove('peek');$('dlgMat').classList.remove('peek');$('dlgMat').classList.add('drag');
+      box.style.setProperty('--mh',Math.round(Math.max(110,Math.min(window.innerHeight*.8,h0+d)))+'px');tdFit();
+    }
   });
-  function end(){
-    if(!down)return;down=false;
-    var hNow=box.getBoundingClientRect().height,tall=moved?hNow>vh()*58:hNow<vh()*58;
-    setH(vh()*(tall?85:42));
+  function end(e){
+    if(!down)return;down=false;var d=y0-e.clientY;
+    if(e.type==='pointercancel')sheetSet(sheetIs);
+    else if(!moved){if(tap||sheetIs==='peek')sheetSet(sheetIs==='mid'?'peek':'mid');}
+    else if(tall){var h=(h0+d)/window.innerHeight;sheetSet(h<.27?'peek':h>.52?'tall':'mid');}
+    else sheetSet(d>0?'mid':'peek');
   }
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-  g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();var t=box.getBoundingClientRect().height<vh()*58;setH(vh()*(t?85:42));}});
-})();
-$('matInfo').addEventListener('click',function(){var on=!$('dlgMat').classList.contains('hint');$('dlgMat').classList.toggle('hint',on);this.setAttribute('aria-expanded',on?'true':'false');});
+  g.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' ')sheetSet(sheetIs==='mid'?'peek':'mid');
+    else if(e.key==='ArrowUp')sheetSet(sheetIs==='peek'||!tall?'mid':'tall');
+    else if(e.key==='ArrowDown')sheetSet(sheetIs==='tall'?'mid':'peek');
+    else return;
+    e.preventDefault();
+  });
+}
+sheetGrip($('matGrip'),true,true);sheetGrip($('matScope'),true,false);sheetGrip($('sunGrip'),false,true);
+/* one thing at a time over the picture: the colours, the sun or the menu */
+function tdMore(v){$('tdMore').hidden=!v;$('vMore').classList.toggle('on',v);$('vMore').setAttribute('aria-expanded',v?'true':'false');}
+function tdClosePanels(){tdMore(false);if(!$('dlgMat').hidden)closeMat();if(sunOpen())sunShow(false);}
+$('vMore').addEventListener('click',function(){var v=$('tdMore').hidden;tdClosePanels();tdMore(v);});
+$('tdMore').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('.zr'))tdMore(false);});
+$('vZin').addEventListener('click',function(){tdZoom(1.25);});$('vZout').addEventListener('click',function(){tdZoom(.8);});
+document.addEventListener('pointerdown',function(e){if(!$('tdMore').hidden&&!(e.target.closest&&e.target.closest('#tdMore,#vMore')))tdMore(false);},true);
+$('tdTools').addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('tdMore').hidden){e.stopPropagation();tdMore(false);$('vMore').focus();}});
 $('matX').addEventListener('click',closeMat);
 $('dlgMat').addEventListener('keydown',function(e){if(e.key==='Escape')closeMat();});
 /* while a room's tab is open in the colours panel, its floor is outlined in 3D so it is clear which room is being edited */
@@ -7135,16 +7593,17 @@ function tdHi(){
   T.sc.add(g);T.hi=g;
 }
 function openMat(){
-  if(sunOpen())sunShow(false);
-  matApply=false;matLast=null;renderMat();$('dlgMat').hidden=false;
-  var seen=false;try{seen=!!localStorage.getItem(MAT_HINT);localStorage.setItem(MAT_HINT,'1');}catch(x){}
-  $('dlgMat').classList.toggle('seen',seen);$('dlgMat').classList.remove('hint');$('matInfo').setAttribute('aria-expanded','false');
-  $('app').classList.add('matopen');tdHi();tdFit();
+  tdMore(false);if(sunOpen())sunShow(false);
+  matApply=false;matLast=null;matOne=null;matWas='?';if(MS.item)MS=oneUp(MS);
+  $('dlgMat').hidden=false;$('app').classList.add('matopen');$('vMat').classList.add('on');sheetSet('mid');
+  renderMat();$('matBody').scrollTop=0;
 }
 function closeMat(){
-  $('dlgMat').hidden=true;$('app').classList.remove('matopen');tdHi();tdFit();
+  $('dlgMat').hidden=true;$('app').classList.remove('matopen');$('vMat').classList.remove('on');sheetSet('mid');tdHi();
   matCommit();matLast=null;save();
 }
+/* change what is edited; m as MS, tab optional */
+function matGo(m,tab){MS=m;if(tab)matTab=tab;matApply=false;renderMat();$('matBody').scrollTop=0;}
 /* with the panel open, a tap in 3D picks what to colour: a floor opens its room, a wall side, a door or a window opens that item */
 /* what is under the pointer in 3D, as a scope for the colours panel: {ms, mesh, label}, {edge:true} on the top of a wall, or null */
 function tdHitMat(e){
@@ -7167,7 +7626,12 @@ function tdHitMat(e){
 function tdPickMat(e){
   if($('dlgMat').hidden)return false;
   var h=tdHitMat(e);if(!h)return false;if(h.edge)return true;
-  MS=h.ms;matApply=false;renderMat();tdHover(null);flash('נבחר: '+h.label);
+  /* a floor or a wall opens its room; a door, a window, a niche or the plaster opens that item. Either way "only this one / all" is one tap away */
+  matOne=h.ms.item?h.ms:null;
+  if(h.ms.item&&!(h.ms.item[0]==='w'&&h.ms.room))matGo(h.ms);
+  else matGo(oneUp(h.ms.item?h.ms:{room:h.ms.room,item:'-'}),h.ms.item?'wall':'floor');
+  if(sheetIs==='peek')sheetSet('mid');
+  tdHover(null);flash('נבחר: '+h.label);
   return true;
 }
 /* hovering with a mouse while the panel is open: outline what a click would pick, and say what it is */
@@ -7196,7 +7660,6 @@ function hookHover(){
   el.addEventListener('pointerleave',function(){tdHover(null);});
 }
 $('vMat').addEventListener('click',function(){if($('dlgMat').hidden)openMat();else closeMat();});
-$('matClose').addEventListener('click',closeMat);
 $('matReset').addEventListener('click',function(){
   var o=matObj();if(!o)return;
   matBegin('reset');
@@ -7220,10 +7683,20 @@ $('matRows').addEventListener('input',function(e){
   var k=e.target.getAttribute('data-mk');if(!k||e.target.type!=='color')return;
   setMat(k,e.target.value);
 });
-$('matPick').addEventListener('change',function(e){
-  if(!e.target.hasAttribute('data-scope-sel'))return;
-  MS=e.target.value?{room:e.target.value}:{};matApply=false;renderMat();$('dlgMat').querySelector('.dlg-box').scrollTop=0;
+$('matPick').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-room]');if(!b)return;
+  var id=b.getAttribute('data-room');matOne=null;matGo(id?{room:id}:{});
 });
+$('matTabs').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tab]');if(!b)return;
+  matTab=b.getAttribute('data-tab');renderMat();$('matBody').scrollTop=0;
+  $('matRows').querySelectorAll('.matrow:not([hidden]) .sw').forEach(inView);
+});
+$('matOne').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-one]');if(!b||!matOne)return;
+  if(b.getAttribute('data-one')==='one')matGo(matOne);else matGo(oneUp(matOne),oneTab(matOne));
+});
+$('matApplyBtn').addEventListener('click',function(){matApply=!matApply;renderMat();$('matBody').scrollTop=0;});
 $('matRows').addEventListener('change',function(e){
   var fk=e.target.getAttribute('data-fk');
   if(fk){setMat(fk,e.target.value||null);if(fk==='cur')setMat('curC',null);renderMat();return;}
@@ -7239,8 +7712,6 @@ $('matRows').addEventListener('change',function(e){
 });
 $('matRows').addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('button');if(!t)return;
-  if(t.hasAttribute('data-scope')){var id=t.getAttribute('data-scope');MS=id?{room:id}:{};matApply=false;renderMat();return;}
-  if(t.id==='matApplyBtn'){matApply=!matApply;renderMat();return;}
   if(t.id==='matAuto'&&MS.room){
     var arm=byId(MS.room),bs=arm?bestStart(arm,floorOf(arm,mats())):null;if(!bs)return;
     setMat('ax','c');setMat('ay','c');if(bs.dx!==null)setMat('dx',bs.dx||null);setMat('dy',bs.dy||null);renderMat();
@@ -7425,7 +7896,7 @@ var TOUR=[
   {i:'✋ ✎',t:'שני מצבים: הזזה ועריכה',b:'<p>בפינת המסך יש שני כפתורים:</p><ul><li><b>✋ הזזת מסך</b> (ברירת המחדל): גוררים כדי להזיז את התצוגה, וצובטים או גוללים להגדלה. שום פריט לא זז בטעות.</li><li><b>✎ עריכה</b>: לחיצה על פריט בוחרת אותו ופותחת חלון עם המידות שלו, וגרירה מזיזה אותו.</li></ul>'},
   {i:'＋',t:'הוספת פריטים',b:'<ul><li>במחשב: הכפתורים בסרגל העליון (<b>+ קיר</b>, <b>+ חדר</b>, <b>+ דלת</b>, <b>+ חלון</b>, <b>+ נישה / מעבר</b>, <b>+ ריהוט…</b>, <b>+ חשמל…</b>, <b>+ אינסטלציה…</b>). בטלפון: הכל בכפתור <b>+ הוסף</b>.</li><li>הפריט מופיע במרכז המסך, וגוררים אותו למקום. בחלון שנפתח קובעים מידות, ולדלת, חלון או נישה גם <b>◠ קשת</b>.</li><li><b>🗂 שכבות</b>: עובדים על קירות וריהוט, חשמל או אינסטלציה, והשאר נעולות כדי שלא יזוזו.</li></ul>'},
   {i:'🧊',t:'שלוש תצוגות',b:'<ul><li><b>תוכנית</b>: מבט מלמעלה, כאן בונים.</li><li><b>חזית קיר</b>: מבט ישר על קיר אחד, לקביעת גובה של חלונות, נישות ושקעים. קיצור: לחיצה כפולה על קיר.</li><li><b>הדמיה 3D</b>: מבחוץ, מלמעלה, או <b>מבפנים</b>, ואז לחיצה על הרצפה הולכת לשם.</li></ul>'},
-  {i:'🎨',t:'צבעים וריצוף',b:'<ul><li>בהדמיה 3D: <b>🎨 צבעים וחומרים</b>. בוחרים ב<b>"עורכים:"</b> את כל הבית או חדר אחד, או לוחצים בהדמיה על קיר, דלת, חלון או נישה כדי לצבוע רק אותם.</li><li>רצפה: פרקט, קרמיקה או בטון, עם גודל ופריסה. ב<b>📏 הנחיות לרצף</b> רואים את החיתוכים, ו<b>✨ התאם אוטומטית</b> מתקן חיתוך צר.</li><li><b>📋 החל גם על…</b> מעתיק חדר לחדרים אחרים.</li></ul>'},
+  {i:'🎨',t:'צבעים וריצוף',b:'<ul><li>בהדמיה 3D: <b>🎨 צבעים וחומרים</b>. בשורה העליונה בוחרים את כל הבית או חדר אחד, או לוחצים בהדמיה על הרצפה או הקיר שלו. לכל חדר יכול להיות ריצוף משלו.</li><li>רצפה: פרקט, קרמיקה או בטון, עם גודל ופריסה. ב<b>📏 הנחיות לרצף</b> רואים את החיתוכים, ו<b>✨ התאם אוטומטית</b> מתקן חיתוך צר.</li><li><b>📋 החל גם על…</b> מעתיק חדר לחדרים אחרים.</li></ul>'},
   {i:'📐',t:'ייצוא PDF, סיכום ושיתוף',b:'<ul><li><b>⬇ ייצוא PDF</b> (בטלפון בתפריט ⋯): בוחרים עמודים. תוכנית, מידות, חשמל, מים, פריסת ריצוף, חזיתות, פריסות קירות ורשימת פתחים. המידות מחושבות לבד ומתעדכנות בכל ייצוא.</li><li>בטלפון, אחרי הייצוא, <b>📤 שתף</b> שולח את הקובץ בוואטסאפ או במייל.</li><li><b>📋 סיכום</b> (בתפריט ⋯): נקודות לפי חדר וכל הפתחים, לשליחה כטקסט.</li></ul>'},
   {i:'💾',t:'שמירה, בדיקות והערות',b:'<ul><li>העבודה נשמרת אוטומטית <b>בדפדפן הזה בלבד</b>. כדי לשמור לצמיתות, לפתוח ממכשיר אחר או לשתף: <b>💾 שמירה ופתיחה</b>. בשיתוף בוחרים לכל אחד צפייה או עריכה, וכל שמירה נשמרת בהיסטוריה.</li><li><b>↶</b> מבטל כל פעולה.</li><li><b>⚠️</b> מסמן רהיט שחוסם דלת או נכנס לקיר, ו<b>💬</b> מוסיף הערה (לחיצה ארוכה על התוכנית).</li><li>ההדרכה הזו נמצאת תמיד בתפריט ⋯, תחת <b>📖 הדרכה קצרה</b>.</li></ul>'}
 ];
