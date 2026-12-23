@@ -438,6 +438,29 @@ button.danger{color:var(--sel)}
   .pad{bottom:12px;left:12px}
   .app{padding-block:4px;gap:4px}
 }
+.northbtn{position:absolute;z-index:3;top:8px;left:8px;width:46px;height:46px;padding:1px;border-radius:50%;background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.northbtn svg,.sundial svg{display:block;width:100%;height:100%}
+.sunbox{position:absolute;z-index:6;left:8px;top:166px;width:300px;max-width:calc(100% - 16px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 3px 14px rgba(0,0,0,.2);font-size:13px;line-height:1.4}
+.sunbox.only{top:60px;width:280px}
+.sunbox.only .s3,.sunbox:not(.only) .s2{display:none}
+.sunhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sunhd button{width:30px;height:30px;padding:0;font-size:18px}
+.sunrow{display:flex;gap:10px;align-items:center}
+.sundial{flex:none;width:132px;height:132px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
+.sundial:active{cursor:grabbing}
+.suntx{flex:1;min-width:0;display:grid;gap:6px}
+.suntx select{width:100%}
+.suntime{display:flex;gap:8px;align-items:center;margin-top:6px}
+.suntime button{flex:none;min-width:84px}
+.suntime input{flex:1;min-width:0;height:28px;accent-color:#f0a500}
+.suntime output{font-weight:700;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.sunends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 92px 0 48px}
+#sunR{margin-top:4px}
+@media (max-width:760px){
+  .sunbox:not(.only){top:auto;bottom:8px;left:8px;right:8px;width:auto}
+  .sundial{width:112px;height:112px}
+  .app.sunopen.v3d #pad,.app.sunopen.v3d .tdmap{display:none!important}
+}
 .mini{position:absolute;z-index:3;bottom:8px;left:8px;width:132px;height:172px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mini svg{width:100%;height:100%;display:block}
 .dlg-box{max-height:calc(100% - 8px);overflow:auto}
@@ -608,6 +631,7 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
       <button id="vPlumb" type="button" class="on" hidden title="הצג או הסתר את נקודות האינסטלציה">💧 אינסטלציה</button>
       <button id="vDoors" type="button" class="on" title="פתיחה או סגירה של כל הדלתות. אפשר גם ללחוץ על דלת אחת">🚪 דלתות פתוחות</button>
       <button id="vMat" type="button" title="צבע לקירות, לאלומיניום, לדלתות ולמטבח, וסוג וצבע לרצפה">🎨 צבעים וחומרים</button>
+      <button id="vSun" type="button" title="איפה הצפון, והשמש לפי תאריך ושעה">☀ שמש וצפון</button>
       <button id="vPng" type="button">שמור תמונה</button>
     </div>
     <div class="pad" id="pad" hidden>
@@ -617,6 +641,23 @@ button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
       <button type="button" data-k="ArrowRight" aria-label="ימינה" title="ימינה">▶</button>
     </div>
     <div class="mini" id="mini" hidden></div>
+    <button id="northBtn" class="northbtn" type="button" aria-label="כיוון הצפון" title="כיוון הצפון. לחצו כדי לסובב"></button>
+    <div class="sunbox only" id="sunBox" role="group" aria-label="שמש וצפון" hidden>
+      <div class="sunhd"><b class="s3">☀ שמש וצפון</b><b class="s2">כיוון הצפון</b><button id="sunX" type="button" aria-label="סגור" title="סגור (Esc)">×</button></div>
+      <div class="sunrow">
+        <div class="sundial" id="sunDial" role="slider" tabindex="0" aria-label="כיוון הצפון" aria-valuemin="0" aria-valuemax="359"></div>
+        <div class="suntx">
+          <div id="sunN"></div>
+          <label class="s3">תאריך <select id="sunD"><option value="today">היום</option><option value="dec">חורף, 21.12</option><option value="mar">אביב, 21.3</option><option value="jun">קיץ, 21.6</option><option value="sep">סתיו, 23.9</option></select></label>
+          <label class="s3 chk"><input id="sunLamp" type="checkbox"> מנורות דולקות</label>
+        </div>
+      </div>
+      <div class="s3">
+        <div class="suntime"><button id="sunPlay" type="button">▶ הרץ יום</button><input id="sunT" type="range" step="5" dir="ltr" aria-label="שעה"><output id="sunH" for="sunT"></output></div>
+        <div class="sunends" dir="ltr"><span id="sunRise" dir="rtl"></span><span id="sunSet" dir="rtl"></span></div>
+        <div id="sunR" role="status"></div>
+      </div>
+    </div>
     <div class="tdmap" id="tdMap" hidden role="img" aria-label="מפה: איפה אתם בדירה. לחיצה על המפה מעבירה לשם"></div>
     <div class="verbar" id="verBar" role="status" hidden>
       <span class="vt" id="verTxt"></span>
@@ -1749,7 +1790,7 @@ function doRedo(){
   elSig='';renderPanel();draw();updateBtns();save();afterHist();
 }
 /* the colours panel shows the restored values, and its room tab survives unless the room is gone */
-function afterHist(){if(!$('dlgMat').hidden)renderMat();}
+function afterHist(){if(!$('dlgMat').hidden)renderMat();sunSync();sunApply();}
 
 /* ---------- editing actions ---------- */
 function applyField(o,k,v){
@@ -2703,6 +2744,7 @@ function tdEnsure(){
   var dl=T.sun=new THREE.DirectionalLight(0xfff7ea,.75);
   dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-4e-4;dl.shadow.normalBias=.02;
   T.sc.add(dl);T.sc.add(dl.target);
+  T.sky=skyDome();T.sc.add(T.sky);
   /* a few lamps that follow you between rooms: a light in every room would be too slow on phones */
   T.lamps=[0,1,2].map(function(){var l=new THREE.PointLight(0xfff3e4,0,6,1.5);l.visible=false;T.sc.add(l);return l;});
   var el=T.r.domElement;
@@ -2809,20 +2851,13 @@ $('tdMap').addEventListener('click',function(e){
   T.walk=null;if(T.ring)T.ring.visible=false;T.pos.x=x;T.pos.z=z;tdMapDraw(true);
   if(room&&room.label)flash('עברתם ל'+room.label);
 });
-/* the sun and its shadow cover the whole plan, whatever its size and place */
-function tdSun(bb){
-  var c=T.center,R=Math.hypot(bb.w,bb.h)/200+2.5,k=R*2/19.7,q=T.sun.shadow.camera;
-  T.sun.position.set(c.x+2.75*k,14*k,c.z+6.5*k);T.sun.target.position.set(c.x,0,c.z);T.sun.target.updateMatrixWorld();
-  q.left=q.bottom=-R;q.right=q.top=R;q.near=.5;q.far=R*4+4;q.updateProjectionMatrix();
-}
 /* inside there are ceilings and lamps, and the sun comes in only through the windows */
 function tdInside(){
   var on=T.mode==='inside';if(T.ceil)T.ceil.visible=on;
-  T.sun.intensity=on?1.05:.75;T.hemi.intensity=on?.24:.1;
   T.lamps.forEach(function(l){l.visible=on;l.intensity=0;l.userData.id=null;});
   var bg=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#EEF1F5';
   T.sc.background=new THREE.Color(on?'#dde8f1':bg);
-  T.r.shadowMap.needsUpdate=true;T.lampNow=true;
+  T.lampNow=true;sunApply();
 }
 /* each lamp hangs in one of the rooms nearest to you; it fades out before it moves to another room */
 function tdLamps(dt){
@@ -2836,7 +2871,7 @@ function tdLamps(dt){
       var n=near.filter(function(r){return !used[r.id];})[0];l.userData.id=n?n.id:null;
       if(n){used[n.id]=1;l.position.set(n.x,n.h-.45,n.z);l.distance=n.reach;keep=true;}
     }
-    var to=keep?.42:0,st=T.lampNow?1:dt*1.4;l.intensity+=clamp(to-l.intensity,-st,st);
+    var to=keep&&SUN.lamp?.42:0,st=T.lampNow?1:dt*1.4;l.intensity+=clamp(to-l.intensity,-st,st);
   });
   T.lampNow=false;
 }
@@ -3164,12 +3199,13 @@ function floorMesh(room,MT){
   var up=F.type==='tile'&&F.gr==='light'&&parseInt(F.col.slice(3,5),16)<195?-1:1;
   return shaded(new THREE.Mesh(geo,m3(0xffffff,{map:t,bumpMap:t,bumpScale:up*(F.type==='concrete'?.0015:.004),roughness:fc.rough,envMapIntensity:.68})),room);
 }
+var OPEN_AIR=/מרפסת|גינה|חצר|גג|פטיו/;
 /* a ceiling over every room that has one, at the height of its walls, and where its lamp hangs */
 function tdCeil(root){
   T.ceil=new THREE.Group();T.rooms=[];root.add(T.ceil);
   var walls=state.objs.filter(function(o){return o.type==='wall';}),lamps=state.objs.filter(function(o){return isPt(o)&&o.kind==='ceil';});
   roomRects().forEach(function(o){
-    if(/מרפסת|גינה|חצר|גג|פטיו/.test(o.label||''))return;
+    if(OPEN_AIR.test(o.label||''))return;
     var h=0;walls.forEach(function(w){
       var g=w.t/2+12;
       if(Math.max(w.x1,w.x2)>o.x-g&&Math.min(w.x1,w.x2)<o.x+o.w+g&&Math.max(w.y1,w.y2)>o.y-g&&Math.min(w.y1,w.y2)<o.y+o.h+g)h=Math.max(h,wallH(w));
@@ -3200,7 +3236,7 @@ function tdBuild(){
   T.pick=[];
   function mc(hex,ex){var k=hex+(ex?JSON.stringify(ex):'');return MC[k]||(MC[k]=m3(hexN(hex),ex));}
   T.center={x:(bb.x+bb.w/2)/100,z:(bb.y+bb.h/2)/100};T.bb=bb;
-  tdSun(bb);tdCeil(root);tdInside();
+  tdCeil(root);tdInside();sunSync();
   /* floors */
   var base=new THREE.Mesh(new THREE.PlaneGeometry((bb.w+60)/100,(bb.h+60)/100),m3(0xc9c4bb,{tex:'stone'}));
   base.rotation.x=-Math.PI/2;base.position.set(T.center.x,0,T.center.z);base.receiveShadow=true;root.add(base);
@@ -3909,6 +3945,7 @@ function tdFrame(t){
   requestAnimationFrame(tdFrame);
   var dt=Math.min(.1,(t-T.last)/1000||0);T.last=t;
   if(T.pins)T.pins.visible=T.mode!=='inside';
+  sunTick(t,dt);
   if(T.mode==='inside'){
     var sp=2.2*dt,f=0,s=0,K=T.keys;
     if(K.ArrowUp||K.w)f+=1;if(K.ArrowDown||K.s)f-=1;
@@ -3932,6 +3969,7 @@ function tdFrame(t){
     T.cam.position.set(T.center.x+T.dist*Math.sin(T.yaw)*cp,T.dist*Math.sin(T.pitch),T.center.z+T.dist*Math.cos(T.yaw)*cp);
     T.cam.lookAt(T.center.x,.6,T.center.z);
   }
+  T.sky.position.copy(T.cam.position);
   T.r.render(T.sc,T.cam);
 }
 function tdStart(){
@@ -3956,6 +3994,175 @@ document.addEventListener('keyup',function(e){
   pad.addEventListener('pointerdown',function(e){set(e,true);try{e.target.setPointerCapture(e.pointerId);}catch(x){}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){pad.addEventListener(t,function(e){set(e,false);});});
 })();
+
+/* ---------- north, the sun by date and hour, and the view outside ----------
+   North is part of the plan (mat.north: degrees clockwise from the top of the plan). Date and hour are only how it is
+   being looked at now, so they stay in the browser. Heights and directions are for the middle of Israel. */
+var SUN={d:'today',m:600,lamp:true,play:false,key:'apt-sun'+TR},SUN_AT={lat:31.9,lon:34.95};
+try{var sv=JSON.parse(localStorage.getItem(SUN.key)||'{}');if(/^(today|dec|mar|jun|sep)$/.test(sv.d))SUN.d=sv.d;if(isFinite(sv.m))SUN.m=+sv.m;SUN.lamp=sv.lamp!==false;}catch(x){}
+function northOf(){var o=matObj(),v=o&&o.north;return typeof v==='number'&&isFinite(v)?((v%360)+360)%360:null;}
+function sunOpen(){return !$('sunBox').hidden;}
+/* until north is set the flat has a plain pleasant light; with the panel open north counts as the top of the plan */
+function sunReal(){return northOf()!==null||sunOpen();}
+function sunDate(){
+  var n=new Date(),y=n.getFullYear(),q={dec:[11,21],mar:[2,21],jun:[5,21],sep:[8,23]}[SUN.d]||[n.getMonth(),n.getDate()];
+  return new Date(Date.UTC(y,q[0],q[1],10));
+}
+/* minutes the clock in Israel is ahead of UTC on that day, summer time included */
+function israelOff(d){
+  try{var p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).formatToParts(d).forEach(function(q){p[q.type]=q.value;});return +p.hour*60+ +p.minute-d.getUTCHours()*60-d.getUTCMinutes();}
+  catch(x){return 120;}
+}
+/* height above the horizon and azimuth from north, clockwise, in radians, at m minutes on the clock */
+function sunAt(d,m,off){
+  var R=Math.PI/180,day=Math.floor((d-Date.UTC(d.getUTCFullYear(),0,0))/864e5),g=2*Math.PI/365*(day-1+(m-off)/1440-.5);
+  var eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  var dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  var H=((m-off+eq)/4+SUN_AT.lon-180)*R,f=SUN_AT.lat*R;
+  return {alt:Math.asin(Math.sin(f)*Math.sin(dc)+Math.cos(f)*Math.cos(dc)*Math.cos(H)),az:Math.atan2(-Math.sin(H)*Math.cos(dc),Math.sin(dc)*Math.cos(f)-Math.cos(dc)*Math.sin(f)*Math.cos(H))};
+}
+function sunDay(){
+  var d=sunDate(),k=+d;if(SUN.day&&SUN.day.k===k)return SUN.day;
+  var off=israelOff(d),a=null,b=null;
+  for(var m=180;m<1320;m++)if(sunAt(d,m,off).alt>-.01454){if(a===null)a=m;b=m;}
+  return SUN.day={k:k,d:d,off:off,from:a,to:b};
+}
+/* now: height, azimuth, and the direction to the sun in the 3D scene (x right, z down the plan) */
+function sunNow(){
+  var D=sunDay();SUN.m=clamp(SUN.m,D.from,D.to);
+  var p=sunAt(D.d,SUN.m,D.off);p.alt=Math.max(p.alt,.012); /* on the horizon the light still comes from above the ground */
+  var a=p.az+(northOf()||0)*Math.PI/180,c=Math.cos(p.alt);
+  p.x=Math.sin(a)*c;p.y=Math.sin(p.alt);p.z=-Math.cos(a)*c;return p;
+}
+function hhmm(m){m=Math.round(m);return Math.floor(m/60)+':'+('0'+m%60).slice(-2);}
+/* rooms with a window (or a glazed opening) that faces the sun now */
+function sunRooms(p){
+  var out=[],n=0;
+  state.objs.forEach(function(o){
+    if(o.type!=='window')return;var w=wallOf(o);if(!w)return;n++;
+    var L=wallLen(w),nx=-(w.y2-w.y1)/L,ny=(w.x2-w.x1)/L,e=w.t/2+15;
+    [1,-1].forEach(function(s){
+      var out1=roomAt(o.x+nx*s*e,o.y+ny*s*e),r=roomAt(o.x-nx*s*e,o.y-ny*s*e);
+      if((out1&&!OPEN_AIR.test(out1.label||''))||!r||OPEN_AIR.test(r.label||'')||p.x*nx*s+p.z*ny*s<.08)return;
+      var l=r.label||'חדר';if(out.indexOf(l)<0)out.push(l);
+    });
+  });
+  return {n:n,rooms:out};
+}
+var SKY_FS=[
+  'precision highp float;varying vec3 vD;uniform vec3 sun;uniform float day;',
+  'float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+  'float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}',
+  'float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}',
+  'void main(){vec3 d=normalize(vD);float h=d.y,s=max(dot(d,sun),0.);vec2 r=normalize(d.xz+1e-5);',
+  ' vec3 hor=mix(vec3(.93,.50,.27),vec3(.66,.79,.92),day),zen=mix(vec3(.15,.21,.37),vec3(.16,.37,.73),day);',
+  ' vec3 c=mix(hor,zen,pow(clamp(h,0.,1.),.55));',
+  ' c+=vec3(1.,.72,.42)*(pow(s,7.)*.32*(1.-day)+pow(s,90.)*.3)+vec3(4.,3.6,3.)*smoothstep(.9993,.9998,s);',
+  ' if(h>.01){float k=smoothstep(.47,.78,fb(d.xz/(h+.16)*1.15+3.))*smoothstep(.01,.2,h);c=mix(c,mix(vec3(1.,.74,.56),vec3(.97,.98,1.),day),k*.7);}',
+  /* ridges of hills, from the far haze to the near slope with trees and a few houses */
+  ' float az=atan(r.y,r.x);',
+  ' for(int i=0;i<4;i++){float f=float(i),q=f/3.;',
+  '  float top=mix(.055,-.115,q)+mix(.035,.06,q)*(fb(r*(2.2+f*1.1)+f*13.7)-.45)*2.;',
+  '  if(h<top){float dp=top-h;vec2 g=vec2(az*(60.+90.*q),h*(70.+80.*q));',
+  '   vec3 land=mix(vec3(.30,.31,.19),vec3(.40,.35,.23),fb(g*.12+f));land*=.8+.4*fb(g*.5);',
+  '   float tr=smoothstep(.56,.68,fb(g*vec2(.55,.9)+f*5.));land=mix(land,vec3(.09,.13,.06),tr*.85);',
+  '   vec2 cell=floor(vec2(az*95.,h*120.));vec2 u=fract(vec2(az*95.,h*120.));',
+  '   if(i==2&&h1(cell+3.)>.86&&dp>.006&&dp<.07&&u.x>.15&&u.x<.85&&u.y<.62)land=mix(vec3(.78,.72,.62),vec3(.55,.25,.16),step(.45,u.y)*step(.5,h1(cell)));',
+  '   land*=mix(vec3(.85,.58,.44),vec3(1.05),day);c=mix(hor*.93,land,mix(.16,.94,q));}}',
+  ' gl_FragColor=vec4(c,1.);',
+  ' #include <encodings_fragment>',
+  '}'].join('\n');
+function skyDome(){
+  var m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,uniforms:{sun:{value:new THREE.Vector3(0,1,0)},day:{value:1}},
+    vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:SKY_FS});
+  /* drawn after the flat, so only what shows through windows and doors costs anything */
+  var s=new THREE.Mesh(new THREE.SphereGeometry(90,32,20),m);s.renderOrder=1;s.frustumCulled=false;s.visible=false;return s;
+}
+/* put the light where the sun is; the flat itself is not rebuilt */
+function sunApply(){
+  if(!T.sun||!T.bb||!T.sky)return;
+  var on=T.mode==='inside',c=T.center,R=Math.hypot(T.bb.w,T.bb.h)/200+2.5,real=sunReal(),p=real?sunNow():null,v=T.sunV=p?new THREE.Vector3(p.x,p.y,p.z):new THREE.Vector3(2.75,14,6.5).normalize();
+  T.sun.position.set(c.x+v.x*2*R,v.y*2*R,c.z+v.z*2*R);T.sun.target.position.set(c.x,0,c.z);T.sun.target.updateMatrixWorld();
+  var q=T.sun.shadow.camera;q.left=q.bottom=-R;q.right=q.top=R;q.near=.5;q.far=R*4+4;q.updateProjectionMatrix();
+  var deg=p?p.alt*180/Math.PI:60,k=clamp(deg/14,0,1),day=clamp((deg-1)/19,0,1);
+  T.sun.color.copy(lin(0xff9d5c)).lerp(lin(0xfff7ea),Math.sqrt(day));
+  T.sun.intensity=(on?1.15:real?.9:.75)*(.35+.65*k);
+  T.hemi.intensity=on?.1+.16*day:.1;T.hemi.color.copy(lin(0xffd9bd)).lerp(lin(0xffffff),day);
+  T.sky.visible=on;T.sky.material.uniforms.sun.value.copy(v);T.sky.material.uniforms.day.value=day;
+  T.r.shadowMap.needsUpdate=true;
+}
+function sunSave(){try{localStorage.setItem(SUN.key,JSON.stringify({d:SUN.d,m:Math.round(SUN.m),lamp:SUN.lamp}));}catch(x){}}
+/* the dial: the plan in the middle, the four directions around it, and the sun when in 3D */
+function compassSvg(big){
+  var n=northOf(),a=n||0,s='',R=Math.PI/180;
+  function at(d,r){return [Math.sin((a+d)*R)*r,-Math.cos((a+d)*R)*r];}
+  if(!big)return '<svg viewBox="-24 -24 48 48" aria-hidden="true"><g transform="rotate('+a+')"'+(n===null?' opacity=".4"':'')+'><path d="M0-13L6 9L0 5L-6 9Z" style="fill:var(--accent)"/></g><text x="'+at(0,18.5)[0]+'" y="'+(at(0,18.5)[1]+4)+'" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ink)">צ</text></svg>';
+  s+='<circle r="54" style="fill:var(--paper);stroke:var(--line)"/><circle r="40" style="fill:var(--panel);stroke:var(--line)"/>';
+  for(var i=0;i<24;i++){var t0=at(i*15,54),t1=at(i*15,i%6?51:49);s+='<path d="M'+t0+'L'+t1+'" style="stroke:var(--muted)" stroke-width=".8"/>';}
+  var bb=bboxAll(true),k=70/Math.max(1,Math.hypot(bb.w,bb.h)),cx=bb.x+bb.w/2,cy=bb.y+bb.h/2;
+  state.objs.forEach(function(o){
+    if(o.type==='wall')s+='<path d="M'+(o.x1-cx)*k+' '+(o.y1-cy)*k+'L'+(o.x2-cx)*k+' '+(o.y2-cy)*k+'" style="stroke:var(--ink)" stroke-width="1.6" stroke-linecap="square"/>';
+  });
+  state.objs.forEach(function(o){
+    if(o.type!=='window')return;var c=Math.cos(o.rot*R)*o.w/2,q=Math.sin(o.rot*R)*o.w/2;
+    s+='<path d="M'+(o.x-c-cx)*k+' '+(o.y-q-cy)*k+'L'+(o.x+c-cx)*k+' '+(o.y+q-cy)*k+'" stroke="#4aa3e0" stroke-width="2.6"/>';
+  });
+  [[0,'צ'],[90,'מז'],[180,'ד'],[270,'מע']].forEach(function(q){var p=at(q[0],45);s+='<text x="'+p[0]+'" y="'+(p[1]+3)+'" text-anchor="middle" font-size="'+(q[0]?7.5:10)+'" font-weight="700" style="fill:var('+(q[0]?'--muted':'--accent')+')">'+q[1]+'</text>';});
+  s+='<path transform="rotate('+a+')" d="M0-63L6-53L-6-53Z" style="fill:var(--accent)"/>';
+  if(view==='3d'){var p=sunNow(),z=at(p.az/R,60),y=at(p.az/R,41);s+='<path d="M'+z+'L'+y+'" stroke="#f0a500" stroke-width="1.4"/><circle cx="'+z[0]+'" cy="'+z[1]+'" r="4.6" fill="#ffc21a" stroke="#b97a00" stroke-width=".8"/>';}
+  return '<svg viewBox="-68 -68 136 136" aria-hidden="true">'+s+'</svg>';
+}
+function sunSync(){
+  $('northBtn').innerHTML=compassSvg(false);$('northBtn').classList.toggle('unset',northOf()===null);
+  if(!sunOpen())return;
+  var n=northOf(),D=sunDay(),p=sunNow(),t='';
+  $('sunDial').innerHTML=compassSvg(true);
+  $('sunDial').setAttribute('aria-valuenow',Math.round(n||0));$('sunDial').setAttribute('aria-valuetext',n===null?'עוד לא נקבע':Math.round(n)+' מעלות');
+  $('sunN').innerHTML=n===null?'<b>איפה הצפון?</b><br>סובבו את החוגה עד שה־צ מצביעה לצפון ביחס לתוכנית שבאמצע.':'הצפון: <b>'+Math.round(n)+'°</b> '+(n?'עם כיוון השעון מראש התוכנית':'(בראש התוכנית)');
+  $('sunD').value=SUN.d;$('sunT').min=D.from;$('sunT').max=D.to;$('sunT').value=SUN.m;$('sunT').setAttribute('aria-valuetext',hhmm(SUN.m));
+  $('sunH').textContent=hhmm(SUN.m);$('sunRise').textContent='זריחה '+hhmm(D.from);$('sunSet').textContent='שקיעה '+hhmm(D.to);
+  $('sunPlay').textContent=SUN.play?'⏸ עצור':'▶ הרץ יום';$('sunLamp').checked=SUN.lamp;
+  var q=sunRooms(p);
+  t=!q.n?'אין חלונות בתוכנית, אז אין לשמש מאיפה להיכנס. מוסיפים חלון במסך התוכנית.':q.rooms.length?'☀ חלונות מול השמש: '+q.rooms.join(', '):'אין כרגע חלונות שפונים לשמש';
+  $('sunR').textContent=t;
+}
+function sunShow(v){
+  if(v&&!$('dlgMat').hidden)closeMat();
+  $('sunBox').hidden=!v;$('app').classList.toggle('sunopen',v);$('vSun').classList.toggle('on',v);if(!v)SUN.play=false;
+  sunSync();sunApply();
+}
+/* turning the dial; one turn is one step to undo */
+function setNorth(a){matRoot().north=((Math.round(a)%360)+360)%360;sunSync();if(view==='3d')sunApply();}
+(function(){
+  var d=$('sunDial'),g=null;
+  function ang(e){var r=d.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;}
+  d.addEventListener('pointerdown',function(e){matCommit();g={a:ang(e),n:northOf()||0,b:snapshot(),t:0};try{d.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();d.focus({preventScroll:true});});
+  d.addEventListener('pointermove',function(e){
+    if(!g)return;var a=ang(e),s=a-g.a;s-=360*Math.round(s/360);g.a=a;g.t+=s;
+    var n=g.n+g.t,q=Math.round(n/90)*90;setNorth(Math.abs(n-q)<4?q:n);
+  });
+  function end(){if(!g)return;var b=g.b;g=null;if(b!==snapshot()){pushHist(b);save();}}
+  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
+  d.addEventListener('keydown',function(e){
+    var k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:15,PageDown:-15}[e.key];if(!k)return;
+    e.preventDefault();e.stopPropagation();var b=snapshot();setNorth((northOf()||0)+k);if(b!==snapshot()){pushHist(b);save();}
+  });
+  $('northBtn').addEventListener('click',function(){sunShow(!sunOpen());});
+  $('vSun').addEventListener('click',function(){sunShow(!sunOpen());});
+  $('sunX').addEventListener('click',function(){sunShow(false);});
+  $('sunBox').addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation();sunShow(false);}});
+  $('sunD').addEventListener('change',function(){SUN.d=this.value;sunSync();sunApply();sunSave();});
+  $('sunT').addEventListener('input',function(){SUN.play=false;SUN.m=+this.value;sunSync();sunApply();sunSave();});
+  $('sunT').addEventListener('keydown',function(e){e.stopPropagation();});
+  $('sunLamp').addEventListener('change',function(){SUN.lamp=this.checked;sunSave();});
+  $('sunPlay').addEventListener('click',function(){SUN.play=!SUN.play;var D=sunDay();if(SUN.play&&SUN.m>D.to-10)SUN.m=D.from;SUN.next=0;sunSync();});
+})();
+/* running through the day: about 15 seconds from sunrise to sunset, the shadows redrawn ten times a second */
+function sunTick(t,dt){
+  if(!SUN.play)return;
+  var D=sunDay();SUN.m+=dt*(D.to-D.from)/15;if(SUN.m>=D.to){SUN.m=D.to;SUN.play=false;sunSave();}
+  if(t>SUN.next||!SUN.play){SUN.next=t+100;sunSync();sunApply();}
+}
 
 /* ---------- saving files (PDF, PNG) ---------- */
 var toastEl=document.createElement('div');
@@ -4796,6 +5003,7 @@ $('mSnap').addEventListener('change',function(e){$('snapSel').value=e.target.val
 /* ---------- what's new (once, for people who already know the app) ---------- */
 var NEW_KEY='apt-new-3';
 var NEWS=[
+  {i:'☀',nw:1,t:'שמש, צפון ונוף',d:'מסובבים את חץ הצפון, בוחרים תאריך ושעה, ורואים מאיפה השמש נכנסת לכל חדר.',a:'נסו',f:function(){setView('3d');if(view==='3d'){tdMode('inside');sunShow(true);}}},
   {i:'◠',nw:1,t:'נישות וקשתות',d:'ארון ספרים קשתי, נישה לטלוויזיה, מדף במקלחת ומעבר בלי דלת. גם לדלת ולחלון אפשר קשת.',a:'נסו',f:function(){if(view==='3d')setView('plan');openNiches();}},
   {i:'🚪',nw:1,t:'רשימת פתחים',d:'כל הדלתות, החלונות, הנישות והמעברים עם המידות, בסיכום ובייצוא PDF. לנגר ולספק האלומיניום.',a:'פתח',f:function(){openSummary();}},
   {i:'🎨',nw:1,t:'צבעים וחומרים בהדמיה',d:'צבע לקירות, לדלתות, לחלונות, למטבח ולשליכט, וסוג רצפה. לכל הבית או לחדר אחד.',a:'נסו',f:function(){setView('3d');openMat();}},
@@ -5311,6 +5519,7 @@ function setView(v){
   svg.toggleAttribute('hidden',v!=='plan');ev.toggleAttribute('hidden',v!=='elev');$('td').hidden=v!=='3d';
   $('planTools').style.display=v==='plan'?'contents':'none';
   $('elBar').hidden=v!=='elev';$('tdTools').hidden=v!=='3d';if(v!=='3d')$('tdMap').hidden=true;$('mini').hidden=v!=='elev';$('app').classList.toggle('elevmode',v==='elev');$('app').classList.toggle('v3d',v==='3d');if(v!=='3d')$('pad').hidden=true;
+  $('northBtn').hidden=v!=='plan';$('sunBox').classList.toggle('only',v!=='3d');if(v==='elev'&&sunOpen())sunShow(false);sunSync();
   $('note').textContent='';
   if(v==='plan'){renderPanel();render();}
   else if(v==='elev'){pickWall();
@@ -5540,6 +5749,7 @@ function tdHi(){
   T.sc.add(g);T.hi=g;
 }
 function openMat(){
+  if(sunOpen())sunShow(false);
   matApply=false;matLast=null;renderMat();$('dlgMat').hidden=false;
   var seen=false;try{seen=!!localStorage.getItem(MAT_HINT);localStorage.setItem(MAT_HINT,'1');}catch(x){}
   $('dlgMat').classList.toggle('seen',seen);$('dlgMat').classList.remove('hint');$('matInfo').setAttribute('aria-expanded','false');
@@ -5608,7 +5818,8 @@ $('matReset').addEventListener('click',function(){
     if(o.rooms)delete o.rooms[MS.room];
     if(o.items)Object.keys(o.items).forEach(function(k){if(k.split('|')[3]===MS.room)delete o.items[k];});
     flashAct('החדר חזר להגדרות של הבית','↶ ביטול',doUndo,8000);
-  }else{state.objs=state.objs.filter(function(q){return q!==o;});flashAct('כל הצבעים חזרו לברירת המחדל','↶ ביטול',doUndo,8000);}
+  }else{var nn=o.north;state.objs=state.objs.filter(function(q){return q!==o;});if(isFinite(nn))matRoot().north=nn; /* north is not a colour */
+    flashAct('כל הצבעים חזרו לברירת המחדל','↶ ביטול',doUndo,8000);}
   matRebuild();renderMat();
 });
 /* the apply button says how many rooms it will change */
@@ -6428,7 +6639,7 @@ document.addEventListener('keydown',function(e){
 /* ---------- init ---------- */
 if(!load()){state.objs=seed();fixNid();}
 syncGrid();
-syncLayers();renderPanel();updateBtns();updStatus();syncTabs();syncDoorsBtn();
+syncLayers();renderPanel();updateBtns();updStatus();syncTabs();syncDoorsBtn();sunSync();
 if(cur.id)setTimeout(loadComments,0);
 (function(){
   var done=false,seen=true;try{done=!!localStorage.getItem(TOUR_KEY);seen=!!localStorage.getItem(NEW_KEY);}catch(x){done=true;}
