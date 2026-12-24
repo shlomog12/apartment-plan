@@ -4654,6 +4654,7 @@ var ACC=[
   {re:/מראה/,n:'מראה עגולה',k:'mirror',v:'round',w:75,d:4,h:75,up:118,b:1,g:'wall'},
   {re:/שעון/,n:'שעון קיר',k:'clock',w:36,d:4,h:36,up:165,b:1,g:'wall'},
   {re:/מדפי קיר|מדף קיר/,n:'מדפי קיר',k:'shelves',w:90,d:22,h:66,up:130,b:1,g:'wall'},
+  {re:/נישת קפה|נישה לקפה/,n:'נישת קפה',k:'upper',w:45,d:60,h:159.5,up:90,b:1,g:'kit',gi:'b',kit:1},
   {re:/ארון עליון|ארונות עליונים/,n:'ארון עליון',k:'upper',w:120,d:35,h:72,up:148,b:1,g:'kit',gi:'b',kit:1,also:[['ארון עליון עם קולט נסתר',60,35]]},
   {re:/קולט/,n:'קולט אדים',k:'hood',w:60,d:48,h:88,up:160,b:1,g:'kit',gi:'b',c:0xc4c9cd},
   {re:/כיס?א בר|כסא בר/,n:'כיסא בר',k:'stool',w:42,d:44,h:98,g:'kit'},
@@ -4685,9 +4686,12 @@ function surfUnder(o){
   return best;
 }
 /* the height of its bottom above the floor */
+/* a coffee corner: an open cupboard that stands on the worktop */
+function isCafe(o){return /נישת קפה|נישה לקפה/.test(o.label||'');}
 function botOf(o){
   var a=accOf(o);if(!a)return 0;
   if(a.top||a.k==='tv'){var s=surfUnder(o);if(s)return furnH(s);if(a.top)return 0;}
+  if(a.up!==undefined&&!(isFinite(o.fb)&&o.fb!==null)&&isCafe(o)){var cu=counterUnder(o);if(cu)return furnH(cu);}
   return a.up===undefined?0:isFinite(o.fb)&&o.fb!==null?clamp(+o.fb,0,300):a.up;
 }
 function accRot(o,a){return a.b?backRot(o,Math.abs(o.w-o.h)<8):furnRot(o);}
@@ -4711,6 +4715,7 @@ function accSym(o,a){
   else if(k==='art'){if(a.v==='trio')[-1,1].forEach(function(q){L(q*W*.17,-y,q*W*.17,y);});L(-x,0,x,0);}
   else if(k==='mirror'){L(-x,-y,x,y);L(-x,0,0,y);L(0,-y,x,0);}
   else if(k==='clock'){L(-x,0,x,0);L(0,-y,0,y);}
+  else if(k==='upper'&&isCafe(o)){E(0,0,m*.24,m*.24);E(m*.3,0,m*.08,m*.1);}
   else if(k==='shelves'||k==='upper'||k==='hood'){s+='<g stroke-dasharray="4 3">';if(k==='shelves')L(-x,0,x,0);else{L(-x,-y,x,y);L(-x,y,x,-y);}s+='</g>';if(k==='hood')R(0,-H*.2,W*.4,H*.4);}
   else if(k==='towel'){L(-x,y*.3,x,y*.3);R(0,0,W*.6,H*.8);}
   else if(k==='lounge'){s+='<path d="M'+f(-x*.96)+' '+f(y*.7)+'V'+f(-y*.2)+'Q'+f(-x*.9)+' '+f(-y*.92)+' 0 '+f(-y*.92)+'Q'+f(x*.9)+' '+f(-y*.92)+' '+f(x*.96)+' '+f(-y*.2)+'V'+f(y*.7)+'"/>';R(0,H*.1,W*.62,H*.66,8);}
@@ -5040,7 +5045,9 @@ function cabKind(o){
   var t=furnKind(o,isKitchenFurn(o));
   return t==='ksink'?(counterUnder(o)?null:'counter'):/^(counter|cabinet|upper)$/.test(t)?t:null;
 }
-function cabRot(o){var c=cabRaw(o);return c&&/^(0|90|180|270)$/.test(String(c.r))?+c.r:furnType(o)==='ksink'?furnRot(o):backRot(o);}
+function cabRot(o){var c=cabRaw(o);return c&&/^(0|90|180|270)$/.test(String(c.r))?+c.r:furnType(o)==='ksink'?furnRot(o):isCafe(o)?cafeRot(o):backRot(o);}
+/* it faces the way of the worktop it stands on */
+function cafeRot(o){var c=counterUnder(o);return c&&cabKind(c)==='counter'?cabRot(c):backRot(o,true);}
 /* the size of the front: W across, y0 to y1 from the floor of the piece up */
 function cabDims(o,k){
   var r=cabRot(o),sw=r%180!==0,W=sw?o.h:o.w,h=furnH(o),kit=isKitchenFurn(o);
@@ -5058,6 +5065,7 @@ function cabFit(L,key,tot,lock){
 }
 function cabAuto(o,k,S){
   var F=S.y1-S.y0,n,i,cols=[],tall=S.kit&&k==='cabinet'&&S.h>205,cut=Math.min(70,S.h*.3);
+  if(k==='upper'&&isCafe(o))return {cols:[{w:S.W,c:F<115?[{t:'open',h:F,n:1}]:[{t:'open',h:46,n:0},{t:'open',h:F-102,n:1},{t:S.W>55?'two':'door',h:56}]}]};
   if(k==='upper'&&/קולט/.test(o.label||''))return {cols:[{w:S.W,c:[{t:'hood',h:6},{t:S.W>50?'two':'door',h:F-6}]}]};
   if(k==='cabinet'&&/מקרר בנוי/.test(o.label||''))return {cols:[{w:S.W,c:[{t:'fridge',h:Math.min(185,F*.8)},{t:'two',h:F-Math.min(185,F*.8)}]}]};
   if(k==='cabinet'&&BUILT_RE.test(o.label||''))return {cols:[{w:S.W,c:F<150?[{t:'drw',h:F-60},{t:'oven',h:60}]:[{t:'drw',h:35},{t:'drw',h:35},{t:'oven',h:60},{t:'micro',h:38},{t:'two',h:Math.max(20,F-168)}]}]};
@@ -5071,14 +5079,16 @@ function cabAuto(o,k,S){
 /* the fronts of a piece, checked and fitted to its size. force: also when they were never chosen */
 function cabOf(o,k,force){
   var raw=cabRaw(o);k=k||cabKind(o);if(!k)return null;
-  if(!raw&&!force&&!BUILT_RE.test(o.label||'')&&!(k==='upper'&&/קולט/.test(o.label||'')))return null;
+  if(!raw&&!force&&!BUILT_RE.test(o.label||'')&&!(k==='upper'&&(isCafe(o)||/קולט/.test(o.label||''))))return null;
   var S=cabDims(o,k),C=raw?JSON.parse(JSON.stringify(raw)):cabAuto(o,k,S);
   C.cols=C.cols.slice(0,16);
   C.cols.forEach(function(q){
     q.c=q.c.slice(0,12).map(function(e){e=e||{};if(!has(CELL,e.t))e.t='door';return e;});
     cabFit(q.c,'h',S.y1-S.y0);
   });
-  cabFit(C.cols,'w',S.W);C.S=S;return C;
+  cabFit(C.cols,'w',S.W);C.S=S;
+  /* standing on a worktop: the stone is the floor of its lowest open cells */
+  var cu=k==='upper'&&counterUnder(o);C.sit=!!cu&&Math.abs(furnH(cu)-botOf(o))<1.5;return C;
 }
 function cabN(e){return isFinite(e.n)?clamp(Math.round(e.n),0,8):Math.max(0,Math.round(e.h/34)-1);}
 /* build the fronts and the box behind them. A: what furn3d has at hand */
@@ -5096,11 +5106,12 @@ function cab3d(C,A){
       var y0=y,y1=y+e.h,cy=(y0+y1)/2,h=e.h,w=q.w,t=e.t,g=.7,abs=up;y=y1;
       if(t==='gap'){var b=ei?y0:0;side(x+.9,b,y1,front);side(x1-.9,b,y1,front);if(ei)box(w-3.6,1.8,dep-.9,cx,y0+.9,zm-.45,front);box(w-3.6,1.8,dep-.9,cx,y1-.9,zm-.45,front);return;}
       if(t==='open'){
-        side(x+.9,y0,y1,om);side(x1-.9,y0,y1,om);box(w-3.6,h,1.2,cx,cy,-hd+.6,om);
-        [y0+.9,y1-.9].forEach(function(v){box(w-3.6,1.8,dep-1.2,cx,v,zm,om);});
+        var sit=C.sit&&!ei,yb=sit?0:y0;
+        side(x+.9,yb,y1,om);side(x1-.9,yb,y1,om);box(w-3.6,y1-yb,1.2,cx,(yb+y1)/2,-hd+.6,om);
+        (sit?[y1-.9]:[y0+.9,y1-.9]).forEach(function(v){box(w-3.6,1.8,dep-1.2,cx,v,zm,om);});
         for(var i=1,n=cabN(e);i<=n;i++)box(w-3.6,1.8,dep-3,cx,y0+h*i/(n+1),zm-.9,om);
         /* the edge of the boards is at the line of the doors around it */
-        [[1.8,h,x+.9,cy],[1.8,h,x1-.9,cy],[w-3.6,1.8,cx,y0+.9],[w-3.6,1.8,cx,y1-.9]].forEach(function(r){box(r[0],r[1],2,r[2],r[3],z-.1,om);});
+        [[1.8,h,x+.9,cy],[1.8,h,x1-.9,cy],[w-3.6,1.8,cx,y0+.9],[w-3.6,1.8,cx,y1-.9]].filter(function(r,i){return !sit||i!==2;}).forEach(function(r){box(r[0],r[1],2,r[2],r[3],z-.1,om);});
         return;
       }
       /* the box behind a closed front: back, and the dark that shows in the gaps */
@@ -5144,7 +5155,7 @@ function cab3d(C,A){
   /* the ends, and the boards that close it above and below */
   [[-1,C.cols[0]],[1,C.cols[C.cols.length-1]]].forEach(function(q){var y=S.y0;q[1].c.forEach(function(e){if(!/^(open|gap)$/.test(e.t))side(q[0]*(hw-.9),y,y+e.h,front);y+=e.h;});});
   if(S.k!=='counter')box(S.W,.9,dep-.6,0,S.y1+.1,zm-.3,front);
-  x=-hw;C.cols.forEach(function(q){if(q.c[0].t!=='gap'&&q.c[0].t!=='hood')box(q.w,.9,dep-.9,x+q.w/2,S.y0+.35,zm-.45,q.c[0].t==='open'?om:front);x+=q.w;});
+  x=-hw;C.cols.forEach(function(q){if(q.c[0].t!=='gap'&&q.c[0].t!=='hood'&&!(C.sit&&q.c[0].t==='open'))box(q.w,.9,dep-.9,x+q.w/2,S.y0+.35,zm-.45,q.c[0].t==='open'?om:front);x+=q.w;});
 }
 /* ---------- the drawing of a front, in the panel ---------- */
 function cellSvg(e,x,y,w,h){
@@ -5233,7 +5244,7 @@ function cabPanel(id){
     '<label class="swc'+(hit?'':' on')+'" title="כל צבע אחר"><i style="background:'+(own||mats().kitchen)+'"></i>🎨 אחר…<input type="color" data-ck="1" value="'+(own||mats().kitchen)+'" aria-label="צבע אחר לארון"></label></div></div>';
   h+='<div class="matrow"><div class="mh"><span>כל הארון</span></div><div class="mopts">'+num('גובה','fh',S.h,'ס״מ')+'</div><div class="cbt">'+
     (k==='cabinet'&&S.h>150?b('ceil','⇧ עד התקרה')+b('row','🧱 שורה אחת עם הארונות שליד',chain.length<2,chain.length<2?'אין ארון גבוה או מקרר שנוגע בו':'אותו גובה, אותו עומק ואותו קו לדלתות העליונות. מקרר שעומד ביניהם נכנס לתוך השורה'):'')+
-    b('turn','↻ החזית לצד השני')+(cabRaw(o)?b('auto','↺ חלוקה אוטומטית'):'')+'</div></div>';
+    (k==='upper'?b('ceil','⇧ עד התקרה'):'')+b('turn','↻ החזית לצד השני')+(cabRaw(o)?b('auto','↺ חלוקה אוטומטית'):'')+'</div></div>';
   return h;
 }
 /* tall cabinets and fridges that stand side by side with this one and face the same way */
@@ -5458,7 +5469,7 @@ function furn3d(o,MT,FM){
     for(i=0;i<nc;i++)for(j=0;j<nr;j++){var dx=-hw+1.5+cw2*(i+.5),dy=lg+2+rh*(j+.5);K.rb(cw2-.7,rh-.7,1.9,.5,dx,dy,hd-1.2,dw);K.handle(dx,dy+rh*.16,hd-.3,Math.min(18,cw2*.4),false,steel);}
   }else if(CB&&(t==='cabinet'||t==='upper')){
     fronts(hd-1.1);
-    if(t==='upper'&&!CB.cols.some(function(q){return q.c[0].t==='hood';}))K.rb(W-4,.5,2,.2,0,-.2,-hd*.3,T.glow);
+    if(t==='upper'&&!CB.sit&&!CB.cols.some(function(q){return q.c[0].t==='hood';}))K.rb(W-4,.5,2,.2,0,-.2,-hd*.3,T.glow);
   }else if(t==='cabinet'){
     var pl=kit?10:7,two2=kit&&h>205;
     K.rb(W-3,pl,D-8,.2,0,pl/2,-3,dark);K.rb(W,h-pl,D-2.2,.5,0,(h+pl)/2,-1.1,front);
@@ -7647,7 +7658,7 @@ $('mSnap').addEventListener('change',function(e){$('snapSel').value=e.target.val
 /* ---------- what's new (once, for people who already know the app) ---------- */
 var NEW_KEY='apt-new-3';
 var NEWS=[
-  {i:'🪑',nw:1,t:'צבע לכל ארון, כיסאות בר וגובה מבט',d:'אי או ארון בצבע משלו, ידיות לשונית קטנות, דגם וצבע לכיסאות הבר, וגובה המצלמה ב"עוד".',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;openMat();matGo({},'kit');}},
+  {i:'🪑',nw:1,t:'צבע לכל ארון, כיסאות בר וגובה מבט',d:'אי או ארון בצבע משלו, ידיות לשונית קטנות, דגם וצבע לכיסאות הבר, וגובה המצלמה ב"עוד". וגם פריט חדש: נישת קפה שעומדת על השיש.',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;openMat();matGo({},'kit');}},
   {i:'🗄',nw:1,t:'עורך חזיתות לארונות',d:'לכל ארון: כמה דלתות, מגירות ותאים פתוחים, ובאיזה רוחב. וגם תנורים, מקרר וקולט בנויים בתוך הארון.',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;openMat();matGo({},'kit');}},
   {i:'📷',nw:1,t:'תמונה ריאליסטית',d:'עומדים בחדר, לוחצים 📷, ותוך דקה או שתיים מקבלים תמונה באיכות של צילום, לשמירה ולשיתוף.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
   {i:'🪴',nw:1,t:'אור וצללים אמיתיים',d:'האור חוזר מהקירות ומהרצפה, הצללים רכים, ויש מנורות, וילונות ותמונות להמחשה. 🪴 נוי בתפריט ⋯ מסתיר אותם.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
