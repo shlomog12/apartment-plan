@@ -606,6 +606,8 @@ svg.cab .pl{fill:var(--muted);stroke:none;opacity:.7}
 svg.cab .ds{stroke-width:.6;opacity:.45;stroke-dasharray:3 2}
 svg.cab .wd{fill:#b98d5f77}
 svg.cab .mt{fill:#8d969c55}
+svg.cab .ap{pointer-events:none}
+svg.cab .ap rect{fill:color-mix(in srgb,var(--panel) 78%,#8d969c);stroke-width:1.6}
 svg.cab .gl{fill:#22262a;stroke:none}
 svg.cab text{font-size:12px;fill:currentColor;stroke:none;text-anchor:middle}
 svg.cab.big{display:block;width:100%;height:auto;max-height:min(230px,24vh);touch-action:manipulation}
@@ -5069,6 +5071,13 @@ function cabAuto(o,k,S){
   if(k==='upper'&&/קולט/.test(o.label||''))return {cols:[{w:S.W,c:[{t:'hood',h:6},{t:S.W>50?'two':'door',h:F-6}]}]};
   if(k==='cabinet'&&/מקרר בנוי/.test(o.label||''))return {cols:[{w:S.W,c:[{t:'fridge',h:Math.min(185,F*.8)},{t:'two',h:F-Math.min(185,F*.8)}]}]};
   if(k==='cabinet'&&BUILT_RE.test(o.label||''))return {cols:[{w:S.W,c:F<150?[{t:'drw',h:F-60},{t:'oven',h:60}]:[{t:'drw',h:35},{t:'drw',h:35},{t:'oven',h:60},{t:'micro',h:38},{t:'two',h:Math.max(20,F-168)}]}]};
+  var ap=k==='counter'&&o.type?cabApps(o):[];
+  if(ap.length){
+    /* divided on each side of a dishwasher. The column behind it has doors, for when it is taken away */
+    var at=0,part=function(a,b){if(b-a>.5)cols=cols.concat(b-a<20?[{w:b-a,c:[{t:'door',h:F}]}]:cabAuto({},k,{k:k,W:b-a,y0:S.y0,y1:S.y1,h:S.h,kit:S.kit}).cols);};
+    ap.forEach(function(q){part(at,q[0]);cols.push({w:q[1]-q[0],c:[{t:'two',h:F}]});at=q[1];});part(at,S.W);
+    return {cols:cols};
+  }
   n=Math.max(1,Math.round(S.W/(k==='counter'?60:k==='upper'?52:S.kit?55:50)));
   for(i=0;i<n;i++){
     var s=n===1||i%2===0?'l':'r';
@@ -5088,7 +5097,43 @@ function cabOf(o,k,force){
   });
   cabFit(C.cols,'w',S.W);C.S=S;
   /* standing on a worktop: the stone is the floor of its lowest open cells */
-  var cu=k==='upper'&&counterUnder(o);C.sit=!!cu&&Math.abs(furnH(cu)-botOf(o))<1.5;return C;
+  var cu=k==='upper'&&counterUnder(o);C.sit=!!cu&&Math.abs(furnH(cu)-botOf(o))<1.5;
+  if(k==='counter')C.apps=cabApps(o);return C;
+}
+/* ---------- a dishwasher or a washing machine that stands under a worktop ----------
+   The fronts leave room for it, and it is drawn in line with them. */
+function appHost(o){
+  var t=o.type==='rect'&&o.kind!=='room'&&!accOf(o)?furnKind(o,false):'';if(t!=='dish'&&t!=='washer')return null;
+  var best=null,ba=.4*o.w*o.h;
+  state.objs.forEach(function(c){
+    if(c===o||c.type!=='rect'||c.kind==='room')return;
+    var a=Math.max(0,Math.min(o.x+o.w,c.x+c.w)-Math.max(o.x,c.x))*Math.max(0,Math.min(o.y+o.h,c.y+c.h)-Math.max(o.y,c.y));
+    if(a>ba&&cabKind(c)==='counter'&&furnH(o)<=furnH(c)+3){ba=a;best=c;}
+  });
+  return best;
+}
+/* where they stand along the front of a worktop, from left to right: [from, to, height, name] */
+function cabApps(o){
+  var r=cabRot(o),W=r%180?o.h:o.w,L=[];
+  state.objs.forEach(function(q){
+    if(appHost(q)!==o)return;
+    var a=r===0?q.x-o.x:r===180?o.x+o.w-q.x-q.w:r===90?q.y-o.y:o.y+o.h-q.y-q.h,b=a+(r%180?q.h:q.w);
+    a=Math.max(0,a);b=Math.min(W,b);if(b-a>10)L.push([a,b,/מדיח/.test(q.label||'')?furnH(o)-3.4:Math.min(furnH(q),furnH(o)-3.4),q.label||'']);
+  });
+  L.sort(function(a,b){return a[0]-b[0];});
+  return L.filter(function(q,i){if(i&&q[0]<L[i-1][1])q[0]=L[i-1][1];return q[1]-q[0]>10;});
+}
+/* the fronts with room for these: the columns are cut where they stand */
+function cabCarve(C,apps){
+  var out=[],at=0,S=C.S;
+  function fill(a,b){
+    var x=0,i,L=[];
+    C.cols.forEach(function(q){var p=Math.max(a,x),n=Math.min(b,x+q.w);x+=q.w;if(n-p>.5){var z=JSON.parse(JSON.stringify(q));z.w=n-p;L.push(z);}});
+    for(i=L.length-1;i>=0;i--)if(L[i].w<14&&L.length>1){L[i?i-1:1].w+=L[i].w;L.splice(i,1);}
+    out=out.concat(L);
+  }
+  apps.forEach(function(q){fill(at,q[0]);out.push({w:q[1]-q[0],c:[{t:'gap',h:S.y1-S.y0,ap:q[2]}]});at=q[1];});
+  fill(at,S.W);C.cols=out;return C;
 }
 function cabN(e){return isFinite(e.n)?clamp(Math.round(e.n),0,8):Math.max(0,Math.round(e.h/34)-1);}
 /* build the fronts and the box behind them. A: what furn3d has at hand */
@@ -5098,12 +5143,17 @@ function cab3d(C,A){
   var dep=z+hd,zm=(z-hd)/2; /* from the back to the middle of the front */
   function box(w,h,d,cx,cy,cz,m){K.rb(w,h,d,Math.min(.25,w/3,h/3,d/3),cx,cy,cz,m);}
   function side(cx,y0,y1,m){box(1.8,y1-y0,dep-.9,cx,(y0+y1)/2,zm-.45,m);}
-  function handle(cx,y,len,v){A.hnd(cx,y,z+.95,len,v,A.hm);}
+  function handle(cx,y,len,v,w){if(w<14)return;A.hnd(cx,y,z+.95,len,v,A.hm);}
   C.cols.forEach(function(q,ci){
     var y=S.y0,x1=x+q.w,cx=(x+x1)/2;
     if(q.c[0].t!=='gap'&&S.k!=='upper')box(q.w,S.y0,S.D-(S.k==='counter'?9:8),cx,S.y0/2,S.k==='counter'?-3.5:-3,dark);
     q.c.forEach(function(e,ei){
       var y0=y,y1=y+e.h,cy=(y0+y1)/2,h=e.h,w=q.w,t=e.t,g=.7,abs=up;y=y1;
+      if(e.ap){
+        /* the sides of the cupboards next to it, and the dark above it */
+        if(ci)box(.9,y1-S.y0,dep-.9,x-.45,(S.y0+y1)/2,zm-.45,front);if(ci<C.cols.length-1)box(.9,y1-S.y0,dep-.9,x1+.45,(S.y0+y1)/2,zm-.45,front);
+        if(y1-e.ap>.6)box(w,y1-e.ap,.8,cx,(y1+e.ap)/2,z-3,dark);return;
+      }
       if(t==='gap'){var b=ei?y0:0;side(x+.9,b,y1,front);side(x1-.9,b,y1,front);if(ei)box(w-3.6,1.8,dep-.9,cx,y0+.9,zm-.45,front);box(w-3.6,1.8,dep-.9,cx,y1-.9,zm-.45,front);return;}
       if(t==='open'){
         var sit=C.sit&&!ei,yb=sit?0:y0;
@@ -5120,11 +5170,11 @@ function cab3d(C,A){
         var two=t==='two',p=two?w/2:w;
         (two?[-1,1]:[0]).forEach(function(sd){
           var dx=cx+sd*w/4;A.slab(p-g,h-g,dx,cy,z);
-          if(t==='drw'||t==='dish')handle(cx,h>18?y1-5:cy,t==='dish'?Math.min(44,w*.72):Math.min(28,w*.5),false);
-          else if(t==='flap')handle(cx,y0+(h>18?4:h/2),Math.min(28,w*.5),false);
+          if(t==='drw'||t==='dish')handle(cx,h>18?y1-5:cy,t==='dish'?Math.min(44,w*.72):Math.min(28,w*.5),false,w);
+          else if(t==='flap')handle(cx,y0+(h>18?4:h/2),Math.min(28,w*.5),false,w);
           else{
             var right=two?sd<0:e.s!=='r',a0=y0+abs,a1=y1+abs,len=a0<95&&a1>125?32:Math.min(18,h*.45),hy=a0<95&&a1>125?105-abs:a0>=95?y0+4+len/2:y1-7-len/2;
-            handle(dx+(right?1:-1)*(p/2-5),hy,len,true);
+            handle(dx+(right?1:-1)*(p/2-5),hy,len,true,p);
           }
         });
       }else if(t==='oven'){
@@ -5216,6 +5266,7 @@ function cabSvg(C,small){
     });
     x+=q.w;
   });
+  (C.apps||[]).forEach(function(q){s+='<g class="ap"><rect x="'+q[0].toFixed(1)+'" y="'+(H-q[2]).toFixed(1)+'" width="'+(q[1]-q[0]).toFixed(1)+'" height="'+q[2].toFixed(1)+'"/>'+(small?'':'<text x="'+((q[0]+q[1])/2).toFixed(1)+'" y="'+(H-q[2]/2+4).toFixed(1)+'">'+esc(/מדיח/.test(q[3])?'מדיח':'מכונה')+'</text>')+'</g>';});
   if(S.k==='counter')s+='<rect class="pl" x="-1" y="-3" width="'+(S.W+2)+'" height="3"/>';
   if(!small){
     var c=C.cols[clamp(CE.i,0,C.cols.length-1)],cx=0,cy=H-S.y0,m;for(m=0;m<CE.i;m++)cx+=C.cols[m].w;for(m=0;m<CE.j;m++)cy-=c.c[m].h;
@@ -5336,6 +5387,12 @@ function furn3d(o,MT,FM){
   function cloth(hex){return M(hex,{roughness:.95,tex:'fabric'});}
   function tint(hex,f){return new THREE.Color(hex).multiplyScalar(f).getHex();}
   function legs(r0,r1,hh,x,z,mat){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){K.cy(r0,r1,hh,q[0]*x,hh/2,q[1]*z,mat);});}
+  var host=t==='dish'||t==='washer'?appHost(o):null,push=0;
+  if(host){
+    /* under a worktop: turned with it, no higher than it lets, and the door in line with the fronts */
+    rot=cabRot(host);sw=rot===90||rot===270;W=sw?o.h:o.w;D=Math.min(sw?o.w:o.h,(sw?host.w:host.h)-3);m=Math.min(W,D);h=t==='dish'?furnH(host)-3.4:Math.min(h,furnH(host)-3.4); /* a dishwasher is raised on its feet up to the stone */
+    push=(rot===0?host.y+host.h/2-o.y-o.h/2:rot===180?o.y+o.h/2-host.y-host.h/2:rot===270?host.x+host.w/2-o.x-o.w/2:o.x+o.w/2-host.x-host.w/2)+(sw?host.w:host.h)/2-1.2-D/2;
+  }
   var white=M(0xf3f5f6,{roughness:.18,envMapIntensity:.8}),lacq=M(0xeceeee,{roughness:.35}),dark=M(0x2b3036,{roughness:.55}),black=M(0x15171a,{roughness:.12,envMapIntensity:.9});
   var chrome=M(0xd3d8dc,{roughness:.16,metalness:.85,envMapIntensity:1}),steel=M(0xc4c9cd,{roughness:.32,metalness:.7,envMapIntensity:.9}),leg=wood(0x5b4030);
   var col=furnColor(l),fc=cabCol(o,kit,MT),kc=hexN(fc||'#c8b79c'),front=fc?M(kc,woody(fc)?{roughness:.5,tex:'wood',texK:woodK(fc)}:{roughness:.4}):wood(col);
@@ -5376,6 +5433,7 @@ function furn3d(o,MT,FM){
     }
   }
   var CB=/^(cabinet|counter|upper)$/.test(t)||(t==='ksink'&&!under)?cabOf(o,t==='ksink'?'counter':t):null;
+  if(t==='counter'||(t==='ksink'&&!under)){var apps=cabApps(o);if(apps.length)CB=cabCarve(CB||cabOf(o,'counter',true),apps);}
   function fronts(z){cab3d(CB,{K:K,M:M,z:z,front:front,dark:dark,steel:steel,black:black,glow:T.glow||steel,slab:slab,hnd:hnd,hm:hm,up:t==='upper'?botOf(o):0});}
   if(t==='sofa'){
     var fab=cloth(col),fab2=cloth(tint(col,1.12)),one=W<110,ar=clamp(W*.12,9,20),bk=clamp(D*.24,12,24),iw=W-2*ar,n=one?1:Math.max(2,Math.round(iw/72)),cw=iw/n;
@@ -5576,6 +5634,7 @@ function furn3d(o,MT,FM){
   var g=K.group();
   if(MT.splash&&MT.splash.k!=='none'&&kit&&/^(counter|ksink|stove)$/.test(t)&&!under)splash(g,o,rot,W,D,h,MT,FM);
   g.rotation.y=-rot*Math.PI/180;g.position.set((o.x+o.w/2)/100,0,(o.y+o.h/2)/100);
+  if(push){g.position.x-=Math.sin(rot*Math.PI/180)*push/100;g.position.z+=Math.cos(rot*Math.PI/180)*push/100;}
   if(ac){var wb=wallBehind(o,rot,D,20),ra=rot*Math.PI/180;g.position.y=botOf(o)/100;g.userData.flat=true;if(wb){g.position.x+=Math.sin(ra)*wb.d/100;g.position.z-=Math.cos(ra)*wb.d/100;}}
   return g;
 }
@@ -7732,12 +7791,13 @@ function isTable(o){return !accOf(o)&&/שולחן/.test(o.label||'');}
 function onCounterItem(o){return !BUILT_RE.test(o.label||'')&&(/^(ksink|stove)$/.test(furnType(o))||/כיור|כיריים|תנור|מדיח/.test(o.label||''));}
 function isCounter(o){return isTop(o);}
 function overlapOk(a,b){
-  return noFoot(a)||noFoot(b)||(isSeat(a)&&isTable(b))||(isSeat(b)&&isTable(a))||(onCounterItem(a)&&isCounter(b))||(onCounterItem(b)&&isCounter(a));
+  return noFoot(a)||noFoot(b)||appHost(a)===b||appHost(b)===a||(isSeat(a)&&isTable(b))||(isSeat(b)&&isTable(a))||(onCounterItem(a)&&isCounter(b))||(onCounterItem(b)&&isCounter(a));
 }
 /* free space needed in front of an item (cm) */
 function frontNeed(o){
   var t=furnType(o);
   if(t==='toilet'||t==='sink')return 55;
+  if(t==='washer'&&appHost(o))return 0;
   if(t==='washer'||t==='fridge')return 60;
   if(/ארון בגדים/.test(o.label||''))return 60;
   return 0;
