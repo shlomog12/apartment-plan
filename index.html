@@ -565,6 +565,13 @@ svg.i .f{fill:currentColor;stroke:none}
 #tdTools>button,.vseg button{border:none;background:none;box-shadow:none;border-radius:10px;height:38px;margin:0;padding:0 12px;color:var(--ink);font-weight:500}
 .vseg .ic{display:none}
 .toast{width:max-content}
+.app.upd{grid-template-rows:auto auto minmax(0,1fr)}
+.app.upd.elevmode{grid-template-rows:auto minmax(0,1fr)}
+.updbar{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;padding-inline-start:12px;border:1px solid var(--accent);border-radius:10px;font-size:14px;line-height:1.35}
+.updbar span{flex:1;min-width:0}
+.updbar button{flex:none;height:36px}
+#updX{width:36px;padding:0}
+@media (pointer:coarse){.updbar button{height:44px}#updX{width:44px}}
 .vseg{gap:2px;padding-inline-end:4px;margin-inline-end:2px;border-inline-end:1px solid var(--line)}
 .vseg button:first-child,.vseg button:last-child{border-radius:10px}
 #tdTools>button:hover,.vseg button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -752,6 +759,11 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
       </label>
     </span>
   </header>
+  <div id="updBar" class="updbar" role="status" hidden>
+    <span>יש גרסה חדשה של האתר. התוכנית שלך נשמרת.</span>
+    <button id="updGo" type="button" class="pri">רענון</button>
+    <button id="updX" type="button" aria-label="סגירה" title="לא עכשיו">✕</button>
+  </div>
   <main class="stage" id="stage">
     <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
     <svg id="ev" xmlns="http://www.w3.org/2000/svg" hidden></svg>
@@ -9714,6 +9726,44 @@ if(cur.id)setTimeout(loadComments,0);
 (function(){
   var done=false,seen=true;try{done=!!localStorage.getItem(TOUR_KEY);seen=!!localStorage.getItem(NEW_KEY);}catch(x){done=true;}
   if(!done)tourShow(0);else if(!seen)setTimeout(openNew,500);
+})();
+/* ---------- a newer version of the site ----------
+   A browser may keep showing a stored copy of this page. The page on the server is compared with the one that is running (its own
+   script and styles), so no version number has to be kept up to date. */
+(function(){
+  if(!/^https?:$/.test(location.protocol)||!window.fetch||(window.claude&&window.claude.use))return;
+  var me=document.currentScript?document.currentScript.textContent:'',css=[].map.call(document.querySelectorAll('head style'),function(e){return e.textContent;}).pop()||'',
+    born=Date.parse(document.lastModified)||0,url=location.href.split('#')[0],last=0,busy=false,no='',found='';
+  if(!me)return;
+  function bar(v){$('updBar').hidden=!v;$('app').classList.toggle('upd',v);}
+  function get(o){return fetch(url,o).then(function(r){if(!r.ok)throw 0;return r;});}
+  function check(){
+    if(busy||!$('updBar').hidden||Date.now()-last<3e5)return;
+    busy=true;last=Date.now();
+    get({method:'HEAD',cache:'no-store'}).then(function(r){
+      var m=Date.parse(r.headers.get('last-modified')||'');if(m&&born&&m<=born)return;
+      return get({cache:'no-store'}).then(function(q){return q.text();}).then(function(t){
+        t=t.replace(/\r\n?/g,'\n');if(t.indexOf('</html>')<0)return;
+        if(t.indexOf(me)>=0&&t.indexOf(css)>=0){born=m||born;return;}
+        if(t===no)return;
+        found=t;bar(true);
+      });
+    }).catch(function(){}).then(function(){busy=false;});
+  }
+  $('updX').addEventListener('click',function(){no=found;bar(false);});
+  $('updGo').addEventListener('click',function(){
+    var b=$('updGo');b.disabled=true;b.textContent='מרענן…';save();
+    /* renew the browser's stored copy, then load it */
+    var go=get({cache:'reload'}).then(function(r){return r.text();}).catch(function(){});
+    setTimeout(function(){
+      var ok=false;try{ok=JSON.parse(localStorage.getItem(KEY)).objs.length===state.objs.length;}catch(x){}
+      if(!ok){b.disabled=false;b.textContent='רענון';flash('התוכנית לא נשמרה בדפדפן. שמרו אותה לקובץ לפני הרענון');return;}
+      go.then(function(){location.reload();});
+    },400);
+  });
+  setTimeout(check,2500);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  window.addEventListener('online',check);
 })();
 var firstSize=false;
 function onSize(){
