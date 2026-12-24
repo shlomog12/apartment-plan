@@ -3264,7 +3264,7 @@ var FLOOR_P={plain:[['בז׳','#d2bf9f'],['לבן','#ece9e3'],['אפור','#b4b4
   carpet:[['שמנת','#ddd3c2'],['אפור','#a5a5a3'],['חול','#c0aa8b'],['כחול','#5f7187'],['פחם','#56575a']]};
 /* small choices that come with a colour row */
 var MAT_S={
-  doorT:{n:'דגם',o:[['flat','חלקה'],['panel','2 פאנלים'],['tall','פאנל גבוה'],['shaker','שייקר'],['six','6 פאנלים'],['arch','פאנל קשת'],['lines','חריצי רוחב'],['vlines','חריצי אורך'],['geo','גאומטרי'],['inlay','פסי מתכת'],['slat','למלות עץ'],['glass','זכוכית חלבית'],['half','חצי זכוכית'],['strip','צוהר צר'],['grid','ברזל וזכוכית'],['steel','דלת כניסה']]},
+  doorT:{n:'דגם',o:[['flat','חלקה'],['panel','2 פאנלים'],['tall','פאנל גבוה'],['shaker','שייקר'],['six','6 פאנלים'],['arch','פאנל קשת'],['lines','חריצי רוחב'],['vlines','חריצי אורך'],['geo','גאומטרי'],['inlay','פסי מתכת'],['slat','למלות עץ'],['glass','זכוכית חלבית'],['half','חצי זכוכית'],['strip','צוהר צר'],['grid','ברזל וזכוכית'],['steel','דלת כניסה'],['hid','נסתרת, כמו חזית ארון']]},
   doorH:{n:'ידית',o:[['round','עגולה'],['square','מרובעת'],['curve','מעוגלת'],['plate','על פלטה'],['knob','גולה'],['bar','מוט משיכה']]},
   doorM:{n:'גימור הידית',o:[['nickel','ניקל מוברש'],['chrome','כרום מבריק'],['black','שחור מט'],['brass','פליז'],['bronze','ברונזה']]},
   doorF:{n:'משקוף',o:[['flat','ישר, בצבע הדלת'],['white','ישר לבן'],['class','קלאסי מעוטר'],['slim','דק ומודרני']]},
@@ -3848,6 +3848,7 @@ function doorRoom(d){
 function nicheRoom(o){var t=wallT(o),n=nicheN(o),d=t/2+(nicheOut(o,t)?o.depth:0)+15,r=roomAt(o.x+n.x*d,o.y+n.y*d);return r?r.id:null;}
 function doorColOf(d,MT){
   var it=matItems()['d|'+d.id];if(isHex(it))return it;
+  if(doorOpt(d,'doorT',MT)==='hid')return MT.kitchen;
   var rid=doorRoom(d),R=rid?roomOver(rid):{};return isHex(R.door)?R.door:MT.door;
 }
 function aluColOf(o,MT){var it=matItems()['a|'+o.id];return isHex(it)?it:MT.alu;}
@@ -4263,6 +4264,21 @@ function td3Doors(root,matOf,MT){
     var J=arch?4:fk==='slim'?2:3,y0=d.sl||0,top=y0+d.h-(arch?riseOf(d)+4:0),hw=d.w/2,yt=top-(arch?0:J),len=d.w-2*J-.7,H=yt-y0-.8,mid=len/2;
     if(len<20||H<60)return;
     function at(x,y,ang){K.base=new THREE.Matrix4().makeRotationY(-ang);K.base.setPosition(x,0,y);}
+    /* a door that looks like one more cupboard: no frame, flush with the face of the wall, over a dark plinth */
+    if(st==='hid'){
+      var hl=d.w-.7,ht=d.h-10.7,hg=angC+(open?sg*1.5:0),hq=-d.w/2+.35,hx0=d.x+ax*hq+ox*(t/2-.15),hy0=d.y+ay*hq+oy*(t/2-.15),hc=y0+10+(d.h-10)/2,ff=-sg*.95;
+      at(hx0,hy0,hg);
+      K.rb(hl,ht,1.9,.4,hl/2,hc,ff,mat);K.rb(hl-1,ht-1,1.8,.2,hl/2,hc,ff-sg*1.8,mat);K.rb(hl-1,9.6,1.8,.2,hl/2,y0+5.2,-sg*5,dark);
+      if(MT.kitchenT==='shaker'){var hf=6.5,hz0=ff+sg*1.1;[-1,1].forEach(function(q){K.rb(hf,ht,.9,.25,hl/2+q*(hl-hf)/2,hc,hz0,mat);K.rb(hl-2*hf,hf,.9,.25,hl/2,hc+q*(ht-hf)/2,hz0,mat);});}
+      if(MT.kitchenH!=='none'){
+        var hm=metalOf({black:'black',brass:'brass'}[MT.kitchenH]||'nickel');
+        if(MT.kitchenG==='tab')K.rb(2,8,3,.3,hl-.7,y0+105,ff+sg*.5,hm);
+        else{K.rb(1.2,32,1.2,.5,hl-5,y0+105,sg*2.8,hm);[-1,1].forEach(function(q){K.rb(.9,.9,3,.3,hl-5,y0+105+q*13,sg*1.4,hm);});}
+      }
+      var hG=new THREE.Group();hG.position.set(hx0/100,0,hy0/100);hG.rotation.y=-hg;root.add(hG);
+      var hL=new THREE.Mesh(new THREE.BoxGeometry(hl/100,(d.h-1)/100,.04),mat);hL.position.set(hl/200,(y0+d.h/2)/100,-sg*.02);hL.visible=false;hL.userData.doorId=d.id;hL.userData.thru=false;hG.add(hL);
+      T.doorMeshes.push(hL);if(T.pick)T.pick.push(hL);return;
+    }
     /* the lining, the stop the leaf closes against, and the casing */
     at(d.x,d.y,angC);
     var zf=t/2+1,sd=t+2,zs=sg*(zf-4.4),zb=-sg*zf,ow=1.2;
@@ -8369,7 +8385,7 @@ function doorPic(k,h,col){
       plate:R(26,3,9,31)+P('M31 12c-7-5-13 3-23 0','stroke-width="4"')+P('M30.500 26v3','stroke-width="2"'),knob:'<circle cx="20" cy="15" r="9"/><circle cx="20" cy="15" r="5"/>'+P('M20 29v3','stroke-width="2.500"'),bar:P('M20 4v29','stroke-width="4"')+P('M20 9h6M20 28h6','stroke-width="2.500"')}[k];
     return '<svg viewBox="0 0 40 37" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round">'+B+'</svg>';
   }
-  var x,b=R(1,1,34,70,'fill="'+col+'"'),q={flat:'',panel:R(7,8,22,30)+R(7,43,22,20),tall:R(7,7,22,56),shaker:R(7,6,22,16)+R(7,27,22,16)+R(7,48,22,16),six:R(6,6,10,10)+R(20,6,10,10)+R(6,20,10,22)+R(20,20,10,22)+R(6,47,10,18)+R(20,47,10,18),
+  var x,b=R(1,1,34,70,'fill="'+col+'"'),q={flat:'',hid:P('M1 65H35','stroke-width="3"'),panel:R(7,8,22,30)+R(7,43,22,20),tall:R(7,7,22,56),shaker:R(7,6,22,16)+R(7,27,22,16)+R(7,48,22,16),six:R(6,6,10,10)+R(20,6,10,10)+R(6,20,10,22)+R(20,20,10,22)+R(6,47,10,18)+R(20,47,10,18),
     arch:P('M7 38V15Q18 1 29 15V38z')+R(7,43,22,20),lines:P('M1 15H35M1 29H35M1 43H35M1 57H35'),vlines:P('M8 1V71M14.700 1V71M21.400 1V71M28 1V71'),geo:P('M1 32L18 17L35 32M1 52L18 37L35 52'),inlay:P('M1 15H35M1 29H35M1 43H35M1 57H35','stroke="#c9b27c" stroke-width="2.200"'),
     glass:R(7,7,22,56,G),half:R(7,8,22,30,G)+P('M18 8V38M7 23H29')+R(7,43,22,20),strip:R(8,10,5,50,G),grid:R(5,5,26,48,G+' stroke-width="2"')+P('M13.700 5V53M22.300 5V53M5 17H31M5 29H31M5 41H31')}[k];
   if(k==='steel')q=R(6,6,10,10)+R(20,6,10,10)+R(6,20,10,22)+R(20,20,10,22)+R(6,47,10,18)+R(20,47,10,18)+'<circle cx="18" cy="18" r="1.500" fill="'+ink+'"/>';
