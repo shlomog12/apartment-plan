@@ -1251,7 +1251,7 @@ var FURN=[
   ['שולחן אוכל',160,90],['שולחן עגול',110,110,'ellipse'],['שולחן עבודה',140,70],['כיסא',45,45],
   ['ארון בגדים',120,60],['ארון',100,50],['מיטת תינוק',70,130],
   ['אסלה',40,70],['כיור',60,45],['אמבטיה',170,75],['מקלחון',90,90],
-  ['כיור מטבח',80,50],['משטח עבודה',120,62],['כיריים',60,60],['כיריים אינדוקציה',60,52],['עמודת תנורים',60,60,'rect','kit',240],['מקרר בנוי',95,65,'rect','kit',240],['ארון מטבח גבוה',100,60,'rect','kit',240],['מקרר',70,70],['מכונת כביסה',60,60]
+  ['כיור מטבח',80,50],['משטח עבודה',120,62],['מדיח נסתר',60,60],['כיריים',60,60],['כיריים אינדוקציה',60,52],['עמודת תנורים',60,60,'rect','kit',240],['מקרר בנוי',95,65,'rect','kit',240],['ארון מטבח גבוה',100,60,'rect','kit',240],['מקרר',70,70],['מכונת כביסה',60,60]
 ]; /* the accessories (ACC) add theirs */
 var HREF={toilet:75,sink:92,ksink:91,bath:55,shower:200,bed:80,sofa:85,stove:90,fridge:180,washer:85,chair:90};
 function furnType(o){
@@ -5395,7 +5395,7 @@ function furn3d(o,MT,FM){
   }
   var white=M(0xf3f5f6,{roughness:.18,envMapIntensity:.8}),lacq=M(0xeceeee,{roughness:.35}),dark=M(0x2b3036,{roughness:.55}),black=M(0x15171a,{roughness:.12,envMapIntensity:.9});
   var chrome=M(0xd3d8dc,{roughness:.16,metalness:.85,envMapIntensity:1}),steel=M(0xc4c9cd,{roughness:.32,metalness:.7,envMapIntensity:.9}),leg=wood(0x5b4030);
-  var col=furnColor(l),fc=cabCol(o,kit,MT),kc=hexN(fc||'#c8b79c'),front=fc?M(kc,woody(fc)?{roughness:.5,tex:'wood',texK:woodK(fc)}:{roughness:.4}):wood(col);
+  var col=furnColor(l),fc=cabCol(t==='dish'&&appHost(o)||o,kit,MT),kc=hexN(fc||'#c8b79c'),front=fc?M(kc,woody(fc)?{roughness:.5,tex:'wood',texK:woodK(fc)}:{roughness:.4}):wood(col);
   var hw=W/2,hd=D/2;
   var hm=kit?{black:M(0x1d1e20,{roughness:.45}),brass:M(0xc09a5a,{metalness:.7,roughness:.3})}[MT.kitchenH]||steel:steel,ks=kit?MT.kitchenT:'flat',noH=kit&&MT.kitchenH==='none';
   var SL=null; /* the last front that was built: a small tab sits on its edge */
@@ -5592,6 +5592,10 @@ function furn3d(o,MT,FM){
     K.rb(W,h-3,D-7,1,0,h/2+1.5,-3.5,fr);K.rb(W-6,3,D-12,.2,0,1.5,-3,dark);
     [[4,sp],[sp+.8,h]].forEach(function(q){K.rb(W-.4,q[1]-q[0],6,1.8,0,(q[0]+q[1])/2,hd-3,fr);});
     K.handle(hw-6,sp-22,hd,34,true,dark);K.handle(hw-6,sp+30,hd,48,true,dark);
+  }else if(t==='dish'&&/נסתר|אינטגרלי/.test(l)){
+    /* behind a front like those of the cabinets */
+    K.rb(W-1,h-11,D-3,.3,0,(h-11)/2+10,-1.5,dark);K.rb(W,10,2,.2,0,5,hd-7,dark);
+    slab(W-.7,h-10.7,0,(h+10)/2,hd-1.2);hnd(0,h-5,hd-.25,Math.min(44,W*.72),false,hm);
   }else if(t==='washer'||t==='dish'){
     var wh=t==='dish'?steel:lacq;
     K.rb(W,h-2,D-2,1.6,0,h/2+1,-1,wh);K.rb(W-6,2,D-8,.2,0,1,0,dark);
