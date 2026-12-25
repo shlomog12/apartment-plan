@@ -841,32 +841,49 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 .dzls .rb.on{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}
 .dzls .rb.on>i,.dzls .rb.on .fp{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 .dzls .rb:focus-visible,.dzback:focus-visible,.dzdock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.dzdock{left:8px;right:8px;bottom:8px;padding:4px;border-radius:20px;background:var(--fl);box-shadow:0 2px 12px rgba(0,0,0,.3)}
-.dzs{display:flex;align-items:center;gap:6px}
-.dzs .sc{flex:1 1 0;min-width:0;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:flex-start;gap:7px;border-radius:16px;background:none;font-size:15px;font-weight:700}
-.dzs .sc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dzs .sc i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
-.dzs .sc svg{flex:none;width:16px;height:16px}
-.dzs .sc svg.dn{width:13px;height:13px;opacity:.7}
-.dzs .tg{flex:none;display:flex;padding:0;border-radius:14px;background:var(--soft)}
-.dzs .tg button{height:44px;padding:0 9px;border-radius:14px;background:none;font-size:13px;white-space:nowrap}
-.dzs .tg button.on{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent);font-weight:700}
-.dzs .x{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:none;display:grid;place-items:center}
-.dzs .x svg{width:18px;height:18px}
-.dzp{display:flex;align-items:center;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:3px;border-radius:16px}
+.dztop{position:absolute;z-index:6;top:72px;left:8px;right:88px;display:flex;flex-direction:row-reverse;justify-content:space-between;gap:6px;pointer-events:none;--fl:color-mix(in srgb,var(--panel) 90%,transparent)}
+.dztop[hidden]{display:none}
+.dztop button{pointer-events:auto;height:44px;border:none;color:var(--ink);background:var(--fl);border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.dztop #dzUndo{flex:none;width:44px;padding:0}
+.dztop #dzUndo:disabled{visibility:hidden}
+.dztop .sc{min-width:0;padding:0 13px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.dztop .sc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dztop .sc i{flex:none;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.dztop .sc svg{flex:none;width:16px;height:16px;margin:0}
+.dztop .sc svg.dn{width:12px;height:12px;opacity:.7}
+.dztop .sc[aria-expanded=true]{color:var(--accent)}
+/* only as wide as what is in it */
+.dzdock{right:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px;border-radius:20px;background:var(--fl);box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.dzdock .ln{display:flex;align-items:center;gap:5px}
+.dzdock button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:16px;background:var(--soft);font-size:14px;white-space:nowrap}
+.dzdock .ck{display:flex;align-items:center;gap:6px;padding:0 10px;background:none;font-weight:600}
+.dzdock .ck svg{width:18px;height:18px}
+.dzdock .ck.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.dzp{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:16px}
 .dzp::-webkit-scrollbar{display:none}
-.dzp button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:16px;background:var(--soft);font-size:14px;white-space:nowrap}
-.dzp button.grp{background:none;font-weight:700;padding:0 8px}
-.dzp button.grp.cur{color:var(--accent)}
-.dzp button.on{background:var(--accent);color:var(--paper);font-weight:700}
-.dzp .hint{margin:0;padding:5px 10px 7px;font-size:13px;line-height:1.35;color:var(--muted)}
+.dzdock button.grp{background:none;font-weight:700;padding:0 8px}
+.dzdock button.grp.cur{color:var(--accent)}
+.dzdock button.act{background:none;color:var(--accent);font-weight:600}
+.dzdock .dzp button.on,.dzdock button.go{background:var(--accent);color:var(--paper);font-weight:700}
+.dzdock button.go:disabled{opacity:.45}
+.dzdock p{margin:0;padding:5px 10px;max-width:330px;font-size:13px;line-height:1.35}
+.dzdock input{width:200px;height:44px;border:none;border-radius:16px;padding:0 14px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px}
+.dzls .rb svg.dt{stroke-width:3.4}
+.dzls .rb svg.bx{width:22px;height:22px}
+.dzls .rb b.val{font-size:17px}
+.dzls .rb.bad{color:#f08a7a}
+.dzls .rb:disabled{opacity:1;cursor:default}
+/* while the picture is being turned, everything steps back */
+.dzrail,.dzdock,.dztop{transition:opacity .15s}
+.app.looking :is(.dzrail,.dzdock,.dztop){opacity:.12}
 @media (max-height:480px){ /* a phone on its side: one line under the picture, the buttons down to the edge */
-  .dzdock{right:90px;display:flex;align-items:center;gap:8px}
-  .dzs{flex:0 1 auto;min-width:0}.dzs .sc{flex:0 1 auto}
-  .dzp{flex:1 1 0;min-width:0;margin:0}
+  .dzdock{right:90px;max-width:calc(100% - 98px)}
   .dzrail{bottom:8px}
 }
-.app.v3d.matslim #zoomBox{right:auto;left:8px;top:74px;bottom:auto;transform:none}
+/* the header gives its place to the picture: undo is beside the room, and the end of the design brings it back */
+.app.matslim>header,.app.v3d.matslim #zoomBox{display:none}
+.app.matslim{grid-template-rows:minmax(0,1fr)}
+.app.v3d.matslim .pad button{background:color-mix(in srgb,var(--panel) 62%,transparent)}
 .app.v3d.matslim .tdmap{display:none!important}
 .app.v3d.matslim .pad{bottom:calc(12px + var(--cov,0px))}
 .app.matslim .toast{left:calc(50% - 40px);max-width:calc(100% - 104px)}
@@ -971,6 +988,7 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
     </div>
     <div class="dzrail" id="dzRail" role="group" aria-label="עיצוב" hidden></div>
     <div class="dzdock" id="dzDock" hidden></div>
+    <div class="dztop" id="dzTop" hidden><button type="button" id="dzUndo" aria-label="ביטול הפעולה האחרונה" title="ביטול הפעולה האחרונה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="sc" id="dzRoom" title="לבחור חדר או את כל הבית"></button></div>
     <div class="ovl tr" id="tdTools" hidden>
       <div class="vseg" role="group" aria-label="מאיפה מסתכלים">
         <button id="vOrbit" type="button" class="on"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg></span><span class="tx">מבחוץ</span></button>
@@ -2154,7 +2172,7 @@ function keepVisible(o){
 }
 
 /* ---------- history ---------- */
-function updateBtns(){['undo','elUndo'].forEach(function(i){$(i).disabled=!hist.length;});['redo','elRedo'].forEach(function(i){$(i).disabled=!redo.length;});}
+function updateBtns(){['undo','elUndo'].forEach(function(i){$(i).disabled=!hist.length;});['redo','elRedo'].forEach(function(i){$(i).disabled=!redo.length;});$('dzUndo').disabled=!hist.length;}
 function pushHist(before){hist.push(before);if(hist.length>200)hist.shift();redo=[];updateBtns();}
 function mutate(fn){
   var before=snapshot();
@@ -7247,7 +7265,7 @@ function flash(t,ms){
   var top=narrow&&(!$('panel').hidden||!$('dlgMat').hidden||(view==='3d'&&sunOpen()));
   toastEl.style.top=top?((view==='elev'?(coarse?62:54):view==='3d'?($('dlgMat').classList.contains('cabm')&&!$('dlgMat').hidden?8:72):8)+'px'):'auto';
   toastEl.style.bottom=top?'auto':((view==='3d'&&T.mode==='inside')?'124px':'12px');
-  if(dzOn()){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?108:0))+'px';}
+  dzToast();
   toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);
   toastT=setTimeout(function(){toastEl.style.display='none';},ms||clamp(1800+t.length*60,2500,7000));
 }
@@ -8265,7 +8283,7 @@ var NEWS=[
   {i:'◠',nw:1,t:'נישות וקשתות',d:'ארון ספרים קשתי, נישה לטלוויזיה, מדף במקלחת ומעבר בלי דלת. גם לדלת ולחלון אפשר קשת.',a:'נסו',f:function(){if(view==='3d')setView('plan');openNiches();}},
   {i:'🚪',nw:1,t:'רשימת פתחים',d:'כל הדלתות, החלונות, הנישות והמעברים עם המידות, בסיכום ובייצוא PDF. לנגר ולספק האלומיניום.',a:'פתח',f:function(){openSummary();}},
   {i:'🎨',nw:1,t:'צבעים וחומרים בהדמיה',d:'טרצו, שיש, משושים ואריחים מצוירים, חיפויי קיר, מנורות, וילונות וסגנון למטבח ולדלתות. לכל הבית או לחדר אחד.',a:'נסו',f:function(){setView('3d');openMat();}},
-  {i:'🔲',nw:1,t:'ריצוף ופריסת אריחים',d:'גודל, פריסה ונקודת ההתחלה של האריחים, ועמוד ב־PDF עם כל החיתוכים לרצף.',a:'נסו',f:function(){setView('3d');if(view==='3d'){matGuideOpen=true;openMat();if(dzOn()){matFull=true;renderMat();}}}},
+  {i:'🔲',nw:1,t:'ריצוף ופריסת אריחים',d:'גודל, פריסה ונקודת ההתחלה של האריחים, ועמוד ב־PDF עם כל החיתוכים לרצף.',a:'נסו',f:function(){setView('3d');if(view==='3d'){matGuideOpen=true;openMat();if(dzOn()){matTab='floor';DZ.lv='tile';renderMat();}}}},
   {i:'📐',nw:1,t:'PDF עם מידות',d:'המידות מחושבות לבד: קירות, חלונות, דלתות, שקעים ונקודות מים, וגם חזיתות ופריסות קירות.',a:'פתח',f:function(){openExport();}},
   {i:'⚡',t:'חשמל ואינסטלציה',d:'שקעים, מתגים, תאורה, נקודות מים, ניקוז וגז על הקירות, עם גובה מהרצפה. נראים אמיתיים בתלת־ממד.',a:'נסו',f:function(){if(view!=='plan')setView('plan');openAdd();}},
   {i:'🗂',t:'שכבות',d:'עובדים על שכבה אחת (קירות וריהוט, חשמל או אינסטלציה), והשאר חיוורות ונעולות כדי שלא יזוזו בטעות.',a:'פתח',f:function(){openLayers();}},
@@ -9252,9 +9270,9 @@ function addLamp(rm){
 }
 /* ---------- designing with floating buttons (phones) ----------
    The panel itself is drawn as always but not shown; the buttons here are copies of its samples, and pressing one presses the
-   original. So a new row in the panel appears here by itself. DZ.lv: cats (the kinds), opts (the choices), rooms; DZ.at: the row
+   original. So a new row in the panel appears here by itself. DZ.lv: cats (the kinds), opts (the choices), rooms, more (what is done to a whole room), copy, name, tile (where the tiles start); DZ.at: the row
    and the property last used in each kind; DZ.one: a tapped wall is painted alone */
-var matFull=false,DZ={lv:'cats',at:{},one:false,was:''};
+var matFull=false,DZ={lv:'cats',at:{},one:false,was:'',sel:{},tile:''};
 function dzFits(){try{return window.matchMedia('(max-width:760px),(max-height:480px)').matches;}catch(x){return false;}}
 function dzOn(){return !$('dlgMat').hidden&&!matFull&&dzFits()&&!(MS.item&&MS.item[0]==='c');}
 function oneUp2(m){return m.room?{room:m.room}:{};}
@@ -9276,14 +9294,22 @@ var DZ_ACT=[];
 /* a floating copy of one choice; act: what pressing it does */
 function dzBtn(html,cls,on,act,label){
   DZ_ACT.push(act);
-  return '<button type="button" class="rb '+(cls||'')+(on?' on':'')+'" data-i="'+(DZ_ACT.length-1)+'" aria-pressed="'+!!on+'"'+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
+  return '<button type="button" class="rb '+(cls||'')+(on?' on':'')+'" data-i="'+(DZ_ACT.length-1)+'" aria-pressed="'+!!on+'"'+(act?'':' disabled')+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
 }
 function dzCopy(b,cls){
   var pic=b.querySelector('svg,i,.fp');
   return dzBtn(b.innerHTML,(cls||'')+(pic&&!b.querySelector('svg.dr')?'':' tx'),b.classList.contains('on'),function(){b.click();});
 }
+function dzSvg(d,cls){return '<svg class="i'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';}
+var DZ_I={back:'M9 5l7 7-7 7',end:'M6 6l12 12M18 6L6 18',more:'M5 12h.01M12 12h.01M19 12h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1',name:'M4 20l1-4.500L16.500 4a2 2 0 0 1 3 3L8 18.500z',edge:'M4 4h16v16H4zM4 9h3M4 14h3M9 4v3M14 4v3',join:'M10 14l4-4M8 11l-3 3a3.500 3.500 0 0 0 5 5l3-3M16 13l3-3a3.500 3.500 0 0 0-5-5l-3 3',split:'M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4',reset:'M4 5v5h5M4.500 10a8 8 0 1 1-.5 4',del:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',box:'M5 5h14v14H5z',boxon:'M5 5h14v14H5zM8 12l3 3 5-6',down:'M5 9l7 7 7-7',home:'M4 11l8-7 8 7M6 9.500V20h12V9.500'};
 function dzOpts(row,p){
   var h='',el=p.el;
+  if(p.num){
+    /* a distance: up and down by steps; the floor in the picture moves with it */
+    var v=el.value!==''?+el.value:(+el.placeholder||0),k=el.getAttribute('data-fn');
+    [5,1,0,-1,-5].forEach(function(d){h+=d?dzBtn('<bdi dir="ltr">'+(d>0?'+':'−')+Math.abs(d)+'</bdi>','tx',false,function(){setMat(k,v+d||null);renderMat();},p.n+' '+Math.abs(d)+' ס״מ '+(d>0?'יותר':'פחות')):dzBtn('<b class="val"><bdi dir="ltr">'+v+'</bdi></b>ס״מ','tx',false,null);});
+    return h;
+  }
   if(el.tagName==='SELECT'){
     Array.prototype.forEach.call(el.options,function(o){h+=dzBtn(esc(o.textContent),'tx',o.value===el.value,function(){el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));});});
     return h;
@@ -9297,62 +9323,128 @@ function dzOpts(row,p){
   });
   return h;
 }
+/* the start point of the tiles, from the folded section of a floor row */
+function dzTile(){
+  var g=$('matRows').querySelector('.matrow:not([hidden]) details.mguide');if(!g)return null;
+  var P=[];g.querySelectorAll('select[data-fk],input[data-fn]').forEach(function(q){var num=q.tagName==='INPUT';P.push({n:num?dzTxt(q.closest('.mnum').firstChild):dzTxt(q.closest('label').firstChild),el:q,num:num});});
+  return {n:'רצף',el:g.closest('.matrow'),p:P,cuts:dzTxt(g.querySelector('.mcuts')),fix:g.querySelector('#matAuto')};
+}
+function dzGo(lv){DZ.lv=lv;dzDraw();tdFit();}
+/* press a button of the "name of the room" part of the panel */
+function dzRoomAct(a){matNaming=MS.room;renderMat();var b=$('matName').querySelector('[data-ra="'+a+'"]');DZ.lv='cats';if(b)b.click();}
 function dzSync(){
   var on=dzOn(),open=!$('dlgMat').hidden;
   $('dlgMat').classList.toggle('slim',on);$('app').classList.toggle('matopen',open&&!on);$('app').classList.toggle('matslim',on);
-  $('dzRail').hidden=$('dzDock').hidden=!on;if(on)dzDraw();
+  $('dzRail').hidden=$('dzDock').hidden=$('dzTop').hidden=!on;if(on)dzDraw();else $('app').classList.remove('looking');
 }
-var DZ_BACK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+/* what "back" leads to */
+function dzUp(){var l=DZ.lv;return l==='rooms'?DZ.back||'cats':l==='copy'||l==='name'?'more':l==='tile'?'opts':'cats';}
 function dzDraw(){
   var rail=$('dzRail'),dock=$('dzDock'),ls=rail.querySelector('.dzls'),top=ls?ls.scrollTop:0,pr=dock.querySelector('.dzp'),pl=pr?pr.scrollLeft:0,foc=document.activeElement&&rail.contains(document.activeElement)?document.activeElement.getAttribute('data-i'):null;
   if(MS.item&&DZ.lv==='cats')DZ.lv='opts';
-  DZ_ACT=[];var h='',d='',lv=DZ.lv,key=lv,rows=dzRows(),tab=MS.item?oneTab(MS):matTab;
-  if(lv==='cats')$('matTabs').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'',false,function(){DZ.lv='opts';b.click();});});
-  else if(lv==='rooms')$('matPick').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'rm'+(b.querySelector('i,svg')?'':' tx'),b.classList.contains('on'),function(){DZ.lv=DZ.back||'cats';b.click();});});
-  else if(rows.length){
+  if(!MS.room&&/^(copy|name)$/.test(DZ.lv))DZ.lv='cats';
+  var tile=DZ.lv==='tile'?dzTile():null;if(DZ.lv==='tile'&&!tile)DZ.lv='opts';
+  DZ_ACT=[];var h='',d='',pre='',lv=DZ.lv,key=lv,rows=dzRows(),tab=MS.item?oneTab(MS):matTab,rm=MS.room&&!MS.ext?byId(MS.room):null;
+  function chip(row,e,on){return '<button type="button" class="'+(on?'on':'')+'" data-r="'+esc(row)+'" data-n="'+esc(e.n)+'" aria-pressed="'+on+'">'+esc(e.n)+'</button>';}
+  if(lv==='cats'){
+    $('matTabs').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'',false,function(){DZ.lv='opts';b.click();});});
+    if(rm||!$('matReset').hidden)h+=dzBtn(dzSvg(DZ_I.more,'dt')+'עוד','',false,function(){dzGo('more');});
+  }else if(lv==='rooms')$('matPick').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'rm'+(b.querySelector('i,svg')?'':' tx'),b.classList.contains('on'),function(){DZ.lv=DZ.back||'cats';b.click();});});
+  else if(lv==='more'){
+    if(rm&&!$('matApplyBtn').hidden)h+=dzBtn(dzSvg(DZ_I.copy)+'העתקה לחדרים','',false,function(){DZ.sel={};dzGo('copy');});
+    if(!$('matReset').hidden)h+=dzBtn(dzSvg(DZ_I.reset)+(rm?'חזרה לעיצוב הבית':'איפוס הכול'),'',false,function(){DZ.lv='cats';$('matReset').click();});
+    if(rm){
+      h+=dzBtn(dzSvg(DZ_I.name)+'שינוי שם','',false,function(){dzGo('name');})+dzBtn(dzSvg(DZ_I.edge)+'שינוי גבולות','',false,function(){dzRoomAct('edit');});
+      if(openTo(rm))h+=dzBtn(dzSvg(DZ_I.join)+'צירוף ל'+esc(roomName(openTo(rm).id)),'',false,function(){dzRoomAct('join');});
+      if(partsOf(rm.id).length)h+=dzBtn(dzSvg(DZ_I.split)+'הפרדת חלקים','',false,function(){dzRoomAct('split');});
+      h+=dzBtn(dzSvg(DZ_I.del)+'מחיקת החדר','bad',false,function(){dzRoomAct('del');});
+    }
+  }else if(lv==='name'){
+    ROOM_NAMES.forEach(function(n){h+=dzBtn(n,'tx',n===rm.label,function(){DZ.lv='cats';nameRoom(n);});});
+    pre='<div class="ln"><input type="text" id="dzName" maxlength="40" value="'+esc(rm.label||'')+'" aria-label="שם החדר"><button type="button" class="go" id="dzNameOk">שמירה</button></div>';
+  }else if(lv==='copy'){
+    var all=roomRects().filter(function(q){return !partHost(q);}),to=all.filter(function(q){return q.id!==MS.room;}),n=to.filter(function(q){return DZ.sel[q.id];}).length,full=n===to.length;
+    h+=dzBtn(full?'ביטול הסימון':'כל החדרים','tx',false,function(){to.forEach(function(q){DZ.sel[q.id]=!full;});dzDraw();});
+    to.forEach(function(q){var v=!!DZ.sel[q.id];h+=dzBtn(dzSvg(v?DZ_I.boxon:DZ_I.box,'bx')+esc(chipName(q,all)),'',v,function(){DZ.sel[q.id]=!v;dzDraw();});});
+    var own=dzTxt($('matScope').querySelector('small')),has=/משלו$/.test(own);
+    pre='<div class="ln"><p>'+(has?'יועתקו: '+own.replace(/ משלו$/,''):'החדרים שתסמנו יחזרו להיות כמו בבית')+'</p><button type="button" class="go" id="dzCopyGo"'+(n?'':' disabled')+'>'+(n?'העתקה ל'+(n===1?'חדר אחד':'־'+n+' חדרים'):'סמנו חדרים')+'</button></div>';
+  }else if(tile){
+    var tp=tile.p.filter(function(q){return q.n===DZ.tile;})[0]||tile.p[0];key='tile'+tp.n+(MS.room||'');h=dzOpts(tile,tp);
+    pre='<p>'+(tile.cuts?esc(tile.cuts):'מאיפה מתחילים אריחים שלמים')+'</p>';
+    tile.p.forEach(function(e){d+=chip('',e,e===tp);});if(tile.fix)d+='<button type="button" class="act" data-go="matAuto">✨ התאמה אוטומטית</button>';
+  }else if(rows.length){
     var at=DZ.at[tab]||{r:'',n:''},ri=Math.max(0,rows.map(function(q){return q.n;}).indexOf(at.r)),row=rows[ri],p=row.p.filter(function(q){return q.n===at.n;})[0]||row.p[0];
     key=tab+ri+p.n+(MS.item||MS.room||'');h=dzOpts(row,p);
     rows.forEach(function(q,i){
       var one=q.p.length===1,cur=i===ri;
       if(rows.length>1)d+='<button type="button" class="'+(one&&cur?'on':cur?'grp cur':'grp')+'" data-r="'+esc(q.n)+'" data-n="'+esc(q.p[0].n)+'" aria-pressed="'+cur+'">'+esc(q.n)+'</button>';
-      if(cur&&(!one||rows.length===1))q.p.forEach(function(e){d+='<button type="button" class="'+(e===p?'on':'')+'" data-r="'+esc(q.n)+'" data-n="'+esc(e.n)+'" aria-pressed="'+(e===p)+'">'+esc(e.n)+'</button>';});
+      if(cur){
+        if(!one||rows.length===1)q.p.forEach(function(e){d+=chip(q.n,e,e===p);});
+        if(q.el.querySelector('details.mguide'))d+='<button type="button" class="act" data-lv="tile">הנחיות לרצף</button>';
+        if(q.el.querySelector('#matFloorAll'))d+='<button type="button" class="act" data-go="matFloorAll">אותו ריצוף בכל הבית</button>';
+        if(q.el.querySelector('#joinPdf'))d+='<button type="button" class="act" data-go="joinPdf">⬇ PDF לנגר</button>';
+      }
     });
+    /* painting only what was tapped */
+    var one=$('matOne').hidden?[]:$('matOne').querySelectorAll('button');
+    if(one.length>1){var o1=one[1].classList.contains('on');pre='<button type="button" class="ck'+(o1?' on':'')+'" id="dzOnly" aria-pressed="'+o1+'" title="'+dzTxt(one[1])+'">'+dzSvg(o1?DZ_I.boxon:DZ_I.box)+dzTxt(one[1]).replace(/ (הזה|הזו)$/,'')+'</button>';}
   }
-  if(lv!=='cats')d=lv==='rooms'?'':d;
-  rail.innerHTML=(lv==='cats'?'':'<button type="button" class="dzback" id="dzBack" aria-label="חזרה">'+DZ_BACK+'חזרה</button>')+'<div class="dzls">'+h+'</div>';
-  /* the bar: whose design it is, all of it or only what was tapped, and the properties */
-  var rm=MS.room&&!MS.ext?byId(MS.room):null,ch=$('matPick').querySelector('.on'),dot=ch&&ch.querySelector('i'),one=$('matOne').hidden?[]:$('matOne').querySelectorAll('button'),k=MS.item?MS.item[0]:matOne?matOne.item[0]:'';
-  var nm=MS.item&&!one.length?MS.label:rm?dzTxt(ch):'כל הבית',it=/^[dl]$/.test(k)||k==='n'?'רק זו':'רק זה';
-  dock.innerHTML='<div class="dzs"><button type="button" class="sc" id="dzRoom" aria-expanded="'+(lv==='rooms')+'" title="לבחור חדר או את כל הבית">'+(dot?dot.outerHTML:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/></svg>')+'<span>'+nm+'</span><svg class="i dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'+
-    (one.length&&lv==='opts'?'<div class="tg" role="group" aria-label="על מה זה חל">'+Array.prototype.map.call(one,function(b,i){return '<button type="button" data-one="'+b.getAttribute('data-one')+'" class="'+(b.classList.contains('on')?'on':'')+'" aria-pressed="'+b.classList.contains('on')+'" title="'+dzTxt(b)+'">'+(i?it:dzTxt(b).replace(/ החדר$/,'').replace('דלתות','הדלתות').replace('הה','ה').replace('כל קירות','כל הקירות').replace('כל מנורות','כל המנורות'))+'</button>';}).join('')+'</div>':'')+
-    '<button type="button" class="x" id="dzX" aria-label="סיום העיצוב" title="סיום העיצוב"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
-    '<div class="dzp">'+(lv==='opts'?d+(MS.item?'':'<button type="button" id="dzFull" title="החלונית המלאה: הנחיות לרצף, העתקה לחדרים אחרים, שם החדר ואיפוס">עוד…</button>'):'<p class="hint">'+(lv==='rooms'?'בחרו את מה לעצב, או לחצו עליו בהדמיה.':'לחצו על רצפה, קיר, דלת או חלון בהדמיה, או בחרו מהצד.')+'</p>')+'</div>';
+  var end=lv==='cats';
+  rail.innerHTML='<button type="button" class="dzback" id="dzBack">'+(end?'סיום'+dzSvg(DZ_I.end):dzSvg(DZ_I.back)+'חזרה')+'</button><div class="dzls">'+h+'</div>';
+  var strip=d?'<div class="dzp">'+d+'</div>':'';
+  dock.innerHTML=lv==='tile'?pre+strip:pre&&d?'<div class="ln">'+pre+strip+'</div>':pre+strip;dock.hidden=!pre&&!d;
+  /* whose design it is */
+  var ch=$('matPick').querySelector('.on'),dot=ch&&ch.querySelector('i');
+  $('dzRoom').innerHTML=(dot?dot.outerHTML:dzSvg(DZ_I.home))+'<span>'+(MS.item&&(MS.ext||!rm)?MS.label:rm?dzTxt(ch):'כל הבית')+'</span>'+dzSvg(DZ_I.down,'dn');$('dzRoom').setAttribute('aria-expanded',lv==='rooms');
+  $('dzUndo').disabled=!hist.length&&!matTx;
   ls=rail.querySelector('.dzls');if(DZ.was===key)ls.scrollTop=top;else inView(ls);
-  pr=dock.querySelector('.dzp');pr.scrollLeft=pl;inView(pr);DZ.was=key;dzFade();
+  pr=dock.querySelector('.dzp');if(pr){pr.scrollLeft=pl;inView(pr);}DZ.was=key;dzFade();dzToast();
   if(foc!==null){var f=rail.querySelector('[data-i="'+foc+'"]')||rail.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
+/* messages stand above the bar, also when it opens after them */
+function dzToast(){if(dzOn()&&view==='3d'){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?108:0))+'px';}}
 /* the list fades at its end while there is more of it */
 function dzFade(){var l=$('dzRail').querySelector('.dzls');if(l)l.classList.toggle('dn',l.scrollTop+l.clientHeight<l.scrollHeight-6);}
 $('dzRail').addEventListener('scroll',dzFade,true);
+function dzBack(){
+  if(DZ.lv==='cats'){closeMat();return;}
+  var up=dzUp();if(DZ.lv==='opts'){DZ.lv='cats';matOne=null;if(MS.item){matGo(oneUp(MS));return;}}
+  dzGo(up);
+}
 $('dzRail').addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('button');if(!b)return;
-  if(b.id==='dzBack'){
-    if(DZ.lv==='rooms')DZ.lv=DZ.back||'cats';else{DZ.lv='cats';matOne=null;if(MS.item){matGo(oneUp(MS));return;}}
-    dzDraw();tdFit();return;
-  }
+  if(b.id==='dzBack'){dzBack();return;}
   var f=DZ_ACT[+b.getAttribute('data-i')];if(f)f();
 });
 $('dzRail').addEventListener('input',function(e){if(e.target.type==='color')setMat(e.target.getAttribute('data-mk'),e.target.value);});
 $('dzRail').addEventListener('change',function(e){if(e.target.type==='color')renderMat();});
+$('dzUndo').addEventListener('click',doUndo);
+$('dzRoom').addEventListener('click',function(){if(DZ.lv==='rooms')dzBack();else{DZ.back=DZ.lv==='opts'?'opts':'cats';dzGo('rooms');}});
 $('dzDock').addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('button');if(!b)return;
-  if(b.id==='dzX'){closeMat();return;}
-  if(b.id==='dzFull'){matFull=true;sheetSet('mid');renderMat();$('matBody').scrollTop=0;return;}
-  if(b.id==='dzRoom'){if(DZ.lv==='rooms')DZ.lv=DZ.back||'cats';else{DZ.back=DZ.lv;DZ.lv='rooms';}dzDraw();tdFit();return;}
-  if(b.hasAttribute('data-one')){DZ.one=b.getAttribute('data-one')==='one';var q=$('matOne').querySelector('[data-one="'+b.getAttribute('data-one')+'"]');if(q)q.click();return;}
-  if(b.hasAttribute('data-n')){DZ.at[MS.item?oneTab(MS):matTab]={r:b.getAttribute('data-r'),n:b.getAttribute('data-n')};dzDraw();tdFit();}
+  if(b.id==='dzOnly'){DZ.one=!b.classList.contains('on');var q=$('matOne').querySelector('[data-one="'+(DZ.one?'one':'all')+'"]');if(q)q.click();return;}
+  if(b.id==='dzNameOk'){var v=$('dzName').value;DZ.lv='cats';nameRoom(v);return;}
+  if(b.id==='dzCopyGo'){
+    matApply=true;renderMat();
+    $('matRows').querySelectorAll('.mapply input[type=checkbox]').forEach(function(c){c.checked=!!DZ.sel[c.value];});applyCount();
+    DZ.lv='cats';$('matApplyGo').click();return;
+  }
+  if(b.hasAttribute('data-go')){$(b.getAttribute('data-go')).click();return;}
+  if(b.hasAttribute('data-lv')){dzGo(b.getAttribute('data-lv'));return;}
+  if(b.hasAttribute('data-n')){
+    if(DZ.lv==='tile')DZ.tile=b.getAttribute('data-n');else DZ.at[MS.item?oneTab(MS):matTab]={r:b.getAttribute('data-r'),n:b.getAttribute('data-n')};
+    dzGo(DZ.lv);
+  }
 });
-[$('dzRail'),$('dzDock')].forEach(function(e){e.addEventListener('keydown',function(q){if(q.key==='Escape'){if(DZ.lv!=='cats')$('dzBack').click();else closeMat();}});});
+$('dzDock').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='dzName'){e.preventDefault();$('dzNameOk').click();}});
+[$('dzRail'),$('dzDock'),$('dzTop')].forEach(function(e){e.addEventListener('keydown',function(q){if(q.key==='Escape')dzBack();});});
+/* turning the picture: the buttons fade until the finger is lifted */
+(function(){
+  var P=null;function off(){P=null;$('app').classList.remove('looking');}
+  $('td').addEventListener('pointerdown',function(e){P=dzOn()?[e.clientX,e.clientY]:null;},true);
+  $('td').addEventListener('pointermove',function(e){if(P&&Math.hypot(e.clientX-P[0],e.clientY-P[1])>10)$('app').classList.add('looking');},true);
+  ['pointerup','pointercancel'].forEach(function(t){window.addEventListener(t,off,true);});
+})();
 window.addEventListener('resize',function(){if(!$('dlgMat').hidden&&($('dlgMat').classList.contains('slim')!==dzOn()))renderMat();});
 function narrowScr(){try{return window.matchMedia('(max-width:760px)').matches;}catch(x){return false;}}
 /* the sheet that is open over the 3D view on a phone, or null */
@@ -9366,10 +9458,10 @@ function tdFit(){
     cover=Math.max(0,Math.min(h*.9,tb.bottom-(box.getBoundingClientRect().bottom-want)));bar=56;
   }
   if(dzOn()&&view==='3d'){
-    cover=$('dzDock').offsetHeight+8;$('app').style.setProperty('--cov',Math.round(cover)+'px');
+    cover=$('dzDock').offsetHeight;if(cover)cover+=8;$('app').style.setProperty('--cov',Math.round(cover)+'px');
     /* inside, the picture is left as it is; from outside the model stands between the bar, the tools and the buttons */
     if(T.mode==='inside'){T.cam.clearViewOffset();T.cam.zoom=1;}
-    else{T.cam.setViewOffset(w,h,38,(cover-56)/2,w,h);T.cam.zoom=Math.max(.4,Math.min(1,(w-82)/w,(h-cover-56)/h*1.22));}
+    else{T.cam.setViewOffset(w,h,38,-22,w,h);T.cam.zoom=Math.max(.4,Math.min(1,(w-82)/w*.86,(h-164)/h*1.22));}
     T.cam.updateProjectionMatrix();return;
   }
   $('app').style.setProperty('--cov',Math.round(cover)+'px');
@@ -9479,6 +9571,7 @@ function openMat(){
   matApply=false;matLast=null;matOne=null;matWas='?';if(MS.item)MS=oneUp(MS);
   $('dlgMat').hidden=false;matFull=false;DZ.lv='cats';$('vMat').classList.add('on');sheetSet('mid');
   renderMat();$('matBody').scrollTop=0;
+  if(dzOn()&&DZ.lv==='cats')flash('לחצו על רצפה, קיר, דלת או חלון כדי לעצב, או בחרו מהצד');
 }
 /* the fronts of one piece, looked at from in front of it */
 function openCab(id){
