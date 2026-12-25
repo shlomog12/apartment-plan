@@ -812,6 +812,64 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
   .sunbox:not(.only) .sundial{width:104px;height:104px}
   .app.peek .sunbox:not(.only) :is(.sunrow,.sunends,#sunR){display:none}
 }
+/* designing on a phone: the picture stays whole, the choices float at its right side and a thin bar stands under it */
+#dlgMat.slim{display:none!important}
+.dzrail,.dzdock{position:absolute;z-index:6;--fl:color-mix(in srgb,var(--panel) 90%,transparent);--soft:color-mix(in srgb,var(--ink) 9%,transparent)}
+.dzrail[hidden],.dzdock[hidden]{display:none}
+.dzrail{top:72px;right:8px;bottom:calc(8px + var(--cov,0px));width:74px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.dzrail button,.dzdock button{border:none;box-shadow:none;color:var(--ink);font-family:inherit}
+.dzback,.dzls{pointer-events:auto;background:var(--fl);border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+.dzback{flex:none;height:44px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700}
+.dzback svg{width:16px;height:16px;flex:none}
+.dzback svg.i,.dzdock svg.i,.dzls svg.i{margin:0}
+.dzls{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:4px;display:flex;flex-direction:column;gap:2px}
+.dzls::-webkit-scrollbar{display:none}
+.dzls.dn{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.dzls .rb{position:relative;flex:none;width:100%;height:auto;min-height:60px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:none;font-size:11.5px;line-height:1.12;text-align:center;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.dzls .rb.tx{min-height:46px;font-size:13px;font-weight:500}
+.dzls .rb svg{width:auto;height:34px;max-width:56px;display:block;flex:none}
+.dzls .rb svg.i{width:24px;height:24px;stroke:currentColor}
+.dzls .rb svg.dr{width:22px;height:22px}
+.dzls .rb.dz svg{height:62px}
+.dzls .rb>i,.dzls .rb .fp{display:block;width:54px;height:38px;flex:none;border-radius:11px;background-size:cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+.dzls .rb svg.fp{max-width:none}
+.dzls .rb .fp.none{background:linear-gradient(135deg,#f4f2ee,#dcd8cf)}
+.dzls .rb>i.any{background:conic-gradient(#e9826f,#e8c86a,#8cc58a,#6fb3d8,#a08bd8,#e9826f)}
+.dzls .rb.rm>i{width:22px;height:22px;border-radius:50%}
+.dzls .rb.rm b{position:absolute;top:8px;left:12px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dzls .rb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dzls .rb.on{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-weight:700}
+.dzls .rb.on>i,.dzls .rb.on .fp{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.dzls .rb:focus-visible,.dzback:focus-visible,.dzdock button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dzdock{left:8px;right:8px;bottom:8px;padding:4px;border-radius:20px;background:var(--fl);box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.dzs{display:flex;align-items:center;gap:6px}
+.dzs .sc{flex:1 1 0;min-width:0;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:flex-start;gap:7px;border-radius:16px;background:none;font-size:15px;font-weight:700}
+.dzs .sc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dzs .sc i{flex:none;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.dzs .sc svg{flex:none;width:16px;height:16px}
+.dzs .sc svg.dn{width:13px;height:13px;opacity:.7}
+.dzs .tg{flex:none;display:flex;padding:0;border-radius:14px;background:var(--soft)}
+.dzs .tg button{height:44px;padding:0 9px;border-radius:14px;background:none;font-size:13px;white-space:nowrap}
+.dzs .tg button.on{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent);font-weight:700}
+.dzs .x{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:none;display:grid;place-items:center}
+.dzs .x svg{width:18px;height:18px}
+.dzp{display:flex;align-items:center;gap:5px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-top:3px;border-radius:16px}
+.dzp::-webkit-scrollbar{display:none}
+.dzp button{flex:none;height:44px;min-width:44px;padding:0 12px;border-radius:16px;background:var(--soft);font-size:14px;white-space:nowrap}
+.dzp button.grp{background:none;font-weight:700;padding:0 8px}
+.dzp button.grp.cur{color:var(--accent)}
+.dzp button.on{background:var(--accent);color:var(--paper);font-weight:700}
+.dzp .hint{margin:0;padding:5px 10px 7px;font-size:13px;line-height:1.35;color:var(--muted)}
+@media (max-height:480px){ /* a phone on its side: one line under the picture, the buttons down to the edge */
+  .dzdock{right:90px;display:flex;align-items:center;gap:8px}
+  .dzs{flex:0 1 auto;min-width:0}.dzs .sc{flex:0 1 auto}
+  .dzp{flex:1 1 0;min-width:0;margin:0}
+  .dzrail{bottom:8px}
+}
+.app.v3d.matslim #zoomBox{right:auto;left:8px;top:74px;bottom:auto;transform:none}
+.app.v3d.matslim .tdmap{display:none!important}
+.app.v3d.matslim .pad{bottom:calc(12px + var(--cov,0px))}
+.app.matslim .toast{left:calc(50% - 40px);max-width:calc(100% - 104px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:760px){
   #dlgMat.dlg.side .dlg-box{border-radius:26px 26px 0 0;border:none;height:var(--mh,clamp(290px,51vh,470px));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
@@ -911,6 +969,8 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
       <button id="elFlip" type="button" title="מציג את הקיר כפי שהוא נראה מהחדר שמעברו השני">הצג מהצד השני</button>
       <label class="chk" for="elGrid"><input id="elGrid" type="checkbox">הצג רשת</label>
     </div>
+    <div class="dzrail" id="dzRail" role="group" aria-label="עיצוב" hidden></div>
+    <div class="dzdock" id="dzDock" hidden></div>
     <div class="ovl tr" id="tdTools" hidden>
       <div class="vseg" role="group" aria-label="מאיפה מסתכלים">
         <button id="vOrbit" type="button" class="on"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg></span><span class="tx">מבחוץ</span></button>
@@ -6011,6 +6071,7 @@ function tdMode(m){
   ['vOrbit','vTop','vIn'].forEach(function(id){$(id).classList.remove('on');});
   $(m==='orbit'?'vOrbit':m==='top'?'vTop':'vIn').classList.add('on');
   $('pad').hidden=!(m==='inside');
+  if(!$('dlgMat').hidden){tdHi();tdFit();flash('גררו כדי להסתכל'+(m==='inside'?', והחצים הולכים':'')+'. לחיצה בוחרת מה לעצב');return;}
   flash(m==='inside'?'לחצו על הרצפה כדי ללכת לשם, וגררו כדי להסתכל. המפה בפינה מראה איפה אתם':m==='top'?'מבט מלמעלה':'גררו כדי לסובב, צביטה להתקרב');
 }
 /* a device that cannot keep up gets a slightly coarser picture instead of a jerky one */
@@ -7186,6 +7247,7 @@ function flash(t,ms){
   var top=narrow&&(!$('panel').hidden||!$('dlgMat').hidden||(view==='3d'&&sunOpen()));
   toastEl.style.top=top?((view==='elev'?(coarse?62:54):view==='3d'?($('dlgMat').classList.contains('cabm')&&!$('dlgMat').hidden?8:72):8)+'px'):'auto';
   toastEl.style.bottom=top?'auto':((view==='3d'&&T.mode==='inside')?'124px':'12px');
+  if(dzOn()){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?108:0))+'px';}
   toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);
   toastT=setTimeout(function(){toastEl.style.display='none';},ms||clamp(1800+t.length*60,2500,7000));
 }
@@ -8203,7 +8265,7 @@ var NEWS=[
   {i:'◠',nw:1,t:'נישות וקשתות',d:'ארון ספרים קשתי, נישה לטלוויזיה, מדף במקלחת ומעבר בלי דלת. גם לדלת ולחלון אפשר קשת.',a:'נסו',f:function(){if(view==='3d')setView('plan');openNiches();}},
   {i:'🚪',nw:1,t:'רשימת פתחים',d:'כל הדלתות, החלונות, הנישות והמעברים עם המידות, בסיכום ובייצוא PDF. לנגר ולספק האלומיניום.',a:'פתח',f:function(){openSummary();}},
   {i:'🎨',nw:1,t:'צבעים וחומרים בהדמיה',d:'טרצו, שיש, משושים ואריחים מצוירים, חיפויי קיר, מנורות, וילונות וסגנון למטבח ולדלתות. לכל הבית או לחדר אחד.',a:'נסו',f:function(){setView('3d');openMat();}},
-  {i:'🔲',nw:1,t:'ריצוף ופריסת אריחים',d:'גודל, פריסה ונקודת ההתחלה של האריחים, ועמוד ב־PDF עם כל החיתוכים לרצף.',a:'נסו',f:function(){setView('3d');if(view==='3d'){matGuideOpen=true;openMat();}}},
+  {i:'🔲',nw:1,t:'ריצוף ופריסת אריחים',d:'גודל, פריסה ונקודת ההתחלה של האריחים, ועמוד ב־PDF עם כל החיתוכים לרצף.',a:'נסו',f:function(){setView('3d');if(view==='3d'){matGuideOpen=true;openMat();if(dzOn()){matFull=true;renderMat();}}}},
   {i:'📐',nw:1,t:'PDF עם מידות',d:'המידות מחושבות לבד: קירות, חלונות, דלתות, שקעים ונקודות מים, וגם חזיתות ופריסות קירות.',a:'פתח',f:function(){openExport();}},
   {i:'⚡',t:'חשמל ואינסטלציה',d:'שקעים, מתגים, תאורה, נקודות מים, ניקוז וגז על הקירות, עם גובה מהרצפה. נראים אמיתיים בתלת־ממד.',a:'נסו',f:function(){if(view!=='plan')setView('plan');openAdd();}},
   {i:'🗂',t:'שכבות',d:'עובדים על שכבה אחת (קירות וריהוט, חשמל או אינסטלציה), והשאר חיוורות ונעולות כדי שלא יזוזו בטעות.',a:'פתח',f:function(){openLayers();}},
@@ -9095,7 +9157,7 @@ function renderMat(){
     if(v&&matWas===(MS.item||MS.room||''))e.scrollLeft=v;else inView(e);
   });
   matWas=MS.item||MS.room||'';
-  tdHi();tdFit();
+  dzSync();tdHi();tdFit();
 }
 /* ---------- the frame of the colours panel: rooms, what is edited, and the kinds of rows ----------
    Every .matrow is placed in a tab by the key of its first swatch or list: MAT_TAB, or `tab` on its MAT_ROWS entry, or data-tab on the
@@ -9188,9 +9250,113 @@ function addLamp(rm){
   if(T.r)tdBuild();matOne=lampMs(ids[ids.length-1]);matGo(matOne);
   flashAct('נוספ'+(ids.length>1?'ו שתי מנורות':'ה מנורה')+'. את המקום אפשר לשנות בגרירה בתוכנית','↶ ביטול',function(){doUndo();matOne=null;if(MS.item)MS={room:rm.id};if(!$('dlgMat').hidden)renderMat();},8000);
 }
+/* ---------- designing with floating buttons (phones) ----------
+   The panel itself is drawn as always but not shown; the buttons here are copies of its samples, and pressing one presses the
+   original. So a new row in the panel appears here by itself. DZ.lv: cats (the kinds), opts (the choices), rooms; DZ.at: the row
+   and the property last used in each kind; DZ.one: a tapped wall is painted alone */
+var matFull=false,DZ={lv:'cats',at:{},one:false,was:''};
+function dzFits(){try{return window.matchMedia('(max-width:760px),(max-height:480px)').matches;}catch(x){return false;}}
+function dzOn(){return !$('dlgMat').hidden&&!matFull&&dzFits()&&!(MS.item&&MS.item[0]==='c');}
+function oneUp2(m){return m.room?{room:m.room}:{};}
+var DZ_N={'קירות':'צבע','צבע הקיר':'צבע','ציפוי קירות':'ציפוי','ציפוי הקיר הזה':'ציפוי','ציפוי קירות בחדרים רטובים':'ציפוי ברטובים','שליכט חיצוני':'חוץ','רצפה בחדרים רטובים':'חדרים רטובים','דלתות שנפתחות לחדר':'דלתות','מטבח: ארונות':'ארונות','שיש / משטח עבודה':'משטח','מטבח: חיפוי מעל המשטח':'חיפוי','חזית של כל ארון':'ארון אחד','כל מנורה בנפרד':'כל מנורה'};
+function dzTxt(e){return e?e.textContent.trim():'';}
+/* the rows of the panel now: [{n, el, p:[{n, el}]}] */
+function dzRows(){
+  return Array.prototype.map.call($('matRows').querySelectorAll('.matrow:not([hidden])'),function(el){
+    var P=[];
+    el.querySelectorAll('.sw,select').forEach(function(q){
+      if(q.closest('details')||!q.children.length)return;
+      var f=q.closest('.fopt'),b=q.previousElementSibling,lb=q.closest('label'),n=q.tagName==='SELECT'?(lb&&lb.firstChild.nodeType===3?dzTxt(lb.firstChild):'סוג'):f?dzTxt(f.querySelector('.dlab')).replace(/ס״מ/,'').trim():b&&b.classList.contains('dlab')?dzTxt(b):/\b(ft|hz|cz)\b/.test(q.className)?'סוג':'צבע';
+      P.push({n:DZ_N[n]||n||'סוג',el:q});
+    });
+    var t=dzTxt(el.querySelector('.mh span'));return {n:DZ_N[t]||t,el:el,p:P};
+  }).filter(function(q){return q.p.length;});
+}
+var DZ_ACT=[];
+/* a floating copy of one choice; act: what pressing it does */
+function dzBtn(html,cls,on,act,label){
+  DZ_ACT.push(act);
+  return '<button type="button" class="rb '+(cls||'')+(on?' on':'')+'" data-i="'+(DZ_ACT.length-1)+'" aria-pressed="'+!!on+'"'+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
+}
+function dzCopy(b,cls){
+  var pic=b.querySelector('svg,i,.fp');
+  return dzBtn(b.innerHTML,(cls||'')+(pic&&!b.querySelector('svg.dr')?'':' tx'),b.classList.contains('on'),function(){b.click();});
+}
+function dzOpts(row,p){
+  var h='',el=p.el;
+  if(el.tagName==='SELECT'){
+    Array.prototype.forEach.call(el.options,function(o){h+=dzBtn(esc(o.textContent),'tx',o.value===el.value,function(){el.value=o.value;el.dispatchEvent(new Event('change',{bubbles:true}));});});
+    return h;
+  }
+  /* a colour that is its own here can go back to what it is inherited from */
+  var from=!row.el.classList.contains('fl')&&!/\b(dz|hz|wz|cz)\b/.test(el.className)&&row.el.querySelector('.mfrom'),lnk=from&&from.querySelector('.lnk');
+  if(from)h+=dzBtn(lnk?dzTxt(lnk).replace(/^✕ חזרה ל/,'כמו '):esc(dzTxt(from)),'tx',!lnk,function(){if(lnk)lnk.click();});
+  Array.prototype.forEach.call(el.children,function(b){
+    if(b.tagName==='BUTTON')h+=dzCopy(b,/\bdz\b/.test(el.className)?'dz':'');
+    else{var ci=b.querySelector('input[type=color]');if(ci)h+='<label class="rb'+(b.classList.contains('on')?' on':'')+'"><i class="any"></i>צבע אחר<input type="color" data-mk="'+ci.getAttribute('data-mk')+'" value="'+ci.value+'" aria-label="'+ci.getAttribute('aria-label')+'"></label>';}
+  });
+  return h;
+}
+function dzSync(){
+  var on=dzOn(),open=!$('dlgMat').hidden;
+  $('dlgMat').classList.toggle('slim',on);$('app').classList.toggle('matopen',open&&!on);$('app').classList.toggle('matslim',on);
+  $('dzRail').hidden=$('dzDock').hidden=!on;if(on)dzDraw();
+}
+var DZ_BACK='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function dzDraw(){
+  var rail=$('dzRail'),dock=$('dzDock'),ls=rail.querySelector('.dzls'),top=ls?ls.scrollTop:0,pr=dock.querySelector('.dzp'),pl=pr?pr.scrollLeft:0,foc=document.activeElement&&rail.contains(document.activeElement)?document.activeElement.getAttribute('data-i'):null;
+  if(MS.item&&DZ.lv==='cats')DZ.lv='opts';
+  DZ_ACT=[];var h='',d='',lv=DZ.lv,key=lv,rows=dzRows(),tab=MS.item?oneTab(MS):matTab;
+  if(lv==='cats')$('matTabs').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'',false,function(){DZ.lv='opts';b.click();});});
+  else if(lv==='rooms')$('matPick').querySelectorAll('button').forEach(function(b){h+=dzBtn(b.innerHTML,'rm'+(b.querySelector('i,svg')?'':' tx'),b.classList.contains('on'),function(){DZ.lv=DZ.back||'cats';b.click();});});
+  else if(rows.length){
+    var at=DZ.at[tab]||{r:'',n:''},ri=Math.max(0,rows.map(function(q){return q.n;}).indexOf(at.r)),row=rows[ri],p=row.p.filter(function(q){return q.n===at.n;})[0]||row.p[0];
+    key=tab+ri+p.n+(MS.item||MS.room||'');h=dzOpts(row,p);
+    rows.forEach(function(q,i){
+      var one=q.p.length===1,cur=i===ri;
+      if(rows.length>1)d+='<button type="button" class="'+(one&&cur?'on':cur?'grp cur':'grp')+'" data-r="'+esc(q.n)+'" data-n="'+esc(q.p[0].n)+'" aria-pressed="'+cur+'">'+esc(q.n)+'</button>';
+      if(cur&&(!one||rows.length===1))q.p.forEach(function(e){d+='<button type="button" class="'+(e===p?'on':'')+'" data-r="'+esc(q.n)+'" data-n="'+esc(e.n)+'" aria-pressed="'+(e===p)+'">'+esc(e.n)+'</button>';});
+    });
+  }
+  if(lv!=='cats')d=lv==='rooms'?'':d;
+  rail.innerHTML=(lv==='cats'?'':'<button type="button" class="dzback" id="dzBack" aria-label="חזרה">'+DZ_BACK+'חזרה</button>')+'<div class="dzls">'+h+'</div>';
+  /* the bar: whose design it is, all of it or only what was tapped, and the properties */
+  var rm=MS.room&&!MS.ext?byId(MS.room):null,ch=$('matPick').querySelector('.on'),dot=ch&&ch.querySelector('i'),one=$('matOne').hidden?[]:$('matOne').querySelectorAll('button'),k=MS.item?MS.item[0]:matOne?matOne.item[0]:'';
+  var nm=MS.item&&!one.length?MS.label:rm?dzTxt(ch):'כל הבית',it=/^[dl]$/.test(k)||k==='n'?'רק זו':'רק זה';
+  dock.innerHTML='<div class="dzs"><button type="button" class="sc" id="dzRoom" aria-expanded="'+(lv==='rooms')+'" title="לבחור חדר או את כל הבית">'+(dot?dot.outerHTML:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/></svg>')+'<span>'+nm+'</span><svg class="i dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'+
+    (one.length&&lv==='opts'?'<div class="tg" role="group" aria-label="על מה זה חל">'+Array.prototype.map.call(one,function(b,i){return '<button type="button" data-one="'+b.getAttribute('data-one')+'" class="'+(b.classList.contains('on')?'on':'')+'" aria-pressed="'+b.classList.contains('on')+'" title="'+dzTxt(b)+'">'+(i?it:dzTxt(b).replace(/ החדר$/,'').replace('דלתות','הדלתות').replace('הה','ה').replace('כל קירות','כל הקירות').replace('כל מנורות','כל המנורות'))+'</button>';}).join('')+'</div>':'')+
+    '<button type="button" class="x" id="dzX" aria-label="סיום העיצוב" title="סיום העיצוב"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<div class="dzp">'+(lv==='opts'?d+(MS.item?'':'<button type="button" id="dzFull" title="החלונית המלאה: הנחיות לרצף, העתקה לחדרים אחרים, שם החדר ואיפוס">עוד…</button>'):'<p class="hint">'+(lv==='rooms'?'בחרו את מה לעצב, או לחצו עליו בהדמיה.':'לחצו על רצפה, קיר, דלת או חלון בהדמיה, או בחרו מהצד.')+'</p>')+'</div>';
+  ls=rail.querySelector('.dzls');if(DZ.was===key)ls.scrollTop=top;else inView(ls);
+  pr=dock.querySelector('.dzp');pr.scrollLeft=pl;inView(pr);DZ.was=key;dzFade();
+  if(foc!==null){var f=rail.querySelector('[data-i="'+foc+'"]')||rail.querySelector('button');if(f)f.focus({preventScroll:true});}
+}
+/* the list fades at its end while there is more of it */
+function dzFade(){var l=$('dzRail').querySelector('.dzls');if(l)l.classList.toggle('dn',l.scrollTop+l.clientHeight<l.scrollHeight-6);}
+$('dzRail').addEventListener('scroll',dzFade,true);
+$('dzRail').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='dzBack'){
+    if(DZ.lv==='rooms')DZ.lv=DZ.back||'cats';else{DZ.lv='cats';matOne=null;if(MS.item){matGo(oneUp(MS));return;}}
+    dzDraw();tdFit();return;
+  }
+  var f=DZ_ACT[+b.getAttribute('data-i')];if(f)f();
+});
+$('dzRail').addEventListener('input',function(e){if(e.target.type==='color')setMat(e.target.getAttribute('data-mk'),e.target.value);});
+$('dzRail').addEventListener('change',function(e){if(e.target.type==='color')renderMat();});
+$('dzDock').addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='dzX'){closeMat();return;}
+  if(b.id==='dzFull'){matFull=true;sheetSet('mid');renderMat();$('matBody').scrollTop=0;return;}
+  if(b.id==='dzRoom'){if(DZ.lv==='rooms')DZ.lv=DZ.back||'cats';else{DZ.back=DZ.lv;DZ.lv='rooms';}dzDraw();tdFit();return;}
+  if(b.hasAttribute('data-one')){DZ.one=b.getAttribute('data-one')==='one';var q=$('matOne').querySelector('[data-one="'+b.getAttribute('data-one')+'"]');if(q)q.click();return;}
+  if(b.hasAttribute('data-n')){DZ.at[MS.item?oneTab(MS):matTab]={r:b.getAttribute('data-r'),n:b.getAttribute('data-n')};dzDraw();tdFit();}
+});
+[$('dzRail'),$('dzDock')].forEach(function(e){e.addEventListener('keydown',function(q){if(q.key==='Escape'){if(DZ.lv!=='cats')$('dzBack').click();else closeMat();}});});
+window.addEventListener('resize',function(){if(!$('dlgMat').hidden&&($('dlgMat').classList.contains('slim')!==dzOn()))renderMat();});
 function narrowScr(){try{return window.matchMedia('(max-width:760px)').matches;}catch(x){return false;}}
 /* the sheet that is open over the 3D view on a phone, or null */
-function tdSheet(){return !narrowScr()||view!=='3d'?null:!$('dlgMat').hidden?$('dlgMat').querySelector('.dlg-box'):sunOpen()?$('sunBox'):null;}
+function tdSheet(){return !narrowScr()||view!=='3d'||dzOn()?null:!$('dlgMat').hidden?$('dlgMat').querySelector('.dlg-box'):sunOpen()?$('sunBox'):null;}
 /* on a phone a sheet covers the lower part of the 3D view: shift and shrink the picture so the model sits between the tools and the sheet */
 function tdFit(){
   if(!T.cam||!T.r)return;
@@ -9198,6 +9364,13 @@ function tdFit(){
   if(w&&h&&box){
     var tb=$('td').getBoundingClientRect(),want=sheetH(box);
     cover=Math.max(0,Math.min(h*.9,tb.bottom-(box.getBoundingClientRect().bottom-want)));bar=56;
+  }
+  if(dzOn()&&view==='3d'){
+    cover=$('dzDock').offsetHeight+8;$('app').style.setProperty('--cov',Math.round(cover)+'px');
+    /* inside, the picture is left as it is; from outside the model stands between the bar, the tools and the buttons */
+    if(T.mode==='inside'){T.cam.clearViewOffset();T.cam.zoom=1;}
+    else{T.cam.setViewOffset(w,h,38,(cover-56)/2,w,h);T.cam.zoom=Math.max(.4,Math.min(1,(w-82)/w,(h-cover-56)/h*1.22));}
+    T.cam.updateProjectionMatrix();return;
   }
   $('app').style.setProperty('--cov',Math.round(cover)+'px');
   if(cover>0){T.cam.setViewOffset(w,h,0,(cover-bar)/2,w,h);T.cam.zoom=Math.max(.4,Math.min(1,(h-cover-bar)/h*1.22));}
@@ -9264,7 +9437,8 @@ $('vEye').addEventListener('click',function(e){
 $('vZin').addEventListener('click',function(){tdZoom(1.25);});$('vZout').addEventListener('click',function(){tdZoom(.8);});
 document.addEventListener('pointerdown',function(e){if(!$('tdMore').hidden&&!(e.target.closest&&e.target.closest('#tdMore,#vMore')))tdMore(false);},true);
 $('tdTools').addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('tdMore').hidden){e.stopPropagation();tdMore(false);$('vMore').focus();}});
-$('matX').addEventListener('click',closeMat);
+/* on a phone the sheet is a step inside the design: closing it goes back to the floating buttons */
+$('matX').addEventListener('click',function(){if(!dzFits()){closeMat();return;}matFull=false;if(MS.item&&MS.item[0]==='c'){matGo(oneUp2(MS),'kit');}else renderMat();});
 $('dlgMat').addEventListener('keydown',function(e){if(e.key==='Escape')closeMat();});
 /* while a room's tab is open in the colours panel, its floor is outlined in 3D so it is clear which room is being edited */
 function tdHi(){
@@ -9285,12 +9459,12 @@ function tdHi(){
     });
   }
   if(T.hi){T.sc.remove(T.hi);T.hi.traverse(function(n){if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose();});T.hi=null;}
-  var o=!$('dlgMat').hidden&&MS.room&&!MS.item?byId(MS.room):null;if(!o)return;
+  var o=!$('dlgMat').hidden&&MS.room&&!MS.item?byId(MS.room):null;if(!o||(dzOn()&&T.mode==='inside'))return; /* standing in the room, its outline only covers it */
   var col=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--sel').trim()||'#D9480F');
   var all=new THREE.Group();[o].concat(partsOf(o.id)).forEach(function(o){
   var g=new THREE.Group(),w=o.w/100,d=o.h/100,b=.07,y=.02;
   var fill=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({toneMapped:false,color:lin(col),transparent:true,opacity:.2,depthWrite:false}));
-  fill.rotation.x=-Math.PI/2;fill.position.y=y;g.add(fill);
+  fill.rotation.x=-Math.PI/2;fill.position.y=y;if(!dzOn())g.add(fill); /* the tint would hide the true colour of the floor */
   [[0,-d/2+b/2,w,b],[0,d/2-b/2,w,b],[-w/2+b/2,0,b,d],[w/2-b/2,0,b,d]].forEach(function(e){
     /* the outline is drawn over the walls, so a room hidden behind them still shows where it is */
     var m=new THREE.Mesh(new THREE.BoxGeometry(e[2],.012,e[3]),new THREE.MeshBasicMaterial({toneMapped:false,color:lin(col),depthTest:false,transparent:true,opacity:.95}));
@@ -9303,7 +9477,7 @@ function tdHi(){
 function openMat(){
   tdMore(false);if(sunOpen())sunShow(false);
   matApply=false;matLast=null;matOne=null;matWas='?';if(MS.item)MS=oneUp(MS);
-  $('dlgMat').hidden=false;$('app').classList.add('matopen');$('vMat').classList.add('on');sheetSet('mid');
+  $('dlgMat').hidden=false;matFull=false;DZ.lv='cats';$('vMat').classList.add('on');sheetSet('mid');
   renderMat();$('matBody').scrollTop=0;
 }
 /* the fronts of one piece, looked at from in front of it */
@@ -9350,7 +9524,7 @@ var cabDragT=0;
   $('matRows').addEventListener('pointerup',end);$('matRows').addEventListener('pointercancel',end);
 })();
 function closeMat(){
-  $('dlgMat').hidden=true;$('app').classList.remove('matopen');$('vMat').classList.remove('on');sheetSet('mid');tdHi();
+  $('dlgMat').hidden=true;matFull=false;$('vMat').classList.remove('on');dzSync();sheetSet('mid');tdHi();
   matCommit();matLast=null;save();
 }
 /* change what is edited; m as MS, tab optional */
@@ -9382,10 +9556,16 @@ function tdPickMat(e){
   var h=tdHitMat(e);if(!h)return false;if(h.edge)return true;
   /* a floor or a wall opens its room; a door, a window, a niche or the plaster opens that item. Either way "only this one / all" is one tap away */
   matOne=h.ms.item?h.ms:null;
+  if(dzOn()){
+    /* lamps or curtains are being chosen: a tap on a floor or a wall only changes the room */
+    if(DZ.lv==='opts'&&/^(light|decor)$/.test(matTab)&&h.ms.room&&(!h.ms.item||h.ms.item[0]==='w')){matOne=null;matGo({room:h.ms.room},matTab);tdHover(null);return true;}
+    DZ.lv='opts';
+    if(DZ.one&&h.ms.item&&h.ms.item[0]==='w'&&h.ms.room){matGo(h.ms);tdHover(null);return true;}
+  }
   if(h.ms.item&&!(h.ms.item[0]==='w'&&h.ms.room))matGo(h.ms);
   else matGo(oneUp(h.ms.item?h.ms:{room:h.ms.room,item:'-'}),h.ms.item?'wall':'floor');
   if(sheetIs==='peek')sheetSet('mid');
-  tdHover(null);flash('נבחר: '+h.label);
+  tdHover(null);if(!dzOn())flash('נבחר: '+h.label);
   return true;
 }
 /* hovering with a mouse while the panel is open: outline what a click would pick, and say what it is */
@@ -9403,6 +9583,7 @@ function tdHover(e){
 /* an outline box around a mesh, drawn over everything */
 function selBox(mesh,cssVar){
   var col=getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim()||'#D9480F';
+  mesh.updateWorldMatrix(true,false); /* a wall that was just built has not been placed yet */
   var b=new THREE.BoxHelper(mesh,lin(col));b.material.toneMapped=false;b.material.depthTest=false;b.material.transparent=true;b.renderOrder=11;T.sc.add(b);return b;
 }
 function hookHover(){
