@@ -5370,7 +5370,7 @@ function cabList(rm){
   });
   if(!L.length)return '';
   return '<div class="matrow" data-tab="kit"><div class="mh"><span>חזית של כל ארון</span></div><div class="sw cz">'+L.map(function(o){
-    var C=cabOf(o,null,true);return '<button type="button" data-cab="'+o.id+'">'+cabSvg(C,true)+esc(o.label||'ארון')+(cabRaw(o)?' •':'')+'</button>';}).join('')+'</div><p class="mathint">אפשר גם ללחוץ על ארון בהדמיה.</p></div>';
+    var C=cabOf(o,null,true);return '<button type="button" data-cab="'+o.id+'">'+cabSvg(C,true)+esc(o.label||'ארון')+(cabRaw(o)?' •':'')+'</button>';}).join('')+'</div><p class="mathint">אפשר גם ללחוץ על ארון בהדמיה.</p><div class="cbt"><button type="button" id="joinPdf">⬇ PDF לנגר</button></div></div>';
 }
 function cabSvg(C,small){
   var S=C.S,x=0,s='',H=S.y1,a=small?'':'direction="ltr"';
@@ -7701,6 +7701,177 @@ function printSvg(pg){
   s+='</svg>';
   return {svg:s,w:PW*8,h:PH*8,D:D};
 }
+/* ---------- for the carpenter: every cabinet with its fronts and sizes, and the list of all the fronts ----------
+   joinData: the cabinets by room, each with its cells numbered from left to right and from the bottom up.
+   A column whose front is covered by the cabinet at the corner is marked and is not counted. */
+function joinData(){
+  var up=[],n=0,MT=mats();
+  state.objs.forEach(function(o){
+    var k=cabKind(o);if(!k||(!isKitchenFurn(o)&&!cabRaw(o)))return;
+    var C=cabOf(o,k,true);if(!C)return;if(k==='counter'&&C.apps&&C.apps.length)C=cabCarve(C,C.apps);
+    var rm=spaceAt(o.x+o.w/2,o.y+o.h/2);rm=partHost(rm)||rm;
+    up.push({o:o,k:k,C:C,S:C.S,b:k==='upper'?botOf(o):0,room:rm&&rm.id?roomName(rm.id):'',own:!!cabRaw(o)});
+  });
+  var ord={counter:0,upper:1,cabinet:2},rooms=[];up.forEach(function(q){if(rooms.indexOf(q.room)<0)rooms.push(q.room);});
+  up.sort(function(a,b){return rooms.indexOf(a.room)-rooms.indexOf(b.room)||ord[a.k]-ord[b.k]||b.S.W-a.S.W;});
+  up.forEach(function(q){q.n=++n;});
+  /* a part of the front, from a to b along it, as a box on the plan that is d deep in front of the doors */
+  function ahead(q,a,b,d){
+    var o=q.o,f=q.S.r;return f===0?[o.x+a,o.y+o.h,o.x+b,o.y+o.h+d]:f===180?[o.x+o.w-b,o.y-d,o.x+o.w-a,o.y]:f===90?[o.x-d,o.y+a,o.x,o.y+b]:[o.x+o.w,o.y+o.h-b,o.x+o.w+d,o.y+o.h-a];
+  }
+  up.forEach(function(q){
+    var x=0,i=0;q.cells=[];
+    q.C.cols.forEach(function(c){
+      var Z=ahead(q,x,x+c.w,8),y=q.S.y0,lo=q.b+q.S.y0,hi=q.b+q.S.y1,by=null;
+      up.forEach(function(p){
+        if(p===q||by)return;var w=Math.min(Z[2],p.o.x+p.o.w)-Math.max(Z[0],p.o.x),h=Math.min(Z[3],p.o.y+p.o.h)-Math.max(Z[1],p.o.y),al=q.S.r%180?h:w;
+        if(w>2&&h>2&&al>c.w*.5&&Math.min(hi,p.b+p.S.h)-Math.max(lo,p.b)>(hi-lo)*.5)by=p;
+      });
+      c.c.forEach(function(e){q.cells.push({n:++i,t:e.ap?'app':e.t,ap:e.ap?((q.C.apps||[]).filter(function(a){return Math.abs(a[0]-x)<1;})[0]||[])[3]||'מכשיר':'',s:e.s,sh:e.t==='open'?cabN(e):0,x:x,y:y,w:c.w,h:e.ap?Math.min(e.h,e.ap-q.S.y0):e.h,by:by});y+=e.h;});
+      x+=c.w;
+    });
+    /* what the worktop carries: sinks and hobs, by the middle of each from its left end */
+    q.top=[];if(q.k==='counter')state.objs.forEach(function(z){
+      if(z===q.o||!/^(ksink|stove)$/.test(furnType(z))||counterUnder(z)!==q.o)return;
+      var o=q.o,f=q.S.r,m=f===0?z.x+z.w/2-o.x:f===180?o.x+o.w-z.x-z.w/2:f===90?z.y+z.h/2-o.y:o.y+o.h-z.y-z.h/2;
+      q.top.push({l:z.label,m:m,w:f%180?z.h:z.w,d:f%180?z.w:z.h});
+    });
+    q.top.sort(function(a,b){return a.m-b.m;});
+    q.dish=state.objs.filter(function(z){return appHost(z)===q.o&&/נסתר|אינטגרלי/.test(z.label||'');}).length>0;
+    q.col=cabCol(q.o,isKitchenFurn(q.o),MT)||'';
+  });
+  return up;
+}
+/* the fronts of a cell that are made: [name, width, height, how many] */
+function joinFronts(q,e){
+  if(e.by)return null;
+  if(e.t==='app')return q.dish&&/מדיח/.test(e.ap)?['חזית למדיח',e.w,e.h,1]:null;
+  return e.t==='two'?['דלת',e.w/2,e.h,2]:e.t==='door'?['דלת',e.w,e.h,1]:e.t==='flap'?['קלפה',e.w,e.h,1]:e.t==='drw'?['מגירה',e.w,e.h,1]:e.t==='dish'?['חזית למדיח',e.w,e.h,1]:null;
+}
+function colName(hex,k){var h=String(hex||'').toLowerCase(),n='';rowsOf(k).concat(OPEN_C).forEach(function(q){if(!n&&String(q[1]).toLowerCase()===h)n=q[0];});return n||(h?'גוון '+h.toUpperCase():'');}
+function joinSheets(){
+  var L=joinData();if(!L.length)return [];
+  var PW=210,PH=297,M=12,F='font-family="Arial, Helvetica, sans-serif"',pages=[],s='',y=0,MT=mats(),BL='#2347A6';
+  function iso(v){return '\u2066'+v+'\u2069';}
+  function N(v){return fmt(Math.round(v*10)/10);}
+  function T(x,yy,t,o){o=o||{};return '<text x="'+x+'" y="'+yy+'" text-anchor="'+(o.a||'start')+'" direction="rtl" font-size="'+(o.fs||3)+'"'+(o.b?' font-weight="700"':'')+' fill="'+(o.col||'#111')+'"'+(o.halo?' stroke="#fff" stroke-width=".7" paint-order="stroke"':'')+(o.rot?' transform="rotate(-90 '+x+' '+yy+')"':'')+' '+F+'>'+esc(t)+'</text>';}
+  function Ln(a,b,c,d,col,w){return '<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+(col||'#111')+'" stroke-width="'+(w||.2)+'"/>';}
+  function dot(x,yy,t,rr,col){return '<circle cx="'+x+'" cy="'+yy+'" r="'+rr+'" fill="'+(col||'#fff')+'" stroke="#111" stroke-width=".25"/><text x="'+x+'" y="'+(yy+rr*.42)+'" text-anchor="middle" font-size="'+rr*1.2+'" font-weight="700" fill="'+(col?'#fff':'#111')+'" '+F+'>'+t+'</text>';}
+  function head(t){
+    s='<svg xmlns="http://www.w3.org/2000/svg" width="'+PW*8+'" height="'+PH*8+'" viewBox="0 0 '+PW+' '+PH+'"><style>.jc{fill:none;stroke:#111;stroke-width:.5}.jc .cl{fill:#fff}.jc .hd{stroke-width:1.3}.jc .ds{stroke-width:.35;stroke:#999;stroke-dasharray:3 2}.jc .wd{fill:#ead9c2}.jc .mt{fill:#e3e7ea}.jc .gl{fill:#aeb6bc;stroke:none}.jc text{display:none}</style><rect width="'+PW+'" height="'+PH+'" fill="#fff"/>'+
+      T(PW-M,M+6,t,{fs:6,b:1})+T(M,M+6,(state.name||'')+' · מידות בס״מ',{a:'end',fs:3,col:'#444'})+Ln(M,M+9,PW-M,M+9,'#111',.3);y=M+16;
+  }
+  function close(){
+    pages.push(s+T(PW-M,PH-7,'מידות תכנון, לפני מרווחים וקנטים. לפני ייצור הנגר מודד בשטח.',{fs:2.6,col:'#555'}));
+  }
+  function need(h,t){if(y+h>PH-14){close();head(t);}}
+  /* a table: columns [title, width] from the right */
+  function table(cols,rows,x1,title,rh){
+    function line(v,b,bg){
+      if(bg)s+='<rect x="'+(x1-cols.reduce(function(a,c){return a+c[1];},0))+'" y="'+(y-rh+1.4)+'" width="'+cols.reduce(function(a,c){return a+c[1];},0)+'" height="'+rh+'" fill="'+bg+'"/>';
+      var x=x1;v.forEach(function(t,i){t=String(t);var fs=Math.min(2.9,(cols[i][1]-2)/Math.max(1,t.replace(/[\u2066\u2069]/g,'').length)*2.15);s+=T(x-1,y,t,{fs:Math.max(1.9,fs),b:b});x-=cols[i][1];});y+=rh;
+    }
+    var hd=cols.map(function(c){return c[0];});line(hd,1,'#eceff3');
+    rows.forEach(function(q,i){if(title&&y>PH-16){close();head(title);line(hd,1,'#eceff3');}line(q,0,i%2?'#f7f8fa':'');});
+  }
+  function sub(t){s+=T(PW-M,y,t,{fs:3.9,b:1});y+=5.5;}
+  /* ---- first page: where each cabinet stands, the list, and what they are made of */
+  var T1='מפרט נגרות';head(T1);
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(function(q){x0=Math.min(x0,q.o.x);y0=Math.min(y0,q.o.y);x1=Math.max(x1,q.o.x+q.o.w);y1=Math.max(y1,q.o.y+q.o.h);});
+  x0-=45;y0-=45;x1+=45;y1+=45;
+  var k=Math.min((PW-2*M)/(x1-x0),92/(y1-y0)),ox=PW/2-(x0+x1)/2*k,oy=y-y0*k,used=[];
+  s+='<clipPath id="jp"><rect x="'+(ox+x0*k)+'" y="'+y+'" width="'+(x1-x0)*k+'" height="'+(y1-y0)*k+'"/></clipPath><g clip-path="url(#jp)">';
+  state.objs.forEach(function(o){if(o.type==='wall')s+=Ln(ox+o.x1*k,oy+o.y1*k,ox+o.x2*k,oy+o.y2*k,'#b9bdc3',o.t*k);});
+  state.objs.forEach(function(o){if(isOpen(o)){var a=(o.rot||0)*Math.PI/180,c=Math.cos(a)*o.w/2,d=Math.sin(a)*o.w/2;s+=Ln(ox+(o.x-c)*k,oy+(o.y-d)*k,ox+(o.x+c)*k,oy+(o.y+d)*k,o.type==='window'?'#9fc3e8':'#fff',wallT(o)*k*.8);}});
+  L.slice().sort(function(a,b){return a.b-b.b;}).forEach(function(q){
+    var o=q.o,f=q.S.r,X=ox+o.x*k,Y=oy+o.y*k,W=o.w*k,H=o.h*k,fr=f===0?[X,Y+H,X+W,Y+H]:f===180?[X,Y,X+W,Y]:f===90?[X,Y,X,Y+H]:[X+W,Y,X+W,Y+H];
+    s+='<rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" fill="'+(q.k==='upper'?'none':q.k==='cabinet'?'#e4d8c8':'#f3ede4')+'" stroke="#111" stroke-width=".25"'+(q.k==='upper'?' stroke-dasharray="1.2 .8"':'')+'/>'+(q.k==='upper'?'':Ln(fr[0],fr[1],fr[2],fr[3],'#D9480F',.7));
+  });
+  s+='</g>';
+  L.forEach(function(q){
+    /* a free place for the number, along the middle of the cabinet */
+    var o=q.o,best=null;[.5,.35,.65,.2,.8,.1,.9].forEach(function(t){[.5,.25,.75].forEach(function(v){
+      var h=o.w>=o.h,X=ox+(o.x+o.w*(h?t:v))*k,Y=oy+(o.y+o.h*(h?v:t))*k,d=used.reduce(function(a,p){return Math.min(a,Math.hypot(p[0]-X,p[1]-Y));},99);if(!best||(best[2]<6&&d>best[2]+.5))best=[X,Y,d];});});
+    used.push(best);s+=dot(best[0],best[1],q.n,2.5,q.k==='upper'?BL:'#111');
+  });
+  y+=(y1-y0)*k+5;s+=T(PW-M,y,'קו כתום: צד החזית · עיגול שחור: ארון תחתון או גבוה · עיגול כחול: ארון עליון',{fs:2.6,col:'#555'});y+=8;
+  sub('רשימת הארונות');
+  function inside(q){
+    var c={};q.cells.forEach(function(e){var f=joinFronts(q,e),n=f?f[0]:e.by?'':e.t==='open'?'תא פתוח':e.t==='app'?'מקום ל'+(e.ap||'מכשיר'):e.t==='gap'?'מקום למכשיר':CELL[e.t].n;if(n)c[n]=(c[n]||0)+(f?f[3]:1);});
+    var P={'דלת':'דלתות','מגירה':'מגירות','קלפה':'קלפות','תא פתוח':'תאים פתוחים','תנור':'תנורים'};
+    return Object.keys(c).map(function(n){return c[n]>1?c[n]+' '+(P[n]||n):n;}).join(' · ');
+  }
+  table([['מס׳',10],['ארון',38],['חדר',22],['רוחב',14],['עומק',14],['גובה',14],['מהרצפה',17],['מה יש בו',57]],L.map(function(q){
+    return [q.n,q.o.label||'ארון',q.room||'–',N(q.S.W),N(q.S.D),N(q.S.h),q.b?N(q.b):'–',inside(q)];}),PW-M,T1,5.4);
+  y+=5;need(48,T1);sub('חומרים וגימור');
+  function opt(key){var v=MT[key],n='';MAT_S[key].o.forEach(function(q){if(q[0]===v)n=q[1];});return n;}
+  var cs={};L.forEach(function(q){var n=q.col?colName(q.col,'kitchen'):'לפי בחירה';(cs[n]=cs[n]||[]).push(q.n);});
+  var os={};L.forEach(function(q){if(q.cells.some(function(e){return e.t==='open';})){var n=colName(q.C.oc||OPEN_C[0][1],'kitchen');(os[n]=os[n]||[]).push(q.n);}});
+  function by(m){return Object.keys(m).map(function(n){return n+' (ארון '+iso(m[n].join(', '))+')';}).join(' · ');}
+  var ct=L.filter(function(q){return q.k==='counter';}),low=L.filter(function(q){return q.k!=='upper';}),rows=[['צבע החזיתות',by(cs)],['סגנון החזיתות',opt('kitchenT')],['ידיות',MT.kitchenH==='none'?'בלי ידיות':opt('kitchenG')+' · '+opt('kitchenH')]];
+  if(Object.keys(os).length)rows.push(['פנים התאים הפתוחים',by(os)]);
+  if(ct.length)rows.push(['משטחי עבודה',opt('counterT')+' · '+colName(MT.counter,'counter')+' · '+ct.map(function(q){return 'ארון '+q.n+': '+iso(N(q.S.W)+'×'+N(q.S.D));}).join(' · ')]);
+  rows.push(['צוקל','גובה '+low.map(function(q){return N(q.S.y0);}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(' / ')+' · אורך כולל '+N(low.reduce(function(a,q){return a+q.S.W;},0))]);
+  table([['נושא',40],['פירוט',146]],rows,PW-M,T1,5.4);close();
+  /* ---- a drawing of each front */
+  var T2='חזיתות הארונות';head(T2);
+  L.forEach(function(q,qi){
+    var W=q.S.W,H=q.S.h,D=[15,20,25,30,40,50,75,100].filter(function(d){return W*10/d<=160&&H*10/d<=(H>150?88:72);})[0]||100,sc=10/D;
+    var nr=q.cells.length,two=nr>7,half=two?Math.ceil(nr/2):nr,hh=H*sc+3,side=W*sc<=78&&nr<=14,tb=(half+1)*4.6,tot;if(side){two=false;half=nr;tb=(nr+1)*4.6;}
+    tot=14+(side?Math.max(hh+13,tb+4):hh+13+tb)+(q.top.length?5:0)+(q.own?0:4)+4;
+    if(qi&&y+tot>PH-14){close();head(T2);}
+    s+=dot(PW-M-3,y,q.n,3,q.k==='upper'?BL:'#111')+T(PW-M-8,y+1.4,(q.o.label||'ארון')+(q.room?' · '+q.room:''),{fs:4.2,b:1})+
+      T(M,y+1.4,'רוחב '+N(W)+' · גובה '+N(H)+' · עומק '+N(q.S.D)+(q.b?' · מתחיל בגובה '+N(q.b):'')+' · קנה מידה '+iso('1:'+D),{a:'end',fs:2.9,col:'#333'});
+    y+=8;var y00=y,X=side?M+46-W*sc/2:PW/2-W*sc/2,Yb=y+H*sc+(q.k==='counter'?.6:0);
+    s+='<g class="jc" transform="translate('+X+' '+(Yb-H*sc)+') scale('+sc+')">';
+    if(q.k!=='upper')s+='<rect x="1" y="'+(H-q.S.y0)+'" width="'+(W-2)+'" height="'+q.S.y0+'" fill="#d5d9dd"/>';
+    q.cells.forEach(function(e){var yy=H-e.y-e.h;s+='<rect class="cl" x="'+e.x+'" y="'+yy+'" width="'+e.w+'" height="'+e.h+'"/>'+(e.by?'<path class="ds" d="M'+e.x+' '+yy+'l'+e.w+' '+e.h+'M'+(e.x+e.w)+' '+yy+'l'+(-e.w)+' '+e.h+'"/>':cellSvg({t:e.t==='app'?(q.dish&&/מדיח/.test(e.ap)?'drw':'gap'):e.t,h:e.h,s:e.s,n:e.sh},e.x,yy,e.w,e.h));});
+    if(q.k==='counter')s+='<rect x="-1" y="0" width="'+(W+2)+'" height="3" fill="#8b929a"/>';
+    s+='</g>';
+    q.cells.forEach(function(e){
+      var low=e.h*sc<=14.5&&e.w*sc>12&&/^(drw|dish)$/.test(e.t),cx=X+(e.x+e.w*(low?.14:.5))*sc,cy=Yb-(e.y+e.h*(!e.by&&(e.t==='two'||e.t==='fridge')&&e.h*sc>13?(e.h*sc>20?.2:.3):.5))*sc,rr=Math.max(1.3,Math.min(2.2,e.w*sc*.3,e.h*sc*.4)),big=e.h*sc>11&&e.w*sc>8;
+      s+=dot(cx,cy-(big?1.6:0),e.n,rr)+(big?T(cx,cy+3.9,'ג׳ '+N(e.h),{a:'middle',fs:2.2,halo:1}):low&&e.w*sc>14?T(X+(e.x+e.w*.86)*sc,cy+.8,N(e.h),{a:'middle',fs:2}):'');
+    });
+    /* widths below, heights at the side */
+    var yd=Yb+4,at=[];q.C.cols.reduce(function(a,c){at.push([a,c.w]);return a+c.w;},0);
+    function chain(P,yy,col){s+=Ln(X+P[0][0]*sc,yy,X+(P[P.length-1][0]+P[P.length-1][1])*sc,yy,col,.15);P.forEach(function(p){[p[0],p[0]+p[1]].forEach(function(v){s+=Ln(X+v*sc-.7,yy+.7,X+v*sc+.7,yy-.7,col,.25);});var t=N(p[1]);s+=T(X+(p[0]+p[1]/2)*sc,yy-.8,t,{a:'middle',fs:Math.min(2.5,Math.max(1.6,p[1]*sc/t.length*1.6)),col:col,halo:1});});}
+    if(at.length>1){chain(at,yd,BL);yd+=4.6;}chain([[0,W]],yd,'#333');
+    var xv=X-4,V=q.k==='counter'?[[0,q.S.y0],[q.S.y0,q.S.y1-q.S.y0],[q.S.y1,H-q.S.y1]]:q.k==='cabinet'?[[0,q.S.y0],[q.S.y0,H-q.S.y0]]:[];
+    V.concat([null]).forEach(function(v){
+      var xx=v?xv:X-(V.length?9:4);v=v||[0,H];var a=Yb-v[0]*sc,b=a-v[1]*sc;
+      s+=Ln(xx,a,xx,b,'#333',.15)+Ln(xx-.7,a+.7,xx+.7,a-.7,'#333',.25)+Ln(xx-.7,b+.7,xx+.7,b-.7,'#333',.25)+T(xx-1,(a+b)/2,N(v[1]),{a:'middle',fs:v[1]*sc<4?1.7:2.4,rot:v[1]*sc>=4,col:'#333'});
+    });
+    y=yd+7;
+    if(q.top.length){s+=T(PW-M,y,'על המשטח, מהקצה השמאלי עד האמצע: '+q.top.map(function(t){return t.l+' '+iso(N(t.w)+'×'+N(t.d))+' ב־'+N(t.m);}).join(' · '),{fs:2.7});y+=5;}
+    if(!q.own){s+=T(PW-M,y-1,'החלוקה אוטומטית: עוד לא נקבעה בעורך החזיתות.',{fs:2.6,col:'#C2410C'});y+=4;}
+    var rows=q.cells.map(function(e){
+      var f=joinFronts(q,e),nt=e.by?'פינה: חסום על ידי ארון '+e.by.n:e.t==='two'?'כל דלת '+iso(N(e.w/2)):e.t==='door'?'ציר '+(e.s==='r'?'ימין':'שמאל'):e.t==='open'?(e.sh?(e.sh===1?'מדף אחד':e.sh+' מדפים'):'בלי מדפים'):e.t==='app'&&f?'מדיח נסתר':'';
+      return [e.n,e.by?'–':e.t==='app'?(f?f[0]:'מקום ל'+(e.ap||'מכשיר')):CELL[e.t].n,N(e.w),N(e.h),nt];
+    }),cl=[['מס׳',10],['סוג',26],['רוחב',13],['גובה',13],['הערות',30]],ye0=y,ys;if(side)y=y00+2;ys=y;
+    table(cl,rows.slice(0,half),PW-M,null,4.6);var ye=y;if(two){y=ys;table(cl,rows.slice(half),PW-M-94,null,4.6);y=Math.max(y,ye);}
+    y=Math.max(y,side?ye0:0)+8;
+  });
+  close();
+  /* ---- all the fronts together, for a price */
+  var T3='רשימת חזיתות להצעת מחיר',G={},area=0,tot={},AP=[];head(T3);
+  L.forEach(function(q){
+    q.cells.forEach(function(e){
+      var f=joinFronts(q,e);
+      if(f){var cn=q.col?colName(q.col,'kitchen'):'–',ky=[f[0],N(f[1]),N(f[2]),cn].join('|'),g=G[ky]||(G[ky]={t:f[0],w:f[1],h:f[2],c:cn,n:0,by:[]});g.n+=f[3];if(g.by.indexOf(q.n)<0)g.by.push(q.n);area+=f[1]*f[2]*f[3]/1e4;tot[f[0]]=(tot[f[0]]||0)+f[3];}
+      if(!e.by&&(/^(oven|micro|fridge|hood|dish|gap)$/.test(e.t)||e.t==='app'))AP.push([e.t==='app'?e.ap:CELL[e.t].n,q.n,iso(N(e.w)+'×'+N(e.h)),'מהרצפה '+N(q.b+e.y)]);
+    });
+    q.top.forEach(function(t){AP.push([t.l,q.n,iso(N(t.w)+'×'+N(t.d)),'על המשטח, '+N(t.m)+' מהקצה השמאלי']);});
+  });
+  var od=['דלת','מגירה','קלפה','חזית למדיח'],GL=Object.keys(G).map(function(q){return G[q];}).sort(function(a,b){return od.indexOf(a.t)-od.indexOf(b.t)||b.n-a.n||b.w-a.w;});
+  table([['סוג',34],['רוחב',22],['גובה',22],['כמות',20],['צבע',44],['בארון מס׳',44]],GL.map(function(g){return [g.t,N(g.w),N(g.h),g.n,g.c,iso(g.by.join(', '))];}),PW-M,T3,5.4);
+  y+=4;need(12,T3);s+=T(PW-M,y,'סה״כ: '+od.filter(function(t){return tot[t];}).map(function(t){return tot[t]+' '+({'דלת':'דלתות','מגירה':'מגירות','קלפה':'קלפות'}[t]||t);}).join(' · ')+' · שטח החזיתות '+iso(area.toFixed(1))+' מ״ר',{fs:3.4,b:1});y+=10;
+  if(AP.length){need(24,T3);sub('מכשירים וכלים');table([['מה',50],['בארון מס׳',26],['רוחב וגובה (או עומק)',46],['מיקום',64]],AP,PW-M,T3,5.4);y+=5;}
+  need(40,T3);sub('לסגור עם הנגר');
+  ['חומר הגוף והחזיתות, עובי הלוחות והקנט','סוג המסילות והצירים, וטריקה שקטה','מידות פתח של כל מכשיר לפי הדגם שנקנה','ניצול הפינות, אוורור לתנור ולמקרר, ותאורה מתחת לארונות'].forEach(function(t){s+='<rect x="'+(PW-M-3)+'" y="'+(y-2.6)+'" width="2.800" height="2.800" fill="none" stroke="#333" stroke-width=".25"/>'+T(PW-M-5,y,t,{fs:3});y+=5.5;});
+  close();
+  return pages.map(function(p,i){return {svg:p+T(M,PH-7,'עמוד '+(i+1)+' מתוך '+pages.length,{a:'end',fs:2.6,col:'#555'})+'</svg>',w:PW*8,h:PH*8};});
+}
+function joinPdf(){var P=joinSheets();if(!P.length){flash('אין ארונות מטבח בתוכנית');return;}pagesToPdf(P,'kitchen-carpentry.pdf');}
 function svgToJpg(p,done,fail){
   var img=new Image();
   img.onload=function(){
@@ -7731,6 +7902,7 @@ function expParts(){
     {k:'elec',t:'⚡ חשמל: מיקום וגובה',d:'מידות לכל שקע, מתג ונקודת תאורה, וגובה מהרצפה',ok:has('elec'),no:'אין נקודות חשמל בתוכנית',src:function(){return [printSvg('elec')];}},
     {k:'plumb',t:'💧 מים, ביוב וגז: מיקום וגובה',d:'מידות לכל נקודת מים, ניקוז וגז, וגובה מהרצפה',ok:has('plumb'),no:'אין נקודות מים או גז בתוכנית',src:function(){return [printSvg('plumb')];}},
     {k:'floor',t:'🔲 פריסת ריצוף',d:'כל אריח, החיתוכים ליד הקירות ונקודת ההתחלה',ok:tiledRooms().length>0,no:'אין ריצוף אריחים או פרקט. בוחרים בהדמיה 3D › 🎨 צבעים וחומרים',src:function(){return [printSvg('floor')];}},
+    {k:'join',t:'🪚 מפרט נגרות למטבח',d:'לנגר: מפת הארונות, חזית כל ארון עם מידות, ורשימת חזיתות להצעת מחיר',ok:joinData().length>0,no:'אין ארונות מטבח בתוכנית',src:joinSheets},
     {k:'fac',t:'🧱 חזיתות חיצוניות',d:'מבט מבחוץ על כל צד של הדירה, עם החלונות והגבהים',ok:fac.length>0,no:'אין קירות חיצוניים בתוכנית',src:function(){return elevSheets(fac,'חזיתות חיצוניות · מבט מבחוץ');}},
     {k:'elv',t:'📏 פריסות קירות',d:'כל קיר עם חלון או נקודות, במבט מתוך החדר',ok:elv.length>0,no:'אין קירות עם חלון או נקודות חשמל ומים',src:function(){return elevSheets(elv,'פריסות קירות · מבט מתוך החדר');}}
   ];
@@ -9064,6 +9236,7 @@ $('matRows').addEventListener('click',function(e){
     else{setMat(ft,fv);setMat(ft==='wet'?'wetC':'floorC',null);}
     renderMat();return;
   }
+  if(t.id==='joinPdf'){joinPdf();return;}
   if(t.id==='matFloorAll'){
     matBegin('floorAll');var fo=matRoot(),fa=floorOf({id:'',label:''},mats());
     Object.keys(fo.rooms||{}).forEach(function(id){['floor','floorC','sz','lay','gr','dir','ax','ay','dx','dy'].forEach(function(q){delete fo.rooms[id][q];});if(!Object.keys(fo.rooms[id]).length)delete fo.rooms[id];});
