@@ -369,12 +369,13 @@ button.danger{color:var(--sel)}
 .app.elevmode .float{top:58px}
 .float.fold .fg,.float.fold .btns{display:none}
 .float.fold h2{margin:0}
-.pad{position:absolute;z-index:5;bottom:10px;left:10px;display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:6px;direction:ltr}
-.pad button{width:46px;height:46px;padding:0;font-size:18px;opacity:.85;touch-action:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.pad button[data-k=ArrowUp]{grid-column:2;grid-row:1}
-.pad button[data-k=ArrowLeft]{grid-column:1;grid-row:2}
-.pad button[data-k=ArrowDown]{grid-column:2;grid-row:2}
-.pad button[data-k=ArrowRight]{grid-column:3;grid-row:2}
+.pad{position:absolute;z-index:5;bottom:12px;left:14px;width:52px;height:52px;touch-action:none}
+.pad[hidden]{display:none}
+.pad::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:color-mix(in srgb,var(--panel) 40%,transparent);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);transform:scale(.5);opacity:0;transition:transform .12s,opacity .12s;pointer-events:none}
+.pad.on::before{transform:none;opacity:1}
+.app .pad button{position:absolute;inset:0;width:52px;height:52px;padding:0;border-radius:50%;display:grid;place-items:center;touch-action:none;cursor:grab;transform:translate(var(--jx,0px),var(--jy,0px))}
+.pad.on button{cursor:grabbing;color:var(--accent)}
+.pad svg.i{width:28px;height:28px;pointer-events:none}
 .stage,.stage *{-webkit-touch-callout:none}
 @media (pointer:coarse){
   button,select{height:40px;padding:0 12px}
@@ -399,7 +400,6 @@ button.danger{color:var(--sel)}
   .note{display:none}
   .pop{max-height:68%}
   .mini{width:104px;height:136px;bottom:auto;top:58px}
-  .pad{bottom:12px;left:12px}
   .app{padding-block:4px;gap:4px}
 }
 .northbtn{position:absolute;z-index:3;top:8px;left:8px;width:46px;height:46px;padding:1px;border-radius:50%;background:var(--panel);box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -1010,10 +1010,7 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
       </div>
     </div>
     <div class="pad" id="pad" hidden>
-      <button type="button" data-k="ArrowUp" aria-label="קדימה" title="קדימה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.500l6-6 6 6"/></svg></button>
-      <button type="button" data-k="ArrowLeft" aria-label="שמאלה" title="שמאלה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6l-6 6 6 6"/></svg></button>
-      <button type="button" data-k="ArrowDown" aria-label="אחורה" title="אחורה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
-      <button type="button" data-k="ArrowRight" aria-label="ימינה" title="ימינה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 6l6 6-6 6"/></svg></button>
+      <button type="button" id="joy" aria-label="הליכה: גוררים לכיוון שרוצים ללכת, או מקשי החיצים" title="גוררים לכיוון שרוצים ללכת"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500l3-3 3 3M9 17.500l3 3 3-3M6.500 9l-3 3 3 3M17.500 9l3 3-3 3"/><circle class="f" cx="12" cy="12" r="1.800"/></svg></button>
     </div>
     <div class="mini" id="mini" hidden></div>
     <button id="northBtn" class="northbtn" type="button" aria-label="כיוון הצפון" title="כיוון הצפון. לחצו כדי לסובב"></button>
@@ -6089,7 +6086,7 @@ function tdMode(m){
   ['vOrbit','vTop','vIn'].forEach(function(id){$(id).classList.remove('on');});
   $(m==='orbit'?'vOrbit':m==='top'?'vTop':'vIn').classList.add('on');
   $('pad').hidden=!(m==='inside');
-  if(!$('dlgMat').hidden){tdHi();tdFit();flash('גררו כדי להסתכל'+(m==='inside'?', והחצים הולכים':'')+'. לחיצה בוחרת מה לעצב');return;}
+  if(!$('dlgMat').hidden){tdHi();tdFit();flash('גררו כדי להסתכל'+(m==='inside'?', והעיגול למטה כדי ללכת':'')+'. לחיצה בוחרת מה לעצב');return;}
   flash(m==='inside'?'לחצו על הרצפה כדי ללכת לשם, וגררו כדי להסתכל. המפה בפינה מראה איפה אתם':m==='top'?'מבט מלמעלה':'גררו כדי לסובב, צביטה להתקרב');
 }
 /* a device that cannot keep up gets a slightly coarser picture instead of a jerky one */
@@ -6110,6 +6107,7 @@ function tdFrame(t){
     var sp=2.2*dt,f=0,s=0,K=T.keys;
     if(K.ArrowUp||K.w)f+=1;if(K.ArrowDown||K.s)f-=1;
     if(K.ArrowRight||K.d)s+=1;if(K.ArrowLeft||K.a)s-=1;
+    if(T.joy){s+=T.joy[0];f+=T.joy[1];}
     if(f||s){
       T.walk=null;if(T.ring)T.ring.visible=false;
       tdTryMove((-Math.sin(T.yaw)*f+Math.cos(T.yaw)*s)*sp,(-Math.cos(T.yaw)*f-Math.sin(T.yaw)*s)*sp);
@@ -6148,11 +6146,24 @@ document.addEventListener('keyup',function(e){
   T.keys[k]=false;
 });
 
+/* the walking button: dragged towards where to go, and the further it is dragged the faster. T.joy: [sideways, forward], up to 1 */
 (function(){
-  var pad=document.getElementById('pad');
-  function set(e,v){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k){T.keys[k]=v;e.preventDefault();}}
-  pad.addEventListener('pointerdown',function(e){set(e,true);try{e.target.setPointerCapture(e.pointerId);}catch(x){}});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){pad.addEventListener(t,function(e){set(e,false);});});
+  var pad=$('pad'),b=$('joy'),D=null,R=36;
+  function off(e){
+    if(!D||(e&&e.pointerId!==D.id))return;
+    if(e&&e.type==='pointerup'&&!D.moved)flash('גררו את העיגול לכיוון שרוצים ללכת');
+    D=null;T.joy=null;pad.classList.remove('on');b.style.removeProperty('--jx');b.style.removeProperty('--jy');
+  }
+  b.addEventListener('pointerdown',function(e){if(D||e.button)return;D={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};pad.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();});
+  b.addEventListener('pointermove',function(e){
+    if(!D||e.pointerId!==D.id)return;
+    var x=e.clientX-D.x,y=e.clientY-D.y,d=Math.hypot(x,y),k=d>R?R/d:1,v=clamp((d-5)/(R-5),0,1);
+    if(d>5)D.moved=true;
+    b.style.setProperty('--jx',x*k+'px');b.style.setProperty('--jy',y*k+'px');T.joy=v?[x/d*v,-y/d*v]:null;
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){b.addEventListener(t,off);});
+  window.addEventListener('blur',function(){off();});
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
 })();
 
 /* ---------- north, the sun by date and hour, and the view outside ----------
@@ -7264,7 +7275,7 @@ function flash(t,ms){
   /* on phones the inspector and the colours panel sit at the bottom: show the message at the top instead of under them */
   var top=narrow&&(!$('panel').hidden||!$('dlgMat').hidden||(view==='3d'&&sunOpen()));
   toastEl.style.top=top?((view==='elev'?(coarse?62:54):view==='3d'?($('dlgMat').classList.contains('cabm')&&!$('dlgMat').hidden?8:72):8)+'px'):'auto';
-  toastEl.style.bottom=top?'auto':((view==='3d'&&T.mode==='inside')?'124px':'12px');
+  toastEl.style.bottom=top?'auto':((view==='3d'&&T.mode==='inside')?'78px':'12px');
   dzToast();
   toastEl.textContent=t;toastEl.style.display='block';clearTimeout(toastT);
   toastT=setTimeout(function(){toastEl.style.display='none';},ms||clamp(1800+t.length*60,2500,7000));
@@ -9402,7 +9413,7 @@ function dzDraw(){
   if(foc!==null){var f=rail.querySelector('[data-i="'+foc+'"]')||rail.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
 /* messages stand above the bar, also when it opens after them */
-function dzToast(){if(dzOn()&&view==='3d'){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?108:0))+'px';}}
+function dzToast(){if(dzOn()&&view==='3d'){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?64:0))+'px';}}
 /* the list fades at its end while there is more of it */
 function dzFade(){var l=$('dzRail').querySelector('.dzls');if(l)l.classList.toggle('dn',l.scrollTop+l.clientHeight<l.scrollHeight-6);}
 $('dzRail').addEventListener('scroll',dzFade,true);
