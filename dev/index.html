@@ -696,6 +696,8 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
 #dlgMat .sw.pz button{width:auto;height:44px;padding:0 14px;justify-content:center;border:3px solid transparent;border-inline-width:0;border-radius:22px;background:var(--soft) padding-box;font-size:14px;white-space:nowrap}
 #dlgMat .sw.pz button.on{background:var(--accent) padding-box;color:var(--paper)}
 #dlgMat .fopt{display:grid;gap:8px}
+#dlgMat .pz button>span{display:inline-flex;align-items:center;gap:7px}
+svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 #dlgMat .fopt:has(.pz){grid-template-columns:62px minmax(0,1fr);align-items:center;gap:0}
 #dlgMat .fopt .pz{margin-inline-start:0;padding-inline-start:4px}
 .mrooms .find{border-style:dashed;border-color:var(--accent);color:var(--accent);font-weight:600}
@@ -3867,7 +3869,15 @@ function roomName(id){var r=byId(hostId(id));if(!r)return '';if(r.label)return r
 /* where whole tiles start: along the width (right / left / centre) and along the length (top / bottom / centre) of the room in the plan */
 var FLOOR_AX=[['c','מרכז (חיתוך שווה בשני הצדדים)'],['r','ימין'],['l','שמאל']],FLOOR_AY=[['c','מרכז (חיתוך שווה בשני הצדדים)'],['t','למעלה'],['b','למטה']];
 /* the repeat of whole pieces along x and y, and whether the pattern is turned (then edges are cut anyway) */
+/* which way the long side of a piece runs on the plan. Only for pieces that have one, and not when they are laid at 45 degrees */
+var FLOOR_DIR=[['x','לרוחב'],['y','לאורך']];
+function longPiece(type,sz,lay){var d=String(sz||'').split('×');return !!FLOOR_SZ[type]&&d.length===2&&d[0]!==d[1]&&!/^(diag|checkd)$/.test(lay);}
 function floorUnits(F){
+  var U=pieceUnits(F);if(!U||F.dir!=='y')return U;
+  return {W:U.H,H:U.W,turned:U.turned,xVaries:false,yVaries:U.xVaries};
+}
+/* the same before the floor is turned */
+function pieceUnits(F){
   var d=String(F.sz||'').split('×').map(Number),W=d[1]||60,H=d[0]||60;
   if(!FLOOR_SZ[F.type])return null;
   if(F.type==='hex')return {W:d[0],H:d[0]*HEX,turned:true,xVaries:true};
@@ -3899,7 +3909,7 @@ function floorLayout(room,F){
   }
   if(U.turned)return {ox:anc.x,oy:anc.y,anc:anc,U:U};
   var ox=axisJoint(room.w,U.W,F.ax,F.dx),oy=axisJoint(room.h,U.H,F.ay,F.dy);
-  return {ox:ox,oy:oy,anc:anc,U:U,cx:U.xVaries?null:edgeCuts(room.w,U.W,ox),cy:edgeCuts(room.h,U.H,oy)};
+  return {ox:ox,oy:oy,anc:anc,U:U,cx:U.xVaries?null:edgeCuts(room.w,U.W,ox),cy:U.yVaries?null:edgeCuts(room.h,U.H,oy)};
 }
 /* in words, for the panel and the PDF */
 function cutsText(L){
@@ -3909,7 +3919,8 @@ function cutsText(L){
   function side(c,unit,a,b){var p=[];[0,1].forEach(function(i){p.push((i?b:a)+' '+(c[i]>=unit-.5?'שלם':fmt(c[i])));if(c[i]<unit/3)small=true;});return p.join(' · ');}
   if(L.cx)t.push(side(L.cx,L.U.W,'שמאל','ימין'));
   else t.push('לרוחב: השורות מדורגות, החיתוך משתנה משורה לשורה');
-  t.push(side(L.cy,L.U.H,'למעלה','למטה'));
+  if(L.cy)t.push(side(L.cy,L.U.H,'למעלה','למטה'));
+  else t.push('לאורך: הטורים מדורגים, החיתוך משתנה מטור לטור');
   return 'חיתוכים: '+t.join(' | ')+(small?' ⚠ יש חיתוך צר (פחות משליש אריח). אפשר לשנות את נקודת ההתחלה או להזיז':'');
 }
 /* floor type and colour of a room: the room's own choice, else the house's (wet rooms have their own house setting) */
@@ -3919,10 +3930,10 @@ function floorOf(room,MT){
   var pre=wet?'wet':'floor',o=matObj()||{};
   function pick(rk,hk,list,def){if(list&&flOpt(list,R[rk]))return R[rk];if(list&&flOpt(list,o[pre+hk]))return o[pre+hk];return def;}
   var sz=pick('sz','Sz',FLOOR_SZ[type],FLOOR_SZ[type]?FLOOR_SZ[type][0]:''),lay=pick('lay','Lay',FLOOR_LAY[type],FLOOR_LAY[type]?FLOOR_LAY[type][0][0]:''),gr=pick('gr','Gr',isTl(type)?FLOOR_GR:null,'light');
-  var ax=pick('ax','Ax',FLOOR_AX,'c'),ay=pick('ay','Ay',FLOOR_AY,'c');
+  var dir=pick('dir','Dir',longPiece(type,sz,lay)?FLOOR_DIR:null,'x'),ax=pick('ax','Ax',FLOOR_AX,'c'),ay=pick('ay','Ay',FLOOR_AY,'c');
   function num(rk,hk){var v=R[rk];if(v!==undefined&&v!==''&&isFinite(v))return +v;v=o[pre+hk];return (v!==undefined&&v!==''&&isFinite(v))?+v:0;}
   var show=col||(type==='plain'?'#'+('00000'+floorColor(room.label||'').toString(16)).slice(-6):FLOOR_P[type][0][1]);
-  return {type:type,col:col,sz:sz,lay:lay,gr:gr,ax:ax,ay:ay,dx:num('dx','Dx'),dy:num('dy','Dy'),show:show,avg:floorAvg(type,lay,show)};
+  return {type:type,col:col,sz:sz,lay:lay,gr:gr,dir:dir,ax:ax,ay:ay,dx:num('dx','Dx'),dy:num('dy','Dy'),show:show,avg:floorAvg(type,lay,show)};
 }
 /* ext: the side faces the outside of the apartment (the plaster colour, or the wall colour until one is chosen) */
 function wallColOf(roomId,wid,side,MT,ext){
@@ -3954,7 +3965,7 @@ function floorMesh(room,MT){
   t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=T.r.capabilities.getMaxAnisotropy();
   var pos=geo.attributes.position,uv=geo.attributes.uv,c=Math.cos(fc.rot),sn=Math.sin(fc.rot),LO=floorLayout(room,F)||{ox:0,oy:0}; /* concrete has no pieces to lay out */
   for(var i=0;i<pos.count;i++){
-    var X=pos.getX(i)*100+room.w/2-LO.ox,Y=room.h/2-pos.getY(i)*100-LO.oy;
+    var X=pos.getX(i)*100+room.w/2-LO.ox,Y=room.h/2-pos.getY(i)*100-LO.oy,X0=X;if(F.dir==='y'){X=Y;Y=-X0;}
     uv.setXY(i,(X*c-Y*sn)/fc.pw,-(X*sn+Y*c)/fc.ph);
   }
   uv.needsUpdate=true;
@@ -7446,7 +7457,7 @@ function tiledRooms(){
 }
 /* the pieces of a floor pattern, in the pattern's own frame, that may cover the box x0..x1, y0..y1 */
 function patternPieces(F,fc,x0,y0,x1,y1){
-  var out=[],U=floorUnits(F),W=U.W,H=U.H,r,i;
+  var out=[],U=pieceUnits(F),W=U.W,H=U.H,r,i;
   /* pieces that are not rectangles carry their corners as a fifth value */
   function shape(p){
     var a=1e9,b=1e9,c=-1e9,d=-1e9;p.forEach(function(v){a=Math.min(a,v[0]);b=Math.min(b,v[1]);c=Math.max(c,v[0]);d=Math.max(d,v[1]);});
@@ -7483,7 +7494,7 @@ function floorTilesSvg(u){
 }
 /* every tile and plank of one room, in plan units, clipped to the room; cut pieces shaded */
 function roomTilesSvg(r,F,L,clipId,sw){
-  var s='',fc=floorCanvas(F),rot=fc.rot,c=Math.cos(rot),sn=Math.sin(rot);
+  var s='',fc=floorCanvas(F),rot=fc.rot+(F.dir==='y'?Math.PI/2:0),c=Math.cos(rot),sn=Math.sin(rot);
   /* room corners in the pattern frame */
   var xs=[],ys=[];[[0,0],[r.w,0],[0,r.h],[r.w,r.h]].forEach(function(q){var X=q[0]-L.ox,Y=q[1]-L.oy;xs.push(X*c+Y*sn);ys.push(-X*sn+Y*c);});
   var pcs=patternPieces(F,fc,Math.min.apply(null,xs),Math.min.apply(null,ys),Math.max.apply(null,xs),Math.max.apply(null,ys));
@@ -7527,8 +7538,8 @@ function bestStart(rm,F){
     }
     return best;
   }
-  var bx=U.xVaries?null:axis(rm.w,U.W),by=axis(rm.h,U.H);
-  return {dx:bx?bx.d:null,dy:by.d,min:Math.min(bx?bx.k:1e9,by.k)};
+  var bx=U.xVaries?null:axis(rm.w,U.W),by=U.yVaries?null:axis(rm.h,U.H);
+  return {dx:bx?bx.d:null,dy:by?by.d:null,min:Math.min(bx?bx.k:1e9,by?by.k:1e9)};
 }
 function floorMarks(u,F){
   var s='',col='#C2410C';
@@ -7554,7 +7565,7 @@ function floorTable(PW,PH,M,F){
   function nm(list,v){for(var i=0;i<list.length;i++)if(list[i][0]===v)return list[i][1].replace(/ \(.*\)/,'');return v;}
   s+='<text x="'+(PW-M)+'" y="'+(y-2)+'" text-anchor="end" font-size="2.6" font-weight="700" fill="#C2410C" '+F+'>מקרא: ⊕ נקודת התחלה של אריחים שלמים · כתום = אריח חתוך · מספרים בשוליים = רוחב החיתוך בס״מ</text>';
   rows.forEach(function(t,i){
-    var f=t.F,txt=esc(roomName(t.r.id))+': '+(f.type==='tile'?'קרמיקה':nm(FLOOR_T,f.type))+' '+f.sz+' · '+nm(FLOOR_LAY[f.type],f.lay)+' · התחלה: '+nm(FLOOR_AX,f.ax)+' / '+nm(FLOOR_AY,f.ay)+(f.dx||f.dy?' (הזזה '+f.dx+','+f.dy+')':'');
+    var f=t.F,txt=esc(roomName(t.r.id))+': '+(f.type==='tile'?'קרמיקה':nm(FLOOR_T,f.type))+' '+f.sz+' · '+nm(FLOOR_LAY[f.type],f.lay)+(f.dir==='y'?' · לאורך':'')+' · התחלה: '+nm(FLOOR_AX,f.ax)+' / '+nm(FLOOR_AY,f.ay)+(f.dx||f.dy?' (הזזה '+f.dx+','+f.dy+')':'');
     var ct=cutsText(t.L).replace(/^חיתוכים: /,'').replace(/ ⚠.*$/,' ⚠ חיתוך צר');
     s+='<text x="'+(PW-M)+'" y="'+(y+2.5+i*4.2)+'" text-anchor="end" font-size="2.2" fill="'+(/⚠/.test(ct)?'#C2410C':'#333')+'" '+F+'>'+txt+' — '+ct+'</text>';
   });
@@ -8527,7 +8538,7 @@ function matRow(name,key,col,list,own,from,extra,below){
   return h+swBtns(key,list,col,name,own)+(below||'')+'</div>';
 }
 /* a small drawing of a floor: its material and the way it is laid */
-function floorPic(type,lay,col){
+function floorPic(type,lay,col,dir){
   var W=60,H=44,dk=lumOf(col)>115,ln='stroke="'+(dk?'rgba(0,0,0,.34)':'rgba(255,255,255,.42)')+'"',s='',c2,i,j,x,y;
   function P(d,a){return '<path d="'+d+'" '+(a||ln+' fill="none"')+'/>';}
   function rows(w,h,step,al){var d='',n=0;for(y=0;y<H;y+=h,n++){d+='M0 '+y+'H'+W;for(x=((n*step)%w)-w;x<W;x+=w)d+='M'+x.toFixed(1)+' '+y+'v'+h;}return P(d,al);}
@@ -8547,6 +8558,7 @@ function floorPic(type,lay,col){
   else if(lay==='check'||lay==='checks')s=chk();
   else if(lay==='checkd')s=turned(chk());
   else if(isTl(type))s=lay==='diag'?turned('<g transform="translate(-20 -20) scale(1.7)">'+rows(9,8,0)+'</g>'):rows(20,lay==='half'||lay==='third'?11:14.7,lay==='half'?10:lay==='third'?6.67:0);
+  if(dir==='y'&&s)s='<g transform="translate(30 22) rotate(90) scale(1.37) translate(-30 -22)">'+s+'</g>';
   if(type==='marble')s+=P('M-2 12C12 8 16 24 30 20S48 6 62 12M20 46C26 34 40 38 50 28',ln+' fill="none" stroke-width=".8"');
   if(type==='terrazzo'){var q='';for(i=0;i<34;i++)q+='<circle cx="'+((i*37+i*i*11)%61)+'" cy="'+((i*29+i*i*7)%45)+'" r="'+(1+i%3*.5)+'" fill="'+['#8b5e48','#5d6a70','#c9a36b','#f5f2ea'][i%4]+'" opacity=".75"/>';s+=q;}
   return '<svg class="fp" viewBox="0 0 60 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="44" fill="'+col+'"/>'+s+'</svg>';
@@ -8562,7 +8574,7 @@ function floorRow(name,ft,F,own,from,inhT,colBtns,fo,guide,below){
 /* rooms whose floor is not the one of the house, and the button that gives all of them the same one */
 function floorAll(MT){
   var own=roomRects().filter(function(q){return !partHost(q)&&hasFloorOwn(roomOver(q.id));}),A=floorOf({id:'',label:''},MT),B=floorOf({id:'',label:'רחצה'},MT);
-  var wet=A.type!=='plain'&&roomRects().some(function(q){return isWetRoom(q.label);})&&['type','show','sz','lay','gr'].some(function(k){return A[k]!==B[k];});
+  var wet=A.type!=='plain'&&roomRects().some(function(q){return isWetRoom(q.label);})&&['type','show','sz','lay','gr','dir'].some(function(k){return A[k]!==B[k];});
   if(!own.length&&!wet)return '';
   return '<div class="mall"><p class="mathint">'+(own.length?(own.length===1?'לחדר אחד יש':'ל־'+own.length+' חדרים יש')+' ריצוף משל'+(own.length===1?'ו':'הם')+(wet?', ולחדרים הרטובים רצפה נפרדת':''):'לחדרים הרטובים יש רצפה נפרדת')+'.</p><button type="button" id="matFloorAll">אותו ריצוף בכל הבית</button></div>';
 }
@@ -8575,13 +8587,14 @@ function floorOpts(F,keys,cur,inh){
     list.forEach(function(it){h+='<option value="'+it[0]+'"'+(v===it[0]?' selected':'')+'>'+it[1]+'</option>';});return h+'</select></label>';
   }
   function num(v){return '<bdi dir="ltr">'+v+'</bdi>';}
+  var dirNow=cur[7]||(inh?inh.dir:'')||'x';
   /* choices to tap: the inherited one first */
   function pick(k,label,list,v,inhV,pic){
     var L=list.map(function(it){return typeof it==='string'?[it,num(it)]:it;});if(inh)L.unshift(['','כמו בבית'+(pic?'':' · '+inhV)]);
     return '<div class="fopt"><span class="dlab">'+label+'</span><div class="sw '+(pic?'lz':'pz')+'" role="group" aria-label="'+label+'">'+L.map(function(q){
-      return '<button type="button" data-mk="'+k+'" data-v="'+q[0]+'" aria-pressed="'+(q[0]===v)+'"'+(q[0]===v?' class="on"':'')+'>'+(pic?floorPic(F.type,q[0]||inh.lay,F.show):'')+'<span>'+q[1]+'</span></button>';}).join('')+'</div></div>';
+      return '<button type="button" data-mk="'+k+'" data-v="'+q[0]+'" aria-pressed="'+(q[0]===v)+'"'+(q[0]===v?' class="on"':'')+'>'+(pic?floorPic(F.type,q[0]||inh.lay,F.show,longPiece(F.type,F.sz,q[0]||inh.lay)?dirNow:'x'):'')+'<span>'+q[1]+'</span></button>';}).join('')+'</div></div>';
   }
-  var h=pick(keys[0],'גודל <small>ס״מ</small>',FLOOR_SZ[F.type],cur[0],inh&&num(inh.sz))+pick(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],'',true);
+  var h=pick(keys[0],'גודל <small>ס״מ</small>',FLOOR_SZ[F.type],cur[0],inh&&num(inh.sz))+(longPiece(F.type,F.sz,F.lay)?pick(keys[7],'כיוון',FLOOR_DIR.map(function(q){return [q[0],'<svg class="dr" viewBox="0 0 20 20" aria-hidden="true"><rect '+(q[0]==='x'?'x="1.500" y="6" width="17" height="8"':'x="6" y="1.500" width="8" height="17"')+' rx="1.500"/></svg>'+q[1]];}),cur[7],inh&&nm(FLOOR_DIR,inh.dir)):'')+pick(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],'',true);
   var gr=isTl(F.type)?pick(keys[2],'רובה',FLOOR_GR,cur[2],inh&&nm(FLOOR_GR,inh.gr)):'';
   function numIn(k,label,v,iv){
     var val=v===''||v===undefined||v===null?'':v;
@@ -8628,7 +8641,7 @@ function renderMat(){
       if(fl&&type==='plain'&&!MT.set[R.k])col=fl==='wet'?'#bccdd4':'#d2bf9f';
       var list=fl?FLOOR_P[type].concat(type==='plain'?[['לפי החדר','']]:[]):R.p,opts='';
       if(fl){
-        var HF=floorOf({id:'',label:fl==='wet'?'רחצה':''},MT),o0=matObj()||{},fo=floorOpts(HF,[fl+'Sz',fl+'Lay',fl+'Gr',fl+'Ax',fl+'Ay',fl+'Dx',fl+'Dy'],[HF.sz,HF.lay,HF.gr,HF.ax,HF.ay,o0[fl+'Dx'],o0[fl+'Dy']],null);
+        var HF=floorOf({id:'',label:fl==='wet'?'רחצה':''},MT),o0=matObj()||{},fo=floorOpts(HF,[fl+'Sz',fl+'Lay',fl+'Gr',fl+'Ax',fl+'Ay',fl+'Dx',fl+'Dy',fl+'Dir'],[HF.sz,HF.lay,HF.gr,HF.ax,HF.ay,o0[fl+'Dx'],o0[fl+'Dy'],HF.dir],null);
         h+=floorRow(R.n,fl,Object.assign({},HF,{show:col}),type,'',type,swBtns(R.k,list,col,R.n,!!MT.set[R.k]),fo,fo?guideBox(fo,''):'',fl==='floor'?floorAll(MT):'');return;
       }
       if(R.s)opts+='<div class="mopts">'+R.s.map(function(q){return selOf(q,MAT_S[q].n,MAT_S[q].o,MT[q],null);}).join('')+'</div>';
@@ -8654,9 +8667,10 @@ function renderMat(){
     var HF=floorOf({id:'',label:rm.label},MT);
     if(FLOOR_P[R.floor]&&R.floor!==HF.type)HF={sz:FLOOR_SZ[F.type]?FLOOR_SZ[F.type][0]:'',lay:FLOOR_LAY[F.type]?FLOOR_LAY[F.type][0][0]:'',gr:'light'};
     if(!HF.ax){HF.ax='c';HF.ay='c';HF.dx=0;HF.dy=0;}
-    var fo=floorOpts(F,['sz','lay','gr','ax','ay','dx','dy'],[R.sz||'',R.lay||'',R.gr||'',R.ax||'',R.ay||'',R.dx,R.dy],HF);
+    HF.dir=(matObj()||{})[(wet?'wet':'floor')+'Dir']==='y'?'y':'x';
+    var fo=floorOpts(F,['sz','lay','gr','ax','ay','dx','dy','dir'],[R.sz||'',R.lay||'',R.gr||'',R.ax||'',R.ay||'',R.dx,R.dy,R.dir||''],HF);
     var LL=fo?floorLayout(rm,F):null;
-    var fown=!!(R.floor||R.floorC||R.sz||R.lay||R.gr||R.ax||R.ay||R.dx||R.dy);
+    var fown=!!(R.floor||R.floorC||R.sz||R.lay||R.gr||R.dir||R.ax||R.ay||R.dx||R.dy);
     h+=floorRow('ריצוף','floor',F,FLOOR_P[R.floor]?R.floor:'','כמו בבית',ht,swBtns('floorC',FLOOR_P[F.type],F.show,'ריצוף',fown),fo,fo?guideBox(fo,cutsText(LL),LL?cutsPic(rm,F,LL):'',!!bestStart(rm,F)):'',
       fown?'<div class="mfrom"><button type="button" class="lnk" data-mk="floorC" data-v="">חזרה לריצוף של הבית</button></div>':'');
     h+=matRow('קירות','wall',isHex(R.wall)?R.wall:MT.wall,rowsOf('wall'),isHex(R.wall),'כמו בבית');
@@ -8670,7 +8684,7 @@ function renderMat(){
     if(kitRoom(rm))h+=cabList(rm);
     if(matApply){
       var others=rooms.filter(function(r){return r.id!==MS.room;}),what=[];
-      if(R.floor||R.floorC||R.sz||R.lay||R.gr||R.ax||R.ay||R.dx||R.dy)what.push('ריצוף ('+tn(F.type)+(F.sz&&FLOOR_SZ[F.type]?' '+F.sz:'')+')');
+      if(R.floor||R.floorC||R.sz||R.lay||R.gr||R.dir||R.ax||R.ay||R.dx||R.dy)what.push('ריצוף ('+tn(F.type)+(F.sz&&FLOOR_SZ[F.type]?' '+F.sz:'')+')');
       if(isHex(R.wall))what.push('צבע הקירות');
       if(R.fin)what.push('ציפוי הקירות');
       if(R.lamp||R.lampM)what.push('מנורה');if(R.cur||R.curC)what.push('וילונות');
@@ -8717,7 +8731,7 @@ function chipName(r,rooms){
   var n=roomName(r.id),same=rooms.filter(function(q){return roomName(q.id)===n;});
   return same.length>1?n+' '+(same.indexOf(r)+1):n;
 }
-function hasFloorOwn(R){return ['floor','floorC','sz','lay','gr','ax','ay','dx','dy'].some(function(k){return R[k]!==undefined&&R[k]!=='';});}
+function hasFloorOwn(R){return ['floor','floorC','sz','lay','gr','dir','ax','ay','dx','dy'].some(function(k){return R[k]!==undefined&&R[k]!=='';});}
 var ROOM_NAMES=['סלון','מטבח','פינת אוכל','חדר הורים','חדר ילדים','חדר רחצה','שירותים','מסדרון','חדר עבודה','ממ״ד','חדר כביסה','מרפסת'];
 var matNaming=null,matNamed=null; /* the room whose name is being changed in the panel */
 function nameRoom(v){
@@ -9046,19 +9060,19 @@ $('matRows').addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('button');if(!t)return;
   if(t.hasAttribute('data-ftv')){
     var ft=t.getAttribute('data-ft'),fv=t.getAttribute('data-ftv');matWas='?';
-    if(MS.room){setMat('floor',fv||null);['floorC','sz','lay','gr'].forEach(function(q){setMat(q,null);});}
+    if(MS.room){setMat('floor',fv||null);['floorC','sz','lay','gr','dir'].forEach(function(q){setMat(q,null);});}
     else{setMat(ft,fv);setMat(ft==='wet'?'wetC':'floorC',null);}
     renderMat();return;
   }
   if(t.id==='matFloorAll'){
     matBegin('floorAll');var fo=matRoot(),fa=floorOf({id:'',label:''},mats());
-    Object.keys(fo.rooms||{}).forEach(function(id){['floor','floorC','sz','lay','gr','ax','ay','dx','dy'].forEach(function(q){delete fo.rooms[id][q];});if(!Object.keys(fo.rooms[id]).length)delete fo.rooms[id];});
-    ['Sz','Lay','Gr','Ax','Ay','Dx','Dy'].forEach(function(q){if(fo['floor'+q]===undefined)delete fo['wet'+q];else fo['wet'+q]=fo['floor'+q];});
+    Object.keys(fo.rooms||{}).forEach(function(id){['floor','floorC','sz','lay','gr','dir','ax','ay','dx','dy'].forEach(function(q){delete fo.rooms[id][q];});if(!Object.keys(fo.rooms[id]).length)delete fo.rooms[id];});
+    ['Sz','Lay','Gr','Dir','Ax','Ay','Dx','Dy'].forEach(function(q){if(fo['floor'+q]===undefined)delete fo['wet'+q];else fo['wet'+q]=fo['floor'+q];});
     fo.wet=fa.type;fo.wetC=fa.show;matRebuild();renderMat();flashAct('אותו ריצוף בכל הבית','↶ ביטול',function(){doUndo();if(!$('dlgMat').hidden)renderMat();},8000);return;
   }
   if(t.id==='matAuto'&&MS.room){
     var arm=byId(MS.room),bs=arm?bestStart(arm,floorOf(arm,mats())):null;if(!bs)return;
-    setMat('ax','c');setMat('ay','c');if(bs.dx!==null)setMat('dx',bs.dx||null);setMat('dy',bs.dy||null);renderMat();
+    setMat('ax','c');setMat('ay','c');if(bs.dx!==null)setMat('dx',bs.dx||null);if(bs.dy!==null)setMat('dy',bs.dy||null);renderMat();
     flashAct('נקודת ההתחלה הותאמה: החיתוך הצר ביותר עכשיו '+fmt(bs.min)+' ס״מ','↶ ביטול',doUndo,8000);return;
   }
   if(t.hasAttribute('data-st')){
@@ -9089,7 +9103,7 @@ $('matRows').addEventListener('click',function(e){
   if(t.hasAttribute('data-lamp')){var li=t.getAttribute('data-lamp');if(li==='+')addLamp(byId(MS.room));else{matOne=lampMs(li);matGo(matOne);}return;}
   var k=t.getAttribute('data-mk');if(!k)return;
   if(MS.room&&!MS.item&&k==='curC'&&t.classList.contains('lnk'))setMat('cur',null);
-  if(MS.room&&!MS.item&&k==='floorC'&&t.classList.contains('lnk'))['floor','sz','lay','gr','ax','ay','dx','dy'].forEach(function(q){setMat(q,null);});
+  if(MS.room&&!MS.item&&k==='floorC'&&t.classList.contains('lnk'))['floor','sz','lay','gr','dir','ax','ay','dx','dy'].forEach(function(q){setMat(q,null);});
   if(t.classList.contains('lnk')&&MS.item&&MS.item[0]==='a')WIN_K.forEach(function(q){setMat(q,null);});
   if(t.classList.contains('lnk')&&((MS.item&&MS.item[0]==='d')||(MS.room&&!MS.item&&k==='door')))DOOR_K.forEach(function(q){setMat(q,null);});
   setMat(k,t.getAttribute('data-v')||null);renderMat();
