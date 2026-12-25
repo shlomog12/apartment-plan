@@ -886,6 +886,49 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 .app.v3d.matslim .pad button{background:color-mix(in srgb,var(--panel) 62%,transparent)}
 .app.v3d.matslim .tdmap{display:none!important}
 .app.v3d.matslim .pad{bottom:calc(12px + var(--cov,0px))}
+.wf{position:absolute;inset:0;z-index:5;--fl:color-mix(in srgb,var(--panel) 92%,transparent);--soft:color-mix(in srgb,var(--ink) 9%,transparent);pointer-events:none}
+.wf[hidden]{display:none}
+#wfSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;direction:ltr;user-select:none;-webkit-user-select:none}
+#wfSvg text{font:700 13px system-ui,Arial,sans-serif;text-anchor:middle;pointer-events:none}
+.wfnav,.wfbar{position:absolute;pointer-events:auto}
+.wfnav{top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;height:44px;border-radius:18px;background:var(--fl);direction:ltr;max-width:calc(100% - 16px)}
+.wfnav button,.wfbar button{flex:none;height:44px;min-width:44px;padding:0 12px;border:none;box-shadow:none;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:14px;white-space:nowrap}
+.wfnav button{padding:0;color:var(--accent)}
+.wfnav button.x{padding:0 14px;font-weight:700;color:var(--ink)}
+.wfnav svg.i,.wfbar svg.i{margin:0;width:20px;height:20px}
+#wfMap{flex:none;line-height:0}
+#wfName{direction:rtl;min-width:0;max-width:130px;font-size:13px;line-height:1.2;overflow:hidden;white-space:nowrap}
+#wfName b,#wfName small{display:block;overflow:hidden;text-overflow:ellipsis}
+#wfName small{font-size:11.5px;opacity:.75}
+.wfbar{left:8px;right:8px;bottom:8px;display:grid;gap:4px;justify-items:start}
+.wfbar[hidden]{display:none}
+.wfl{display:flex;align-items:center;gap:4px;max-width:100%;padding:3px;border-radius:19px;background:var(--fl);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.wfl::-webkit-scrollbar{display:none}
+.wfbar button{background:var(--soft)}
+.wfbar button.on{background:var(--accent);color:var(--paper);font-weight:700}
+.wfbar button.act{background:none;color:var(--accent);font-weight:600}
+.wfbar button i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:6px;vertical-align:-2px;background-size:cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent)}
+.wfbar label{flex:none;display:flex;align-items:center;gap:5px;font-size:13.5px;padding-inline-start:8px}
+.wfbar input{width:58px;height:44px;padding:0 4px;border:none;border-radius:14px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:center;-moz-appearance:textfield}
+.wfbar input::-webkit-inner-spin-button{display:none}
+.wfnav button:focus-visible,.wfbar :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.app.wface :is(#tdTools,#pad,#tdMap,#zoomBox,#dzRoom){display:none!important}
+.app.wface.matslim .dztop{top:8px;right:auto}
+.app.wface.matslim .wfnav{left:58px;right:auto;transform:none;gap:8px}
+.app.wface.matslim #wfName{display:none}
+.app.wface.matslim .wfnav .x{display:none}
+.app.wface.matslim .dzrail{top:8px}
+.app.wface.matslim .toast{left:50%;max-width:calc(100% - 24px)}
+@media (min-height:481px){
+  /* a tall phone: the choices are a strip under the wall, which gets the whole width */
+  .app.wface.matslim .dzrail{left:8px;width:auto;bottom:8px;display:block}
+  .app.wface.matslim .dzback{position:absolute;top:0;right:0;width:78px}
+  .app.wface.matslim .dzls{position:absolute;bottom:0;right:0;max-width:100%;flex-direction:row;overflow:auto hidden;touch-action:pan-x}
+  .app.wface.matslim .dzls .rb{width:72px;min-height:68px}
+  .app.wface.matslim .dzls .rb.tx{min-height:52px}
+  .app.wface.matslim .dzls.dn{-webkit-mask-image:none;mask-image:none}
+}
+#wfGo{min-height:44px}
 .app.matslim .toast{left:calc(50% - 40px);max-width:calc(100% - 104px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:760px){
@@ -986,6 +1029,9 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
       <button id="elFlip" type="button" title="מציג את הקיר כפי שהוא נראה מהחדר שמעברו השני">הצג מהצד השני</button>
       <label class="chk" for="elGrid"><input id="elGrid" type="checkbox">הצג רשת</label>
     </div>
+    <div class="wf" id="wf" hidden><svg id="wfSvg" aria-hidden="true"></svg>
+      <div class="wfnav" id="wfNav"><button type="button" data-st="-1" aria-label="הקיר שמשמאל"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="wfMap"></span><span id="wfName" role="status"></span><button type="button" data-st="1" aria-label="הקיר שמימין"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="x" id="wfX">סיום</button></div>
+      <div class="wfbar" id="wfBar"></div></div>
     <div class="dzrail" id="dzRail" role="group" aria-label="עיצוב" hidden></div>
     <div class="dzdock" id="dzDock" hidden></div>
     <div class="dztop" id="dzTop" hidden><button type="button" id="dzUndo" aria-label="ביטול הפעולה האחרונה" title="ביטול הפעולה האחרונה"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="sc" id="dzRoom" title="לבחור חדר או את כל הבית"></button></div>
@@ -3531,6 +3577,110 @@ function finOf(roomId,wid,side,MT,label){
   if(!f&&roomId)f=finP(roomOver(roomId).fin)||(OPEN_AIR.test(label||'')?null:isWetRoom(label)?MT.wetFin:MT.fin);
   return f&&f.k!=='none'?f:null;
 }
+/* ---------- areas: part of a wall ----------
+   Laid over what the wall itself has. Kept as text, areas joined by ';' from the lowest: "side,off,width,from,to,what".
+   side: r/l, the end of the wall (as seen from the room) it is measured from; off: how far from it; width: '' = all the way;
+   from, to: heights, '' = up to the ceiling; what: a covering as in FIN, or a colour. All in cm.
+   In items 'z|wall|side|room' for one wall (an empty text: no areas here), or rooms[id].zone for every wall of a room */
+function zoneP(t){
+  return String(t||'').split(';').map(function(q){
+    var a=q.split(','),f=a.slice(5).join(',');function n(v){return v===''||!isFinite(v)?null:clamp(+v,0,5000);}
+    var c=isHex(f)?null:finP(f);if(a.length<6||!isHex(f)&&(!c||c.k==='none'))return null;
+    return {s:a[0]==='l'?'l':'r',o:n(a[1])||0,w:n(a[2]),y0:n(a[3])||0,y1:n(a[4]),f:f};
+  }).filter(Boolean);
+}
+function zoneS(Z){return Z.map(function(z){return [z.s,z.o,z.w===null?'':z.w,z.y0,z.y1===null?'':z.y1,z.f].join(',');}).join(';');}
+/* its place on a wall W wide and H high, from the bottom left corner as seen from the room */
+function zoneBox(z,W,H){
+  var w=z.w===null?W-z.o:z.w,a=z.s==='r'?W-z.o-w:z.o;
+  return {x0:clamp(a,0,W),x1:clamp(a+w,0,W),y0:clamp(z.y0,0,H),y1:z.y1===null?H:clamp(z.y1,0,H)};
+}
+function zoneKind(z){return z.w!==null||z.o?'p':z.y0>0?'b':'h';}
+/* the stretches of one side of a wall that are seen from a room, corner to corner: {w, side, a, b (cm along the wall), room, raw: the
+   ids of the room's parts beside it, ix: their order in this room} */
+function sideRuns(w,side,rooms){
+  var L=wallLen(w);if(L<1)return [];
+  var ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L,nx=-uy*side,ny=ux*side,out=[],cur=null,ix={},R=rooms||roomRects();
+  var W=state.objs.filter(function(q){return q.type==='wall'&&q!==w&&wallLen(q)>1;}).map(function(q){var l=wallLen(q);return {x:q.x1,y:q.y1,ux:(q.x2-q.x1)/l,uy:(q.y2-q.y1)/l,l:l,t:q.t/2};});
+  function shut(v){
+    var x=w.x1+ux*v+nx*(w.t/2+3),y=w.y1+uy*v+ny*(w.t/2+3);
+    return W.some(function(q){var d=(x-q.x)*q.ux+(y-q.y)*q.uy,e=Math.abs((y-q.y)*q.ux-(x-q.x)*q.uy);return e<q.t&&d>-q.t&&d<q.l+q.t;});
+  }
+  function room(v){
+    var x=w.x1+ux*v+nx*(w.t/2+15),y=w.y1+uy*v+ny*(w.t/2+15),b=null;
+    R.forEach(function(q){if(x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h&&(!b||q.w*q.h<b.w*b.h))b=q;});return b?b.id:'';
+  }
+  /* the exact place between p and q where the test changes */
+  function edge(p,q,f){var v=f(p);for(var i=0;i<7;i++){var m=(p+q)/2;if(f(m)===v)p=m;else q=m;}return Math.round((p+q)/2*4)/4;}
+  function end(v){if(cur){cur.b=v;if(cur.b-cur.a>=8)out.push(cur);cur=null;}}
+  var A=-w.t/2,B=L+w.t/2,n=Math.ceil((B-A)/3),pv=A,ps=true;
+  for(var i=0;i<=n;i++){
+    var v=A+(B-A)*i/n,sh=shut(v);
+    if(sh){if(!ps)end(edge(pv,v,shut));}
+    else{
+      var id=room(v),h=id&&hostId(id);
+      if(cur&&h&&cur.room&&cur.room!==h)end(edge(pv,v,room));
+      if(!cur)cur={w:w,side:side,a:out.length&&!ps?out[out.length-1].b:ps&&i?edge(pv,v,shut):v,b:v,room:'',raw:[]};
+      if(h&&!cur.room)cur.room=h;
+      if(h&&cur.raw.indexOf(id)<0)cur.raw.push(id);
+    }
+    pv=v;ps=sh;
+  }
+  end(B);
+  out.forEach(function(q){q.ix=ix[q.room]=q.room in ix?ix[q.room]+1:0;if(!q.raw.length)q.raw=[''];});
+  return out;
+}
+function zoneKey(q){return 'z|'+q.w.id+'|'+q.side+'|'+q.room+(q.ix?'|'+q.ix:'');}
+function zonesOf(q){var it=matItems(),k=zoneKey(q);return zoneP(has(it,k)?it[k]:q.room?roomOver(q.room).zone:'');}
+/* the openings on this stretch: {o, s (middle, along the wall), a, b, y0, y1, out: a niche that stands out of the wall} */
+function runOps(q){
+  var w=q.w,L=wallLen(w),ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L;
+  return state.objs.filter(function(o){return isOpen(o)&&wallOf(o)===w;}).map(function(o){
+    var s=(o.x-w.x1)*ux+(o.y-w.y1)*uy,F=0,out=false;
+    if(isNiche(o)){var n=nicheN(o);if((n.x*-uy+n.y*ux>0?1:-1)!==q.side)return null;out=nicheOut(o,w.t);if(out)F=nFrame(o);}
+    return {o:o,s:s,a:s-o.w/2-F,b:s+o.w/2+F,y0:out?0:o.sl,y1:o.sl+o.h+F,out:out};
+  }).filter(function(d){return d&&d.b>q.a&&d.a<q.b;});
+}
+/* build the areas of one side of a wall: thin panels in front of it, cut around the openings. g: the group of the wall */
+function zonePanels(g,q,MC,PL){
+  var Z=zonesOf(q);if(!Z.length)return;
+  var W=q.b-q.a,H=wallH(q.w),t=q.w.t/2,D=[],top=0;
+  function mc(c){return MC[c+JSON.stringify(PL)]||(MC[c+JSON.stringify(PL)]=m3(hexN(c),PL));}
+  runOps(q).forEach(function(d){
+    if(d.out||!isNiche(d.o))D.push({a:d.a,b:d.b,y0:d.y0,y1:d.y1,r:d.out?0:riseOf(d.o)});
+    else bays(d.o).forEach(function(b){D.push({a:d.s+b[0],b:d.s+b[1],y0:d.y0,y1:d.y1,r:riseOf(d.o)});});
+  });
+  /* a..b along the wall, y0..y1, without the holes HL; z: how far the back of the panel is from the wall */
+  function panel(a,b,y0,y1,HL,z,th,f,ox){
+    if(b-a<.5||y1-y0<.5)return;
+    var pt=isHex(f),m=pt?mc(f):finMat(finP(f),MC),ed=pt?m:mc(finP(f).c),z0=q.side>0?t+z:-t-z-th,z1=z0+th,X=[a,b];
+    HL=HL.filter(function(h){return h.b>a&&h.a<b&&h.y1>y0&&h.y0<y1;});
+    HL.forEach(function(h){[h.a,h.b].forEach(function(v){if(v>a&&v<b)X.push(v);});});X.sort(function(p,r){return p-r;});
+    function lay(k){if(k&&!pt)finUV(k,m,m,ox,y0);}
+    for(var i=0;i+1<X.length;i++){
+      var c=(X[i]+X[i+1])/2,y=y0,C=HL.filter(function(h){return h.a<c&&h.b>c;}).sort(function(p,r){return p.y0-r.y0;});
+      if(X[i+1]-X[i]<.5)continue;
+      var e0=C.length?Math.max(a,X[i]-.15):X[i],e1=C.length?Math.min(b,X[i+1]+.15):X[i+1]; /* a hair into the piece beside, or the joint shows */
+      C.forEach(function(h){
+        if(h.y0>y)lay(boxZ(g,e0,e1,y,h.y0,z0,z1,[ed,ed,ed,ed,m,m]));
+        if(h.r>0&&y1>h.y1-h.r){ /* what is left above an arch */
+          var up=Math.min(y1,h.y1),P=arcPts(arcOf(h.a,h.b,h.y1-h.r,h.r),X[i],X[i+1],24).map(function(p){return [p[0],clamp(p[1],Math.max(y0,h.y1-h.r),up-.05)];});
+          lay(extrude(g,shapeOf(P.concat([[X[i+1],up],[X[i],up]])),z0,z1,[ed,m,m]));
+        }
+        y=Math.max(y,h.y1);
+      });
+      if(y1>y)lay(boxZ(g,e0,e1,y,y1,z0,z1,[ed,ed,ed,ed,m,m]));
+    }
+  }
+  Z.forEach(function(z){
+    var B=zoneBox(z,W,H),a=q.side>0?q.a+B.x0:q.b-B.x1,b=q.side>0?q.a+B.x1:q.b-B.x0,th=isHex(z.f)?.15:.8,ox=(z.s==='r')===(q.side>0)?b:a;
+    if(top)th=Math.max(th,top+.15);
+    panel(a,b,B.y0,B.y1,D,0,th,z.f,ox);
+    /* a niche that stands out of the wall carries it on its front */
+    runOps(q).forEach(function(d){if(d.out)panel(Math.max(a,d.a),Math.min(b,d.b),B.y0,Math.min(B.y1,d.y1,H),bays(d.o).map(function(v){return {a:d.s+v[0],b:d.s+v[1],y0:d.o.sl,y1:d.o.sl+d.o.h,r:riseOf(d.o)};}),d.o.depth,th,z.f,ox);});
+    top=th;
+  });
+}
 var FIN_CV={};
 /* one repeat of a covering, in cm; the bottom left corner of the picture sits at the start of the wall, on the floor */
 function finCanvas(f,small){
@@ -3608,11 +3758,11 @@ function finMat(f,cache){
   m=cache[key]=m3(0xffffff,o);m.shadowSide=THREE.FrontSide;m.userData={pw:C.pw,ph:C.ph,rot:C.rot||0,up:f.dir==='y',avg:lin(hexN(fl?floorAvg(fl,f.lay,f.c):f.c)).multiplyScalar(C.avg||.97)};return m;
 }
 /* lay coverings on the two faces of a piece of wall, in real size, running on from piece to piece */
-function finUV(m,p,n){
+function finUV(m,p,n,ox,oy){ /* ox, oy: where the first tile starts, when not at the start of the wall */
   var P=m.geometry.attributes.position,N=m.geometry.attributes.normal,U=m.geometry.attributes.uv;
   for(var i=0;i<P.count;i++){
     var z=N.getZ(i),f=z>.5?p:z<-.5?n:null,D=f&&f.userData;if(!D||!D.pw)continue;
-    var X=(P.getX(i)+m.position.x)*100,Y=(P.getY(i)+m.position.y)*100,X0=X,c,s;
+    var X=(P.getX(i)+m.position.x)*100-(ox||0),Y=(P.getY(i)+m.position.y)*100-(oy||0),X0=X,c,s;
     if(D.up){X=-Y;Y=X0;}
     if(D.rot){c=Math.cos(D.rot);s=Math.sin(D.rot);X0=X;X=X*c+Y*s;Y=Y*c-X0*s;}
     U.setXY(i,X/D.pw,Y/D.ph);
@@ -4179,6 +4329,7 @@ function tdBuild(){
   var PL={tex:'plaster'},wmat=mc(MT.wall,PL),ALU={metalness:.25,roughness:.45},glassMat=m3(0x9fc4e8,{transparent:true,opacity:.22,roughness:.06,envMapIntensity:.9,depthWrite:false});
   var noMat=new THREE.MeshBasicMaterial({visible:false});
   var WM={},WX={glass:glassMat,dark:m3(0x1b1c1e,{roughness:.8}),iron:m3(0x232426,{roughness:.55,metalness:.3}),frost:sheer(m3(0xe3ebea,{transparent:true,opacity:.7,roughness:.4,side:THREE.DoubleSide}),.6),sill:null,metal:function(k){return WM[k]||(WM[k]=m3(DOOR_M[k][0],{metalness:k==='black'?.35:.85,roughness:DOOR_M[k][1],envMapIntensity:1}));}};
+  var RR=roomRects(),ZK=Object.keys(matItems()).filter(function(k){return k[0]==='z';}),ZR=RR.some(function(q){return !!roomOver(q.id).zone;});
   var opens=state.objs.filter(isOpen),TK=kit3d(),skm=m3(0xf3f1ec,{roughness:.5}),slm=m3(0xe4e0d8,{roughness:.3,tex:'stone'});WX.sill=slm;
   state.objs.forEach(function(w){
     if(w.type!=='wall')return;
@@ -4333,6 +4484,7 @@ function tdBuild(){
       cur=b;
     });
     wbox(cur,L+t/2,0,H,undefined,undefined,past);
+    [1,-1].forEach(function(sd){if(ZR||ZK.some(function(k){return k.indexOf('z|'+w.id+'|'+sd+'|')===0;}))sideRuns(w,sd,RR).forEach(function(q){zonePanels(g,q,MC,PL);});});
   });
   root.add(TK.group());
   td3Doors(root,function(c){
@@ -6063,6 +6215,7 @@ function tdCornerView(r){
 }
 function tdMode(m){
   if(!tdEnsure())return;
+  if(WF.on)wfClose(true);
   T.mode=m;
   var a=T.r.domElement.clientWidth/Math.max(1,T.r.domElement.clientHeight),bb=T.bb||bboxAll(false);
   if(m==='orbit'){T.yaw=.4;T.pitch=.85;T.dist=clamp(Math.max(bb.w,bb.h)/100*1.5+2,8,40);}
@@ -6128,7 +6281,7 @@ function tdFrame(t){
     T.cam.lookAt(T.center.x,.6,T.center.z);
   }
   T.sky.position.copy(T.cam.position);
-  T.r.render(T.sc,T.cam);
+  if(WF.on)wfShot();else T.r.render(T.sc,T.cam);
 }
 function tdStart(){
   if(!tdEnsure())return;
@@ -8294,6 +8447,7 @@ var NEWS=[
   {i:'◠',nw:1,t:'נישות וקשתות',d:'ארון ספרים קשתי, נישה לטלוויזיה, מדף במקלחת ומעבר בלי דלת. גם לדלת ולחלון אפשר קשת.',a:'נסו',f:function(){if(view==='3d')setView('plan');openNiches();}},
   {i:'🚪',nw:1,t:'רשימת פתחים',d:'כל הדלתות, החלונות, הנישות והמעברים עם המידות, בסיכום ובייצוא PDF. לנגר ולספק האלומיניום.',a:'פתח',f:function(){openSummary();}},
   {i:'🎨',nw:1,t:'צבעים וחומרים בהדמיה',d:'טרצו, שיש, משושים ואריחים מצוירים, חיפויי קיר, מנורות, וילונות וסגנון למטבח ולדלתות. לכל הבית או לחדר אחד.',a:'נסו',f:function(){setView('3d');openMat();}},
+  {i:'🧱',nw:1,t:'עיצוב מול הקיר',d:'קיר אחד ישר מולכם: חיפוי עד גובה, רק על חלק מהקיר או בפס, וגוררים את הקו למקום.',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;var r=roomRects().filter(function(q){return isWetRoom(q.label)&&!partHost(q);})[0]||roomRects()[0];if(!r){flash('הוסיפו קודם חדר בתוכנית');return;}MS={room:r.id};openMat();matGo({room:r.id},'wall');wfOpen();}},
   {i:'🔲',nw:1,t:'ריצוף ופריסת אריחים',d:'גודל, פריסה ונקודת ההתחלה של האריחים, ועמוד ב־PDF עם כל החיתוכים לרצף.',a:'נסו',f:function(){setView('3d');if(view==='3d'){matGuideOpen=true;openMat();if(dzOn()){matTab='floor';DZ.lv='tile';renderMat();}}}},
   {i:'📐',nw:1,t:'PDF עם מידות',d:'המידות מחושבות לבד: קירות, חלונות, דלתות, שקעים ונקודות מים, וגם חזיתות ופריסות קירות.',a:'פתח',f:function(){openExport();}},
   {i:'⚡',t:'חשמל ואינסטלציה',d:'שקעים, מתגים, תאורה, נקודות מים, ניקוז וגז על הקירות, עם גובה מהרצפה. נראים אמיתיים בתלת־ממד.',a:'נסו',f:function(){if(view!=='plan')setView('plan');openAdd();}},
@@ -8869,6 +9023,7 @@ function matRoot(){var o=matObj();if(!o){o={id:'mat',type:'mat'};state.objs.push
 /* k in the current scope; v null = back to inheriting */
 var KIT_K=/^(kitchen[THG]?|counterT?|splashC?|stoolT?)$/; /* one kitchen in a house: these are kept for the house */
 function setMat(k,v){
+  if(WF.on&&MS.item&&MS.item[0]==='w'){wfSet(k,v);return;}
   if(MS.room&&!MS.item&&KIT_K.test(k)){var ms=MS;MS={};try{setMat(k,v);}finally{MS=ms;}return;}
   matBegin((MS.item||MS.room||'')+'|'+k);
   var o=matRoot(),fk=/^(fin|wetFin|splash)(C?)$/.exec(k),R0=MS.room&&!MS.item?roomOver(MS.room):o;
@@ -8951,8 +9106,9 @@ function doorOpts(own,inh,col){
 function hasDoorOwn(R){return isHex(R.door)||DOOR_K.some(function(k){return !!R[k];});}
 /* the covering seen in the present scope, its own or inherited */
 function finShown(k){
-  var MT=mats(),r;if(!MS.room||k==='splash')return MT[k]&&MT[k].k!=='none'?MT[k]:null;
-  r=byId(MS.room);if(MS.item){var p=MS.item.split('|');return finOf(p[3]||MS.room,p[1],+p[2],MT,r&&r.label);}
+  if(WF.on&&k==='fin'&&wfZone())return finP(wfZone().f);
+  var MT=mats(),r;if(!MS.room&&!(WF.on&&MS.item)||k==='splash')return MT[k]&&MT[k].k!=='none'?MT[k]:null;
+  r=byId(MS.room);if(MS.item){var p=MS.item.split('|');return finOf(p[3]||MS.room||'',p[1],+p[2],MT,r&&r.label);}
   return finOf(MS.room,'','',MT,r&&r.label);
 }
 /* a list of choices under a row: [key,label,options,value,name of the inherited one or null] */
@@ -9106,6 +9262,7 @@ function kitRoom(r){return /מטבח/.test(r.label||'')||state.objs.some(functio
 /* what a strip of samples is about */
 function swKey(e){var b=e.querySelector('button');return b?['data-ftv','data-mk','data-fw','data-cp','data-ct','data-co','data-ck','data-cab'].map(function(a){return b.hasAttribute(a)?a+(a==='data-mk'||a==='data-fw'?b.getAttribute(a):''):'';}).join(''):'';}
 function renderMat(){
+  if(WF.on)wfPre();
   if(MS.room)MS.room=hostId(MS.room);
   var MT=mats(),h='',rooms=roomRects().filter(function(q){return !partHost(q);});
   if(MS.room&&!byId(MS.room))MS={};
@@ -9134,6 +9291,9 @@ function renderMat(){
     h+=lampRow({lamp:lampOwn(lid)||'',lampM:matItems()['lampM|'+lid]},{lamp:MS.room?lampOf(MS.room,MT):'auto',lampM:lR.lampM||MT.lampM},'',MS.room?'כמו בחדר':'כמו בבית');
   }else if(MS.item&&MS.item[0]==='c'){
     h+=cabPanel(MS.item.slice(2));
+  }else if(WF.on&&MS.item&&wfZone()){
+    var zf=wfZone().f;h+=finRow('ציפוי האזור','fin',isHex(zf)?null:finP(zf),'');
+    h+=matRow('צבע האזור','v',isHex(zf)?zf:null,rowsOf('wall'),isHex(zf),null);
   }else if(MS.item){
     var it=matItems()[MS.item],kind=MS.item[0],up=kind==='a'?'כל הבית':(MS.room?roomName(MS.room):'כל הבית');
     var cur=kind==='w'?wallColOf(MS.item.split('|')[3]||MS.room,MS.item.split('|')[1],+MS.item.split('|')[2],MT,MS.ext):kind==='d'?doorColOf(byId(MS.item.slice(2))||{},MT):kind==='n'?nicheColOf({id:MS.item.slice(2)},(function(){var R=MS.room?roomOver(MS.room):{};return isHex(R.wall)?R.wall:MT.wall;})()):aluColOf({id:MS.item.slice(2)},MT);
@@ -9141,7 +9301,7 @@ function renderMat(){
     var dOwn={},dInh={};if(kind==='a')WIN_K.forEach(function(k){dOwn[k]=matItems()[k+'|'+MS.item.slice(2)];dInh[k]=MT[k];});
     if(kind==='d')DOOR_K.forEach(function(k){dOwn[k]=matItems()[k+'|'+MS.item.slice(2)];dInh[k]=MS.room&&roomOver(MS.room)[k]||MT[k];});
     h+=matRow(kind==='w'?'צבע הקיר':kind==='d'?'צבע הדלת':kind==='n'?'צבע פנים הנישה':'צבע החלון','v',cur,rowsOf(kind==='w'||kind==='n'?(MS.ext?'ext':'wall'):kind==='d'?'door':'alu'),isHex(it)||((kind==='d'||kind==='a')&&DOOR_K.concat(WIN_K).some(function(k){return !!dOwn[k];})),kind==='n'?'כמו הקיר':'כמו ב'+up,'',kind==='d'?doorOpts(dOwn,dInh,cur):kind==='a'?winOpts(dOwn,dInh,cur):'');
-    if(kind==='w'&&!MS.ext)h+=finRow('ציפוי הקיר הזה','fin',finP(matItems()['f'+MS.item.slice(1)]),'כמו ב'+up);
+    if(kind==='w'&&!MS.ext){h+=finRow('ציפוי הקיר הזה','fin',finP(matItems()['f'+MS.item.slice(1)]),'כמו ב'+up);if(!WF.on)h+=wfBtn();}
   }else if(MS.room){
     var R=roomOver(MS.room),rm=byId(MS.room),F=floorOf(rm,MT),wet=isWetRoom(rm.label);
     var ht=wet?MT.wet:MT.floor,tn=function(t){for(var i=0;i<FLOOR_T.length;i++)if(FLOOR_T[i][0]===t)return FLOOR_T[i][1];return t;};
@@ -9155,7 +9315,7 @@ function renderMat(){
     h+=floorRow('ריצוף','floor',F,FLOOR_P[R.floor]?R.floor:'','כמו בבית',ht,swBtns('floorC',FLOOR_P[F.type],F.show,'ריצוף',fown),fo,fo?guideBox(fo,cutsText(LL),LL?cutsPic(rm,F,LL):'',!!bestStart(rm,F)):'',
       fown?'<div class="mfrom"><button type="button" class="lnk" data-mk="floorC" data-v="">חזרה לריצוף של הבית</button></div>':'');
     h+=matRow('קירות','wall',isHex(R.wall)?R.wall:MT.wall,rowsOf('wall'),isHex(R.wall),'כמו בבית');
-    h+=finRow('ציפוי קירות','fin',finP(R.fin),'כמו בבית');
+    h+=finRow('ציפוי קירות','fin',finP(R.fin),'כמו בבית')+wfBtn();
     h+=matRow('דלתות שנפתחות לחדר','door',isHex(R.door)?R.door:MT.door,rowsOf('door'),hasDoorOwn(R),'כמו בבית','',doorOpts(R,MT,isHex(R.door)?R.door:MT.door));
     if(!OPEN_AIR.test(rm.label||'')){
       h+=lampRow({lamp:has(LAMPS,R.lamp)?R.lamp:'',lampM:R.lampM},MT,lampList(rm,MT));
@@ -9167,7 +9327,7 @@ function renderMat(){
       var others=rooms.filter(function(r){return r.id!==MS.room;}),what=[];
       if(R.floor||R.floorC||R.sz||R.lay||R.gr||R.dir||R.ax||R.ay||R.dx||R.dy)what.push('ריצוף ('+tn(F.type)+(F.sz&&FLOOR_SZ[F.type]?' '+F.sz:'')+')');
       if(isHex(R.wall))what.push('צבע הקירות');
-      if(R.fin)what.push('ציפוי הקירות');
+      if(R.fin||R.zone)what.push('ציפוי הקירות');
       if(R.lamp||R.lampM)what.push('מנורה');if(R.cur||R.curC)what.push('וילונות');
       if(hasDoorOwn(R))what.push('הדלתות');
       h+='<div class="mapply"><p class="mwhat">'+(what.length?'יועתקו מ"'+esc(chipName(byId(MS.room),rooms))+'": <b>'+what.join(', ')+'</b>. מה שהיה בחדרים שתסמנו יוחלף.':'ל"'+esc(chipName(byId(MS.room),rooms))+'" אין הגדרות משלו, כך שהחדרים שתסמנו <b>יחזרו להיות כמו בבית</b>.')+'</p>'+
@@ -9226,7 +9386,7 @@ function matChrome(rooms,MT){
   strip.innerHTML=chip('','<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></svg>כל הבית','',false)+(nAuto?'<button type="button" class="find" id="matFind">+ '+(nAuto===1?'הוסף חדר שזוהה':'הוסף '+nAuto+' חדרים שזוהו')+'</button>':'')+rooms.map(function(r){return chip(r.id,esc(chipName(r,rooms)),floorOf(r,MT).show,roomCustom(r.id));}).join('');
   strip.scrollLeft=sl;strip.scrollTop=su;inView(strip);
   var rm=MS.room?byId(MS.room):null,nm=rm?esc(chipName(rm,rooms)):'',R=rm?roomOver(MS.room):{},own=[],nOwn=rooms.filter(function(r){return roomCustom(r.id);}).length,txt;
-  if(hasFloorOwn(R))own.push('ריצוף');if(isHex(R.wall)||R.fin)own.push('קירות');if(hasDoorOwn(R))own.push('דלתות');if(R.lamp||R.lampM)own.push('מנורה');if(R.cur||R.curC)own.push('וילונות');
+  if(hasFloorOwn(R))own.push('ריצוף');if(isHex(R.wall)||R.fin||R.zone)own.push('קירות');if(hasDoorOwn(R))own.push('דלתות');if(R.lamp||R.lampM)own.push('מנורה');if(R.cur||R.curC)own.push('וילונות');
   if(rm&&!own.length&&roomCustom(MS.room))own.push('פריט');
   if(kind==='c'){var cC=cabOf(byId(MS.item.slice(2)),null,true);txt='<button type="button" class="cback" id="cabBack" aria-label="חזרה לכל הארונות" title="חזרה לכל הארונות"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>'+MS.label.replace('חזית: ','')+'</b><small id="cabSay">'+cabSay(cC)+'</small>';}
   else if(MS.item)txt='<b>'+MS.label+'</b>';
@@ -9287,7 +9447,7 @@ var matFull=false,DZ={lv:'cats',at:{},one:false,was:'',sel:{},tile:''};
 function dzFits(){try{return window.matchMedia('(max-width:760px),(max-height:480px)').matches;}catch(x){return false;}}
 function dzOn(){return !$('dlgMat').hidden&&!matFull&&dzFits()&&!(MS.item&&MS.item[0]==='c');}
 function oneUp2(m){return m.room?{room:m.room}:{};}
-var DZ_N={'קירות':'צבע','צבע הקיר':'צבע','ציפוי קירות':'ציפוי','ציפוי הקיר הזה':'ציפוי','ציפוי קירות בחדרים רטובים':'ציפוי ברטובים','שליכט חיצוני':'חוץ','רצפה בחדרים רטובים':'חדרים רטובים','דלתות שנפתחות לחדר':'דלתות','מטבח: ארונות':'ארונות','שיש / משטח עבודה':'משטח','מטבח: חיפוי מעל המשטח':'חיפוי','חזית של כל ארון':'ארון אחד','כל מנורה בנפרד':'כל מנורה'};
+var DZ_N={'קירות':'צבע','צבע הקיר':'צבע','ציפוי קירות':'ציפוי','ציפוי הקיר הזה':'ציפוי','ציפוי האזור':'ציפוי','צבע האזור':'צבע','ציפוי קירות בחדרים רטובים':'ציפוי ברטובים','שליכט חיצוני':'חוץ','רצפה בחדרים רטובים':'חדרים רטובים','דלתות שנפתחות לחדר':'דלתות','מטבח: ארונות':'ארונות','שיש / משטח עבודה':'משטח','מטבח: חיפוי מעל המשטח':'חיפוי','חזית של כל ארון':'ארון אחד','כל מנורה בנפרד':'כל מנורה'};
 function dzTxt(e){return e?e.textContent.trim():'';}
 /* the rows of the panel now: [{n, el, p:[{n, el}]}] */
 function dzRows(){
@@ -9351,7 +9511,7 @@ function dzSync(){
 /* what "back" leads to */
 function dzUp(){var l=DZ.lv;return l==='rooms'?DZ.back||'cats':l==='copy'||l==='name'?'more':l==='tile'?'opts':'cats';}
 function dzDraw(){
-  var rail=$('dzRail'),dock=$('dzDock'),ls=rail.querySelector('.dzls'),top=ls?ls.scrollTop:0,pr=dock.querySelector('.dzp'),pl=pr?pr.scrollLeft:0,foc=document.activeElement&&rail.contains(document.activeElement)?document.activeElement.getAttribute('data-i'):null;
+  var rail=$('dzRail'),dock=$('dzDock'),ls=rail.querySelector('.dzls'),top=ls?ls.scrollTop:0,lx=ls?ls.scrollLeft:0,pr=dock.querySelector('.dzp'),pl=pr?pr.scrollLeft:0,foc=document.activeElement&&rail.contains(document.activeElement)?document.activeElement.getAttribute('data-i'):null;
   if(MS.item&&DZ.lv==='cats')DZ.lv='opts';
   if(!MS.room&&/^(copy|name)$/.test(DZ.lv))DZ.lv='cats';
   var tile=DZ.lv==='tile'?dzTile():null;if(DZ.lv==='tile'&&!tile)DZ.lv='opts';
@@ -9385,7 +9545,7 @@ function dzDraw(){
     tile.p.forEach(function(e){d+=chip('',e,e===tp);});if(tile.fix)d+='<button type="button" class="act" data-go="matAuto">✨ התאמה אוטומטית</button>';
   }else if(rows.length){
     var at=DZ.at[tab]||{r:'',n:''},ri=Math.max(0,rows.map(function(q){return q.n;}).indexOf(at.r)),row=rows[ri],p=row.p.filter(function(q){return q.n===at.n;})[0]||row.p[0];
-    key=tab+ri+p.n+(MS.item||MS.room||'');h=dzOpts(row,p);
+    key=tab+ri+p.n+(MS.item||MS.room||'')+(WF.on?'/'+WF.z:'');h=dzOpts(row,p);
     rows.forEach(function(q,i){
       var one=q.p.length===1,cur=i===ri;
       if(rows.length>1)d+='<button type="button" class="'+(one&&cur?'on':cur?'grp cur':'grp')+'" data-r="'+esc(q.n)+'" data-n="'+esc(q.p[0].n)+'" aria-pressed="'+cur+'">'+esc(q.n)+'</button>';
@@ -9393,6 +9553,7 @@ function dzDraw(){
         if(!one||rows.length===1)q.p.forEach(function(e){d+=chip(q.n,e,e===p);});
         if(q.el.querySelector('details.mguide'))d+='<button type="button" class="act" data-lv="tile">הנחיות לרצף</button>';
         if(q.el.querySelector('#matFloorAll'))d+='<button type="button" class="act" data-go="matFloorAll">אותו ריצוף בכל הבית</button>';
+        if(tab==='wall'&&$('wfGo'))d+='<button type="button" class="act" data-go="wfGo">עיצוב מול הקיר</button>';
         if(q.el.querySelector('#joinPdf'))d+='<button type="button" class="act" data-go="joinPdf">⬇ PDF לנגר</button>';
       }
     });
@@ -9408,16 +9569,17 @@ function dzDraw(){
   var ch=$('matPick').querySelector('.on'),dot=ch&&ch.querySelector('i');
   $('dzRoom').innerHTML=(dot?dot.outerHTML:dzSvg(DZ_I.home))+'<span>'+(MS.item&&(MS.ext||!rm)?MS.label:rm?dzTxt(ch):'כל הבית')+'</span>'+dzSvg(DZ_I.down,'dn');$('dzRoom').setAttribute('aria-expanded',lv==='rooms');
   $('dzUndo').disabled=!hist.length&&!matTx;
-  ls=rail.querySelector('.dzls');if(DZ.was===key)ls.scrollTop=top;else inView(ls);
+  ls=rail.querySelector('.dzls');if(DZ.was===key){ls.scrollTop=top;ls.scrollLeft=lx;}else inView(ls);
   pr=dock.querySelector('.dzp');if(pr){pr.scrollLeft=pl;inView(pr);}DZ.was=key;dzFade();dzToast();
   if(foc!==null){var f=rail.querySelector('[data-i="'+foc+'"]')||rail.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
 /* messages stand above the bar, also when it opens after them */
-function dzToast(){if(dzOn()&&view==='3d'){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?64:0))+'px';}}
+function dzToast(){if(WF.on){toastEl.style.top='68px';toastEl.style.bottom='auto';return;}if(dzOn()&&view==='3d'){toastEl.style.top='auto';toastEl.style.bottom=($('dzDock').offsetHeight+16+(T.mode==='inside'?64:0))+'px';}}
 /* the list fades at its end while there is more of it */
 function dzFade(){var l=$('dzRail').querySelector('.dzls');if(l)l.classList.toggle('dn',l.scrollTop+l.clientHeight<l.scrollHeight-6);}
 $('dzRail').addEventListener('scroll',dzFade,true);
 function dzBack(){
+  if(WF.on&&DZ.lv!=='tile'){wfBack();return;}
   if(DZ.lv==='cats'){closeMat();return;}
   var up=dzUp();if(DZ.lv==='opts'){DZ.lv='cats';matOne=null;if(MS.item){matGo(oneUp(MS));return;}}
   dzGo(up);
@@ -9456,13 +9618,313 @@ $('dzDock').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.
   $('td').addEventListener('pointermove',function(e){if(P&&Math.hypot(e.clientX-P[0],e.clientY-P[1])>10)$('app').classList.add('looking');},true);
   ['pointerup','pointercancel'].forEach(function(t){window.addEventListener(t,off,true);});
 })();
+$('matRows').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#wfGo'))wfOpen();});
 window.addEventListener('resize',function(){if(!$('dlgMat').hidden&&($('dlgMat').classList.contains('slim')!==dzOn()))renderMat();});
+/* ---------- facing a wall ----------
+   One wall straight ahead, corner to corner, without what stands in front of it. The picture is the 3D model through a flat camera;
+   an svg over it covers what is around the wall and takes the touches. WF.st: the walls of the room in the order of turning right,
+   and its floor; WF.z: the area being designed, null for the wall itself; WF.box: where the wall is on the screen, k px per cm */
+var WF={on:false,st:[],i:0,z:null,sp:null,op:null,box:null,prev:null,drag:null,said:false};
+function spaceKey(x,y){var r=spaceAt(x,y);return r?r.id&&byId(r.id)?hostId(r.id):r.id||[r.x,r.y].join():'';}
+/* a point d cm in front of a stretch, at v (cm along the wall, its middle when left out) */
+function runPt(q,d,v){var w=q.w,L=wallLen(w),ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L;if(v===undefined)v=(q.a+q.b)/2;d+=w.t/2;return {x:w.x1+ux*v-uy*q.side*d,y:w.y1+uy*v+ux*q.side*d,nx:-uy*q.side,ny:ux*q.side};}
+function wfStations(sp){
+  var out=[],R=roomRects(),F=allRooms().filter(function(r){return (r.id&&byId(r.id)?hostId(r.id):r.id||[r.x,r.y].join())===sp;});if(!F.length)return [];
+  state.objs.forEach(function(w){if(w.type==='wall')[1,-1].forEach(function(sd){sideRuns(w,sd,R).forEach(function(q){var p=runPt(q,15);if(spaceKey(p.x,p.y)===sp){q.p=p;out.push(q);}});});});
+  var A=0,cx=0,cy=0;F.forEach(function(r){var a=r.w*r.h;A+=a;cx+=(r.x+r.w/2)*a;cy+=(r.y+r.h/2)*a;});cx/=A;cy/=A;
+  out.forEach(function(q){q.an=Math.atan2(q.p.y-cy,q.p.x-cx);});out.sort(function(a,b){return a.an-b.an;});
+  if(byId(sp)){var x=Math.min.apply(null,F.map(function(r){return r.x;})),y=Math.min.apply(null,F.map(function(r){return r.y;}));
+    out.push({floor:sp,F:F,x:x,y:y,W:Math.max.apply(null,F.map(function(r){return r.x+r.w;}))-x,H:Math.max.apply(null,F.map(function(r){return r.y+r.h;}))-y});}
+  return out;
+}
+function wfAt(){return WF.st[WF.i];}
+function wfSame(a,b){return a.floor||b.floor?a.floor===b.floor:a.w.id===b.w.id&&a.side===b.side&&a.ix===b.ix;}
+function wfZone(){var q=wfAt();return WF.on&&WF.z!==null&&!WF.op&&q&&!q.floor?zonesOf(q)[WF.z]||null:null;}
+function wfBtn(){return '<div class="matrow" data-tab="wall"><button type="button" class="pri" id="wfGo">עיצוב מול הקיר: חלק מהקיר, פס או עד גובה</button></div>';}
+/* ms: the wall that was tapped and at: the point (metres); without them the longest wall of the room */
+function wfOpen(ms,at){
+  ms=ms||(MS.item?MS:null);var p=ms&&ms.item?ms.item.split('|'):null,w=p&&byId(p[1]),st,i=0,sp;
+  if(w){
+    var L=wallLen(w),v=at?((at.x*100-w.x1)*(w.x2-w.x1)+(at.z*100-w.y1)*(w.y2-w.y1))/L:null;
+    var q=sideRuns(w,+p[2]).filter(function(r){return v===null?r.raw.indexOf(p[3]||'')>=0:v>=r.a-12&&v<=r.b+12;})[0];if(!q)return false;
+    var m=runPt(q,15);sp=spaceKey(m.x,m.y);st=wfStations(sp);i=st.findIndex(function(r){return wfSame(r,q);});if(i<0)return false;
+  }else{sp=MS.room;st=wfStations(sp);st.forEach(function(r,n){if(!r.floor&&(st[i].floor||r.b-r.a>st[i].b-st[i].a))i=n;});if(!st.length||st[i].floor){flash('לחדר הזה אין קירות');return false;}}
+  var pv={m:T.mode,yaw:T.yaw,pitch:T.pitch,dist:T.dist,x:T.pos.x,z:T.pos.z};
+  tdHover(null);matCommit();if(T.mode!=='inside')tdMode('inside');toastEl.style.display='none';
+  WF.on=true;WF.sp=sp;WF.st=st;WF.prev=pv;T.walk=null;$('wf').hidden=false;$('app').classList.add('wface');T.r.shadowMap.needsUpdate=true;
+  wfGo(i);
+  if(!WF.said){WF.said=true;flash('מחליקים הצידה לקיר הבא. דלת או חלון בוחרים בלחיצה');}
+  return true;
+}
+function wfGo(i){
+  var n=WF.st.length;WF.i=(i+n)%n;WF.z=null;WF.op=null;WF.drag=null;matApply=false;wfMs();
+  var q=wfAt();if(!q.floor){var p=runPt(q,130);T.pos.x=p.x/100;T.pos.z=p.y/100;T.lampNow=true;}
+  renderMat();
+}
+/* the panel edits what is chosen here */
+function wfMs(){
+  var q=wfAt();matOne=null;DZ.lv=DZ.lv==='tile'&&q.floor?'tile':'opts';
+  if(q.floor){MS={room:q.floor};matTab='floor';}
+  else if(WF.op)MS=wfOpMs(WF.op);
+  else MS={item:'w|'+q.w.id+'|'+q.side+'|'+q.raw[0],room:q.room||null,label:'קיר'+(q.room?' · '+esc(roomName(q.room)):'')};
+}
+function wfOpMs(o){
+  if(o.type==='door'){var r=doorRoom(o);return {item:'d|'+o.id,room:r?hostId(r):null,label:'דלת'};}
+  if(isNiche(o)){var n=nicheRoom(o);return {item:'n|'+o.id,room:n?hostId(n):null,label:'פנים הנישה'};}
+  return {item:'a|'+o.id,label:'חלון'};
+}
+/* the plan may have changed (undo): find the same wall again */
+function wfPre(){
+  var q=wfAt(),st=wfStations(WF.sp),i=q?st.findIndex(function(r){return wfSame(r,q);}):-1;
+  if(i<0){wfClose(true);return;}
+  WF.st=st;WF.i=i;if(WF.op&&!(WF.op=byId(WF.op.id)))WF.op=null;
+  if(!st[i].floor&&WF.z!==null&&WF.z>=zonesOf(st[i]).length)WF.z=null;
+  wfMs();
+}
+/* keep: the caller goes on to something else and draws by itself */
+function wfClose(keep){
+  if(!WF.on)return;var q=wfAt(),p=WF.prev;WF.on=false;WF.drag=null;
+  $('wf').hidden=true;$('app').classList.remove('wface');$('dzDock').style.bottom='';T.r.shadowMap.needsUpdate=true;
+  MS=q&&(q.floor||q.room)?{room:q.floor||q.room}:{};matOne=null;DZ.lv='cats';
+  if(keep!==true&&p.m!=='inside'){tdMode(p.m);toastEl.style.display='none';}
+  T.yaw=p.yaw;T.pitch=p.pitch;T.dist=p.dist;T.pos.x=p.x;T.pos.z=p.z;T.lampNow=true;
+  if(keep===true)tdFit();else renderMat();
+}
+function wfBack(){if(WF.op||WF.z!==null){WF.op=null;WF.z=null;renderMat();}else wfClose();}
+/* ---- changing ---- */
+function wfPut(Z){
+  var q=wfAt(),o=matRoot(),k=zoneKey(q);o.items=o.items||{};
+  if(!Z.length&&!(q.room&&roomOver(q.room).zone))delete o.items[k];else o.items[k]=zoneS(Z);
+}
+function wfItems(k,v){var o=matRoot(),q=wfAt();o.items=o.items||{};q.raw.forEach(function(r){var i=k+'|'+q.w.id+'|'+q.side+'|'+r;if(v===null)delete o.items[i];else o.items[i]=v;});}
+function wfBase(){var q=wfAt(),MT=mats(),r=byId(q.room);return {fin:finOf(q.raw[0],q.w.id,q.side,MT,r&&r.label),col:wallColOf(q.raw[0],q.w.id,q.side,MT,false)};}
+/* the choices of the panel, for the wall or for the area */
+function wfSet(k,v){
+  var z=wfZone(),q=wfAt(),f;matBegin(MS.item+'|'+WF.z+'|'+k);
+  if(z){
+    var Z=zonesOf(q);z=Z[WF.z];
+    if(k==='v')z.f=v||wfBase().col;
+    else if(k==='finC'){f=finP(z.f)||finP('f-tile');if(v)f.c=v;z.f=finS(f);}
+    else z.f=!v||v==='none'?wfBase().col:finS(finP(v));
+    wfPut(Z);
+  }else if(k==='v'){wfItems('w',v);if(v&&wfBase().fin)wfItems('f','none');}
+  else{
+    if(k==='finC'&&v!==null){f=finShown('fin');if(!f)return;f.c=v;v=finS(f);}
+    wfItems('f',v);
+  }
+  matRebuild();
+}
+/* where the covering is: a all of the wall, h up to a height, p a part, b a band */
+function wfWhere(t){
+  var q=wfAt(),W=Math.round(q.b-q.a),H=wallH(q.w),Z=zonesOf(q),z=WF.z===null?null:Z[WF.z];
+  if(z?zoneKind(z)===t:t==='a')return;
+  matBegin('where'+Date.now());
+  if(t==='a'){
+    if(isHex(z.f)){wfItems('w',z.f);wfItems('f','none');}else wfItems('f',z.f);
+    Z.splice(WF.z,1);WF.z=null;wfPut(Z);
+  }else{
+    if(!z){
+      var b=wfBase();z={f:b.fin?finS(b.fin):'f-tile'};if(b.fin&&!Z.length)wfItems('f','none');
+      Z.push(z);WF.z=Z.length-1;DZ.at.wall={r:'ציפוי',n:'סוג'};
+    }
+    z.s='r';z.o=0;z.w=t==='p'?Math.min(100,Math.round(W/2)):null;z.y0=t==='b'?Math.min(90,Math.round(H/2)):0;z.y1=t==='p'?null:Math.min(120,H-5);
+    wfPut(Z);
+  }
+  matRebuild();renderMat();
+}
+function wfAdd(){
+  var q=wfAt(),H=wallH(q.w),Z=zonesOf(q),y=0;
+  Z.forEach(function(z){if(zoneKind(z)!=='p')y=Math.max(y,z.y1===null?H:z.y1);});if(y>H-10)y=0;
+  matBegin('area'+Date.now());Z.push({s:'r',o:0,w:null,y0:y,y1:y?Math.min(H,y+30):Math.min(120,H-5),f:'f-tile'});
+  WF.z=Z.length-1;WF.op=null;DZ.at.wall={r:'ציפוי',n:'סוג'};wfPut(Z);matRebuild();renderMat();
+}
+function wfDel(){var Z=zonesOf(wfAt());matBegin('del'+Date.now());Z.splice(WF.z,1);WF.z=null;wfPut(Z);matRebuild();renderMat();flashAct('האזור נמחק','↶ ביטול',doUndo,6000);}
+/* does this wall have anything of its own */
+function wfOwn(){var q=wfAt(),I=matItems();return has(I,zoneKey(q))||q.raw.some(function(r){var e='|'+q.w.id+'|'+q.side+'|'+r;return has(I,'w'+e)||has(I,'f'+e);});}
+/* every wall of the room like this one. An area that is only a part of the width stays where it is */
+function wfAll(){
+  var q=wfAt(),b=wfBase(),Z=zonesOf(q),F=Z.filter(function(z){return zoneKind(z)!=='p';}),o=matRoot(),k=zoneKey(q);matBegin('all'+Date.now());
+  Object.keys(o.items||{}).forEach(function(i){if(/^[wfz]\|/.test(i)&&itemRoom(i)===q.room)delete o.items[i];});
+  o.rooms=o.rooms||{};var R=o.rooms[q.room]=o.rooms[q.room]||{};R.wall=b.col;R.fin=b.fin?finS(b.fin):'none';if(F.length)R.zone=zoneS(F);else delete R.zone;
+  if(F.length!==Z.length){o.items=o.items||{};o.items[k]=zoneS(Z);}
+  matRebuild();renderMat();flashAct('כל קירות החדר עכשיו כמו הקיר הזה','↶ ביטול',doUndo,7000);
+}
+/* ---- the picture ---- */
+function wfShot(){
+  var q=wfAt(),B=WF.box,c=T.r.domElement,w=c.clientWidth,h=c.clientHeight,f=T.furn;if(!q||!B||!w)return;
+  var C=T.wc=T.wc||new THREE.OrthographicCamera(-1,1,1,-1,.1,200),s=B.k*100;
+  /* the canvas in metres, from the bottom left corner of the wall */
+  C.left=-B.x/s;C.right=(w-B.x)/s;C.top=(B.y+B.h)/s;C.bottom=(B.y+B.h-h)/s;
+  if(q.floor){C.up.set(0,0,-1);C.position.set(q.x/100,3,(q.y+q.H)/100);C.near=2.95;C.lookAt(q.x/100,0,(q.y+q.H)/100);}
+  else{
+    var p=runPt(q,300,q.side>0?q.a:q.b);C.up.set(0,1,0);C.position.set(p.x/100,0,p.y/100);C.near=2.4;C.lookAt(p.x/100-p.nx,0,p.y/100-p.ny);
+  }
+  C.updateProjectionMatrix();if(f)f.visible=false;T.r.render(T.sc,C);if(f)f.visible=true;
+}
+function wfX(q,v){return q.side>0?v-q.a:q.b-v;}
+/* the room from above, with the wall that is being looked at */
+function wfMini(){
+  var q=wfAt(),P=[],h='';
+  WF.st.forEach(function(r){if(r.floor)return;var a=runPt(r,0,r.a),b=runPt(r,0,r.b);P.push([a,b,r===q]);});
+  if(!P.length)return '';
+  var X=[],Y=[];P.forEach(function(p){X.push(p[0].x,p[1].x);Y.push(p[0].y,p[1].y);});
+  var x=Math.min.apply(null,X),y=Math.min.apply(null,Y),k=Math.min(38/(Math.max.apply(null,X)-x+1),30/(Math.max.apply(null,Y)-y+1)),ox=(44-(Math.max.apply(null,X)-x)*k)/2,oy=(36-(Math.max.apply(null,Y)-y)*k)/2;
+  P.sort(function(a,b){return a[2]-b[2];}).forEach(function(p){h+='<path d="M'+(ox+(p[0].x-x)*k).toFixed(1)+' '+(oy+(p[0].y-y)*k).toFixed(1)+'L'+(ox+(p[1].x-x)*k).toFixed(1)+' '+(oy+(p[1].y-y)*k).toFixed(1)+'" stroke="'+(p[2]?'var(--accent)':'var(--muted)')+'" stroke-width="'+(p[2]?5:1.6)+'"/>';});
+  return '<svg width="44" height="36" viewBox="0 0 44 36" fill="none" stroke-linecap="round">'+(q.floor?'<rect x="8" y="7" width="28" height="22" rx="3" fill="var(--accent)" opacity=".5"/>':'')+h+'</svg>';
+}
+function wfNm(){var q=wfAt(),n=WF.st.length;if(WF.st[n-1].floor)n--;return (byId(WF.sp)?esc(roomName(WF.sp)):'חדר')+' · '+(q.floor?'רצפה':'קיר '+(WF.i+1)+' מתוך '+n);}
+function wfBar(){
+  var q=wfAt(),bar=$('wfBar'),h='',Z,z,k,n;bar.hidden=!!(q.floor||WF.op);
+  if(bar.hidden)return;
+  Z=zonesOf(q);z=WF.z===null?null:Z[WF.z];k=z?zoneKind(z):'a';n=Math.round(q.b-q.a);
+  function b(at,on,t){return '<button type="button" '+at+(on===null?' class="act"':' aria-pressed="'+on+'"'+(on?' class="on"':''))+'>'+t+'</button>';}
+  function num(f,l,v,ph){return '<label>'+l+'<input type="number" inputmode="numeric" data-zn="'+f+'" value="'+(v===null?'':v)+'"'+(ph?' placeholder="'+ph+'"':'')+'></label>';}
+  var all=q.room&&wfOwn()&&WF.st.length>2?b('data-wa="all"',null,'על כל החדר'):'';
+  function dot(f){f=isHex(f)?f:finP(f).c;return '<i style="background:'+f+'"></i>';}
+  if(Z.length)h+='<div class="wfl">'+b('data-wz=""',WF.z===null,'הקיר')+Z.map(function(e,i){return b('data-wz="'+i+'"',WF.z===i,dot(e.f)+'אזור '+(i+1));}).join('')+b('data-wa="add"',null,'+ אזור')+all+'</div>';
+  if(z||!Z.length)h+='<div class="wfl">'+[['a','כל הקיר'],['h','עד גובה'],['p','רק חלק'],['b','פס']].map(function(e){return b('data-ww="'+e[0]+'"',e[0]===k,e[1]);}).join('')+(Z.length?b('data-wa="del" aria-label="מחיקת האזור" title="מחיקת האזור"',null,dzSvg(DZ_I.del)):all)+'</div>';
+  if(z)h+='<div class="wfl">'+(k==='h'?num('y1','גובה',z.y1,wallH(q.w)):k==='b'?num('y0','מגובה',z.y0)+num('y1','עד',z.y1,wallH(q.w)):num('w','רוחב',z.w,n)+num('o','מרחק מ',z.o).replace('מ<input','<button type="button" data-wa="end">'+(z.s==='r'?'ימין':'שמאל')+' ⇄</button><input')+num('y0','מגובה',z.y0)+num('y1','עד',z.y1,wallH(q.w)))+'<label>ס״מ</label></div>';
+  var was=Array.prototype.map.call(bar.children,function(e){return e.scrollLeft;}),fo=bar.contains(document.activeElement)&&document.activeElement.getAttribute('data-zn');
+  bar.innerHTML=h;was.forEach(function(v,i){if(bar.children[i])bar.children[i].scrollLeft=v;});
+  if(fo){fo=bar.querySelector('[data-zn="'+fo+'"]');if(fo)fo.focus({preventScroll:true});}
+}
+function wfDraw(){
+  if(!WF.on)return;var q=wfAt(),c=T.r.domElement,w=c.clientWidth,h=c.clientHeight;if(!q||!w)return;
+  var R=c.getBoundingClientRect(),slim=dzOn(),land=slim&&window.innerHeight<=480,bar=$('wfBar'),dock=$('dzDock'),l=8,r=w-8,b=8,LW=Math.min(330,w*.46);
+  $('wfMap').innerHTML=wfMini();
+  var nm=wfNm().split(' · ');$('wfName').innerHTML='<b>'+nm[0]+'</b><small>'+nm[1]+'</small>';
+  wfBar();
+  if(!slim&&!$('dlgMat').hidden){var d=$('dlgMat').querySelector('.dlg-box').getBoundingClientRect();if(d.left>R.left+w*.4)r=d.left-R.left-12;}
+  $('wfNav').style.left=slim?'':(l+r)/2+'px';
+  /* from the bottom up: the choices, their kinds, where on the wall */
+  if(slim){
+    var ls=$('dzRail').querySelector('.dzls');if(land)r-=82+LW;else if(ls)b+=ls.offsetHeight+4;
+    dock.style.bottom=b+'px';dock.style.maxWidth=land?LW-8+'px':'';dock.style.right=land?'90px':'';if(!dock.hidden)b+=dock.offsetHeight+4;
+  }
+  bar.style.bottom=b+'px';bar.style.right=land?'90px':(slim?8:w-r)+'px';bar.style.left=land?r+8+'px':'';if(land)b=8;else if(!bar.hidden)b+=bar.offsetHeight+4;
+  var W=q.floor?q.W:q.b-q.a,H=q.floor?q.H:wallH(q.w),top=60,ah=h-b-top-24,k=Math.max(.05,Math.min((r-l-8)/W,ah/H));
+  WF.box={k:k,x:l+(r-l-W*k)/2,y:top+Math.max(0,(ah-H*k)/2),w:W*k,h:H*k};wfSvg();
+}
+/* the edges of an area that can be dragged */
+function wfGrips(z,E){
+  var k=zoneKind(z),mx=(E.x0+E.x1)/2,my=(E.y0+E.y1)/2,g=[['t',mx,E.y1]];if(k!=='h')g.push(['d',mx,E.y0]);
+  if(k==='p')g.push(['l',E.x0,my],['r',E.x1,my]);return g;
+}
+function wfSvg(){
+  var q=wfAt(),B=WF.box,c=T.r.domElement,h='',k=B.k,x1=B.x+B.w,y1=B.y+B.h;
+  function X(v){return (B.x+v*k).toFixed(1);}function Y(v){return (y1-v*k).toFixed(1);}
+  function rect(E,a){return '<rect x="'+X(E.x0)+'" y="'+Y(E.y1)+'" width="'+((E.x1-E.x0)*k).toFixed(1)+'" height="'+((E.y1-E.y0)*k).toFixed(1)+'" '+a+'/>';}
+  function tag(x,y,t){var n=t.length*7.6+16;x=clamp(x,n/2+4,c.clientWidth-n/2-4);return '<rect x="'+(x-n/2)+'" y="'+(y-12)+'" width="'+n+'" height="24" rx="12" fill="#141c27"/><text x="'+x+'" y="'+(y+4.500)+'" fill="#fff">'+t+'</text>';}
+  var hole='M'+B.x+' '+B.y+'H'+x1+'V'+y1+'H'+B.x+'Z';
+  if(q.floor)hole=q.F.map(function(r){var a=B.x+(r.x-q.x)*k-1,b=B.y+(r.y-q.y)*k-1;return 'M'+a+' '+b+'h'+(r.w*k+2)+'v'+(r.h*k+2)+'h'+(-r.w*k-2)+'z';}).join('');
+  /* the parts of a room may overlap: a mask, not an even-odd path */
+  h+='<defs><mask id="wfM"><rect width="100%" height="100%" fill="#fff"/><path d="'+hole+'" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="var(--paper)" mask="url(#wfM)"/>';
+  if(!q.floor){
+    var W=q.b-q.a,H=wallH(q.w),Z=zonesOf(q),D=WF.drag&&WF.drag.z;
+    h+='<rect x="'+B.x+'" y="'+y1+'" width="'+B.w+'" height="6" fill="var(--muted)"/>';
+    runFurn(q).forEach(function(f){h+=rect(f,'fill="none" stroke="#5b6675" stroke-opacity=".55" stroke-dasharray="4 4"');});
+    runOps(q).forEach(function(d){var a=wfX(q,d.a),b=wfX(q,d.b),on=WF.op===d.o;h+=rect({x0:Math.max(0,Math.min(a,b)),x1:Math.min(W,Math.max(a,b)),y0:d.y0,y1:Math.min(H,d.y1)},'fill="none" stroke="'+(on?'var(--accent)':'#5b6675')+'" stroke-width="'+(on?3:1)+'"');});
+    if(!WF.op)Z.forEach(function(z,i){
+      var on=i===WF.z,E=zoneBox(on&&D||z,W,H);
+      h+=rect(E,on?'fill="var(--accent)" fill-opacity="'+(D?.22:0)+'" stroke="var(--accent)" stroke-width="2.500"':'fill="none" stroke="#fff" stroke-opacity=".6"');
+    });
+    var z=WF.op||WF.z===null?null:D||Z[WF.z];
+    if(z){
+      var E=zoneBox(z,W,H),K=zoneKind(z),my=(E.y0+E.y1)/2;
+      wfGrips(z,E).forEach(function(g){h+='<circle cx="'+X(g[1])+'" cy="'+Y(g[2])+'" r="10" fill="var(--accent)" stroke="#fff" stroke-width="3"/>';});
+      if(K==='p')h+=tag((+X(E.x0)+ +X(E.x1))/2,+Y(my)+((E.x1-E.x0)*k<90?28:0),Math.round(E.x1-E.x0)+' ס״מ');
+      if(K!=='p'||z.y1!==null)h+=tag(+X((E.x0+E.x1)/2)+58,+Y(E.y1),Math.round(E.y1)+' ס״מ');
+      if(K==='b')h+=tag(+X((E.x0+E.x1)/2)+58,+Y(E.y0)+4,Math.round(E.y0)+' ס״מ');
+    }
+    h+='<text x="'+(B.x+B.w/2)+'" y="'+(y1+20)+'" fill="var(--muted)" style="font-weight:500;direction:rtl">'+(dzOn()?wfNm()+' · ':'')+'<tspan direction="ltr" unicode-bidi="embed">'+Math.round(W)+'×'+H+'</tspan> ס״מ</text>';
+  }
+  if(q.floor&&dzOn())h+='<text x="'+(B.x+B.w/2)+'" y="'+(y1+20)+'" fill="var(--muted)" style="font-weight:500;direction:rtl">'+wfNm()+'</text>';
+  $('wfSvg').innerHTML=h;
+}
+/* what stands against the wall, only as an outline: it helps to choose heights */
+function runFurn(q){
+  var w=q.w,L=wallLen(w),ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L,H=wallH(w);
+  return state.objs.filter(function(o){return o.type==='rect'&&o.kind!=='room'&&!OPEN_AIR.test(o.label||'');}).map(function(o){
+    if(furnKind(o,false)==='rug')return null;
+    var a=1e9,b=-1e9,n=1e9,f=-1e9;[[0,0],[1,0],[0,1],[1,1]].forEach(function(c){var x=o.x+o.w*c[0]-w.x1,y=o.y+o.h*c[1]-w.y1,s=x*ux+y*uy,d=(y*ux-x*uy)*q.side-w.t/2;a=Math.min(a,s);b=Math.max(b,s);n=Math.min(n,d);f=Math.max(f,d);});
+    if(n>12||n<-w.t/2-2||f<3||b<q.a+3||a>q.b-3)return null;
+    var x=wfX(q,Math.max(a,q.a)),X=wfX(q,Math.min(b,q.b)),y=botOf(o);return {x0:Math.min(x,X),x1:Math.max(x,X),y0:Math.min(H,y),y1:Math.min(H,y+furnH(o))};
+  }).filter(Boolean);
+}
+(function(){
+  var P=null,sv=$('wfSvg');
+  function cm(e){var r=sv.getBoundingClientRect(),B=WF.box;return {x:(e.clientX-r.left-B.x)/B.k,y:(B.y+B.h-(e.clientY-r.top))/B.k};}
+  sv.addEventListener('pointerdown',function(e){
+    if(P||e.button)return;var q=wfAt(),z=wfZone(),m=cm(e),k=WF.box.k,best=30;
+    P={id:e.pointerId,x:e.clientX,y:e.clientY,m:m,g:null};
+    if(z&&!q.floor){var E=zoneBox(z,q.b-q.a,wallH(q.w));
+      wfGrips(z,E).forEach(function(g){var d=Math.hypot(m.x-g[1],m.y-g[2])*k;if(d<best){best=d;P.g=g[0];}});
+      /* the line itself can be held too, not only its handle */
+      if(!P.g)wfGrips(z,E).forEach(function(g){var v=g[0]==='l'||g[0]==='r',d=v?Math.abs(m.x-g[1])*k:Math.abs(m.y-g[2])*k,on=v?m.y>E.y0&&m.y<E.y1:m.x>E.x0&&m.x<E.x1;if(on&&d<14)P.g=g[0];});}
+    try{sv.setPointerCapture(e.pointerId);}catch(x){}
+  });
+  sv.addEventListener('pointermove',function(e){
+    if(!P||e.pointerId!==P.id||!P.g)return;
+    if(!P.on&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<5)return;P.on=true;
+    var q=wfAt(),W=q.b-q.a,H=wallH(q.w),z=wfZone(),k=WF.box.k,m=cm(e),v=P.g==='l'||P.g==='r',S=v?[0,W]:[0,H],E;if(!z)return;E=zoneBox(z,W,H);
+    runOps(q).forEach(function(d){if(v)S.push(wfX(q,d.a),wfX(q,d.b));else S.push(d.y0,d.y1);});
+    zonesOf(q).forEach(function(o,i){if(i===WF.z)return;var b=zoneBox(o,W,H);if(v)S.push(b.x0,b.x1);else S.push(b.y0,b.y1);});
+    /* in steps of 5 cm, and it holds on to the edges of openings and other areas */
+    var p=v?m.x:m.y,g=P.g,n=Math.round(p/5)*5,D=6;if(v&&z.s==='r')n=W-Math.round((W-p)/5)*5;S.forEach(function(s){var d=Math.abs(s-p)*k;if(d<D){D=d;n=s;}});
+    if(g==='t')E.y1=clamp(n,E.y0+5,H);else if(g==='d')E.y0=clamp(n,0,E.y1-5);else if(g==='l')E.x0=clamp(n,0,E.x1-5);else E.x1=clamp(n,E.x0+5,W);
+    z=Object.assign({},z);z.y0=Math.round(E.y0);if(g==='t')z.y1=E.y1>=H-.5&&zoneKind(z)==='p'?null:Math.round(E.y1);
+    if(v){z.w=Math.round(E.x1-E.x0);z.o=Math.max(0,Math.round(z.s==='r'?W-E.x1:E.x0));}
+    WF.drag={z:z};wfSvg();
+  });
+  function up(e){
+    if(!P||e.pointerId!==P.id)return;var p=P,q=wfAt();P=null;
+    var d=WF.drag;WF.drag=null;
+    if(p.g&&p.on){
+      if(d&&e.type==='pointerup'){var Z=zonesOf(q);matBegin('drag'+Date.now());Z[WF.z]=d.z;wfPut(Z);matRebuild();renderMat();}else wfSvg();return;
+    }
+    if(e.type!=='pointerup')return;
+    var dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){wfGo(WF.i+(dx<0?1:-1));return;}
+    if(Math.hypot(dx,dy)>10||q.floor)return;
+    /* a tap: an opening, with a margin for the finger, or the area under it, or the wall */
+    var k=WF.box.k,W=q.b-q.a,H=wallH(q.w),m=p.m,op=null,best=14;
+    if(m.x*k<-14||m.x*k>W*k+14||m.y*k<-10||m.y>H+14/k)return;
+    runOps(q).forEach(function(o){if(o.o.type==='pass')return;var a=wfX(q,o.a),b=wfX(q,o.b),x=Math.max(Math.min(a,b)-m.x,m.x-Math.max(a,b),0),y=Math.max(o.y0-m.y,m.y-o.y1,0),r=Math.hypot(x,y)*k;if(r<best){best=r;op=o.o;}});
+    if(op){WF.op=op;WF.z=null;}
+    else{WF.op=null;WF.z=null;zonesOf(q).forEach(function(z,i){var E=zoneBox(z,W,H);if(m.x>=E.x0&&m.x<=E.x1&&m.y>=E.y0&&m.y<=E.y1)WF.z=i;});}
+    DZ.lv='opts';renderMat();
+  }
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+  $('wfNav').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.id==='wfX')wfClose();else wfGo(WF.i+ +b.getAttribute('data-st'));});
+  $('wfBar').addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b)return;var a=b.getAttribute('data-wa');
+    if(b.hasAttribute('data-ww'))wfWhere(b.getAttribute('data-ww'));
+    else if(b.hasAttribute('data-wz')){var i=b.getAttribute('data-wz');WF.z=i===''?null:+i;WF.op=null;renderMat();}
+    else if(a==='add')wfAdd();else if(a==='all')wfAll();else if(a==='del')wfDel();
+    else if(a==='end'){e.preventDefault();var q=wfAt(),Z=zonesOf(q),z=Z[WF.z];matBegin('end'+Date.now());z.s=z.s==='r'?'l':'r';wfPut(Z);matRebuild();renderMat();}
+  });
+  $('wfBar').addEventListener('change',function(e){
+    var f=e.target.getAttribute('data-zn');if(!f)return;
+    var q=wfAt(),W=q.b-q.a,H=wallH(q.w),Z=zonesOf(q),z=Z[WF.z],v=e.target.value.trim()===''?null:Math.round(+e.target.value);if(!z)return;
+    if(f==='y1')z.y1=v===null?(zoneKind(z)==='p'?null:H):clamp(v,z.y0+1,H);
+    else if(f==='y0')z.y0=clamp(v||0,0,(z.y1===null?H:z.y1)-1);
+    else if(f==='w')z.w=clamp(v===null?Math.floor(W-z.o):v,1,Math.floor(W));
+    else z.o=clamp(v||0,0,Math.floor(W)-1);
+    matBegin('num'+f);wfPut(Z);matRebuild();renderMat();
+  });
+  document.addEventListener('keydown',function(e){
+    if(!WF.on||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){wfGo(WF.i+(e.key==='ArrowRight'?1:-1));e.preventDefault();e.stopPropagation();}
+    else if(e.key==='Escape'){wfBack();e.stopPropagation();}
+  },true);
+})();
 function narrowScr(){try{return window.matchMedia('(max-width:760px)').matches;}catch(x){return false;}}
 /* the sheet that is open over the 3D view on a phone, or null */
 function tdSheet(){return !narrowScr()||view!=='3d'||dzOn()?null:!$('dlgMat').hidden?$('dlgMat').querySelector('.dlg-box'):sunOpen()?$('sunBox'):null;}
 /* on a phone a sheet covers the lower part of the 3D view: shift and shrink the picture so the model sits between the tools and the sheet */
 function tdFit(){
   if(!T.cam||!T.r)return;
+  if(WF.on){wfDraw();return;}
   var w=$('td').clientWidth,h=$('td').clientHeight,cover=0,bar=0,box=tdSheet();
   if(w&&h&&box){
     var tb=$('td').getBoundingClientRect(),want=sheetH(box);
@@ -9549,7 +10011,8 @@ function tdHi(){
   hookHover();
   if(T.hov)tdHover(null);
   (T.selB||[]).forEach(function(b){T.sc.remove(b);b.geometry.dispose();b.material.dispose();});T.selB=[];
-  if(!$('dlgMat').hidden&&MS.item&&T.pick){
+  if(WF.on)wfDraw();
+  if(!$('dlgMat').hidden&&MS.item&&T.pick&&!WF.on){
     var pp=MS.item.split('|'),k=pp[0],id=pp[1];
     T.pick.forEach(function(m){
       var u=m.userData;
@@ -9628,6 +10091,7 @@ var cabDragT=0;
   $('matRows').addEventListener('pointerup',end);$('matRows').addEventListener('pointercancel',end);
 })();
 function closeMat(){
+  if(WF.on)wfClose(true);
   $('dlgMat').hidden=true;matFull=false;$('vMat').classList.remove('on');dzSync();sheetSet('mid');tdHi();
   matCommit();matLast=null;save();
 }
@@ -9636,9 +10100,19 @@ function matGo(m,tab){MS=m;if(tab)matTab=tab;matApply=false;renderMat();$('matBo
 /* with the panel open, a tap in 3D picks what to colour: a floor opens its room, a wall side, a door or a window opens that item */
 /* what is under the pointer in 3D, as a scope for the colours panel: {ms, mesh, label}, {edge:true} on the top of a wall, or null */
 function tdHitMat(e){
+  var h=tdHitAt(e.clientX,e.clientY),far=e.pointerType==='touch'?T.mode==='inside'?[10,20,30]:[7,14]:[];
+  if(!far.length||h&&!h.edge&&h.ms.item&&h.ms.item[0]!=='w')return h;
+  /* a finger is wide: the nearest door, window, niche or lamp around it counts as touched */
+  for(var i=0;i<far.length;i++)for(var j=0;j<8;j++){
+    var q=tdHitAt(e.clientX+Math.cos(j*Math.PI/4)*far[i],e.clientY+Math.sin(j*Math.PI/4)*far[i]);
+    if(q&&!q.edge&&q.ms.item&&/^[danl]/.test(q.ms.item))return q;
+  }
+  return h;
+}
+function tdHitAt(X,Y){
   if(!T.pick||!T.pick.length||!T.r)return null;
   var r=T.r.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();
-  rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),T.cam);
+  rc.setFromCamera(new THREE.Vector2((X-r.left)/r.width*2-1,-((Y-r.top)/r.height*2-1)),T.cam);
   var hit=rc.intersectObjects(T.pick,false).filter(function(q){var u=q.object.userData;return !u.lamp||u.shown||(T.ceil&&T.ceil.visible);})[0];if(!hit)return null;
   var u=hit.object.userData,ms;
   if(u.room)ms={room:u.room};
@@ -9653,7 +10127,7 @@ function tdHitMat(e){
   else if(u.niche){var nq=byId(u.niche),nr=nq?nicheRoom(nq):null;ms={item:'n|'+u.niche,room:nr,label:'פנים הנישה'+(nr?' · '+esc(roomName(nr)):'')};}
   else return null;
   if(ms.room)ms.room=hostId(ms.room);
-  return {ms:ms,mesh:hit.object,label:ms.item?ms.label.replace(/&[^;]+;/g,''):'רצפה · '+roomName(ms.room)};
+  return {ms:ms,mesh:hit.object,at:hit.point,label:ms.item?ms.label.replace(/&[^;]+;/g,''):'רצפה · '+roomName(ms.room)};
 }
 function tdPickMat(e){
   if($('dlgMat').hidden)return false;
@@ -9663,8 +10137,8 @@ function tdPickMat(e){
   if(dzOn()){
     /* lamps or curtains are being chosen: a tap on a floor or a wall only changes the room */
     if(DZ.lv==='opts'&&/^(light|decor)$/.test(matTab)&&h.ms.room&&(!h.ms.item||h.ms.item[0]==='w')){matOne=null;matGo({room:h.ms.room},matTab);tdHover(null);return true;}
+    if(h.ms.item&&h.ms.item[0]==='w'&&!h.ms.ext&&wfOpen(h.ms,h.at))return true;
     DZ.lv='opts';
-    if(DZ.one&&h.ms.item&&h.ms.item[0]==='w'&&h.ms.room){matGo(h.ms);tdHover(null);return true;}
   }
   if(h.ms.item&&!(h.ms.item[0]==='w'&&h.ms.room))matGo(h.ms);
   else matGo(oneUp(h.ms.item?h.ms:{room:h.ms.room,item:'-'}),h.ms.item?'wall':'floor');
@@ -9988,7 +10462,7 @@ var TOUR=[
   {i:'✋ ✎',t:'שני מצבים: הזזה ועריכה',b:'<p>בפינת המסך יש שני כפתורים:</p><ul><li><b>✋ הזזת מסך</b> (ברירת המחדל): גוררים כדי להזיז את התצוגה, וצובטים או גוללים להגדלה. שום פריט לא זז בטעות.</li><li><b>✎ עריכה</b>: לחיצה על פריט בוחרת אותו ופותחת חלון עם המידות שלו, וגרירה מזיזה אותו.</li></ul>'},
   {i:'＋',t:'הוספת פריטים',b:'<ul><li>במחשב: הכפתורים בסרגל העליון (<b>+ קיר</b>, <b>+ חדר</b>, <b>+ דלת</b>, <b>+ חלון</b>, <b>+ נישה / מעבר</b>, <b>+ ריהוט…</b>, <b>+ חשמל…</b>, <b>+ אינסטלציה…</b>). בטלפון: הכל בכפתור <b>+ הוסף</b>.</li><li>הפריט מופיע במרכז המסך, וגוררים אותו למקום. בחלון שנפתח קובעים מידות, ולדלת, חלון או נישה גם <b>◠ קשת</b>.</li><li><b>🗂 שכבות</b>: עובדים על קירות וריהוט, חשמל או אינסטלציה, והשאר נעולות כדי שלא יזוזו.</li></ul>'},
   {i:'🧊',t:'שלוש תצוגות',b:'<ul><li><b>תוכנית</b>: מבט מלמעלה, כאן בונים.</li><li><b>חזית קיר</b>: מבט ישר על קיר אחד, לקביעת גובה של חלונות, נישות ושקעים. קיצור: לחיצה כפולה על קיר.</li><li><b>הדמיה 3D</b>: מבחוץ, מלמעלה, או <b>מבפנים</b>, ואז לחיצה על הרצפה הולכת לשם.</li></ul>'},
-  {i:'🎨',t:'צבעים וריצוף',b:'<ul><li>בהדמיה 3D: <b>🎨 צבעים וחומרים</b>. בשורה העליונה בוחרים את כל הבית או חדר אחד, או לוחצים בהדמיה על הרצפה או הקיר שלו. לכל חדר יכול להיות ריצוף משלו.</li><li>רצפה: פרקט, קרמיקה או בטון, עם גודל ופריסה. ב<b>📏 הנחיות לרצף</b> רואים את החיתוכים, ו<b>✨ התאם אוטומטית</b> מתקן חיתוך צר.</li><li><b>📋 החל גם על…</b> מעתיק חדר לחדרים אחרים.</li></ul>'},
+  {i:'🎨',t:'צבעים וריצוף',b:'<ul><li><b>חיפוי על חלק מהקיר</b>: במצב עיצוב לוחצים על קיר (במחשב על הכפתור <b>עיצוב מול הקיר</b>), והוא נפתח ישר מולכם. בוחרים עד גובה, רק חלק או פס, וגוררים את הקו או מקלידים מידה. מחליקים הצידה לקיר הבא.</li><li>בהדמיה 3D: <b>🎨 צבעים וחומרים</b>. בשורה העליונה בוחרים את כל הבית או חדר אחד, או לוחצים בהדמיה על הרצפה או הקיר שלו. לכל חדר יכול להיות ריצוף משלו.</li><li>רצפה: פרקט, קרמיקה או בטון, עם גודל ופריסה. ב<b>📏 הנחיות לרצף</b> רואים את החיתוכים, ו<b>✨ התאם אוטומטית</b> מתקן חיתוך צר.</li><li><b>📋 החל גם על…</b> מעתיק חדר לחדרים אחרים.</li></ul>'},
   {i:'📐',t:'ייצוא PDF, סיכום ושיתוף',b:'<ul><li><b>⬇ ייצוא PDF</b> (בטלפון בתפריט ⋯): בוחרים עמודים. תוכנית, מידות, חשמל, מים, פריסת ריצוף, חזיתות, פריסות קירות ורשימת פתחים. המידות מחושבות לבד ומתעדכנות בכל ייצוא.</li><li>בטלפון, אחרי הייצוא, <b>📤 שתף</b> שולח את הקובץ בוואטסאפ או במייל.</li><li><b>📋 סיכום</b> (בתפריט ⋯): נקודות לפי חדר וכל הפתחים, לשליחה כטקסט.</li></ul>'},
   {i:'💾',t:'שמירה, בדיקות והערות',b:'<ul><li>העבודה נשמרת אוטומטית <b>בדפדפן הזה בלבד</b>. כדי לשמור לצמיתות, לפתוח ממכשיר אחר או לשתף: <b>💾 שמירה ופתיחה</b>. בשיתוף בוחרים לכל אחד צפייה או עריכה, וכל שמירה נשמרת בהיסטוריה.</li><li><b>↶</b> מבטל כל פעולה.</li><li><b>⚠️</b> מסמן רהיט שחוסם דלת או נכנס לקיר, ו<b>💬</b> מוסיף הערה (לחיצה ארוכה על התוכנית).</li><li>ההדרכה הזו נמצאת תמיד בתפריט ⋯, תחת <b>📖 הדרכה קצרה</b>.</li></ul>'}
 ];
