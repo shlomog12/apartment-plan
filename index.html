@@ -631,6 +631,73 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
 #dlgMat .cn input{width:64px;height:44px;min-width:0;text-align:center;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);-moz-appearance:textfield}
 #dlgMat .cn input::-webkit-outer-spin-button,#dlgMat .cn input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #dlgMat .cn i{font-style:normal;color:var(--muted);font-size:13px}
+/* the colours panel: one line that says what is edited, the rooms, the kinds of rows as in the 3D bar, and a card for each subject */
+#dlgMat{--soft:color-mix(in srgb,var(--ink) 7%,transparent);--card:color-mix(in srgb,var(--ink) 4.5%,var(--panel))}
+#dlgMat h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+#dlgMat .dlg-box{border-radius:22px}
+#dlgMat .mhead{padding:8px 14px 0}
+#dlgMat .mscope{min-height:44px;gap:2px;padding:0}
+#dlgMat .ms{display:flex;flex-direction:column;justify-content:center;line-height:1.25;touch-action:none}
+#dlgMat .ms b,#dlgMat .ms small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dlgMat .ms b{font-size:18px;font-weight:700}
+#dlgMat .ms small{font-size:12px}
+#dlgMat .mscope button{height:44px;padding:0 9px;border:none;background:none;box-shadow:none;border-radius:12px;color:var(--accent);font-size:14px;font-weight:600}
+#dlgMat .mscope button:hover{background:var(--soft)}
+#dlgMat .mscope .sq{width:44px;padding:0}
+#dlgMat .mscope .ib{width:44px;height:44px;padding:6px;border-radius:50%;color:var(--ink);background:var(--soft) content-box;margin-inline-start:4px}
+#dlgMat .mscope .ib svg{width:18px;height:18px}
+#dlgMat .mrooms{flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -14px 0;padding:0 14px}
+#dlgMat .mrooms button{height:44px;border:4px solid transparent;border-inline-width:0;border-radius:22px;padding:0 14px;font-size:14px;font-weight:500;background:var(--soft) padding-box;box-shadow:none}
+#dlgMat .mrooms i{width:16px;height:16px;border-radius:50%}
+#dlgMat .mrooms b{width:6px;height:6px}
+#dlgMat .mrooms svg{width:17px;height:17px;margin:0}
+#dlgMat .mrooms button.on{background:var(--accent) padding-box;color:var(--paper);font-weight:700}
+#dlgMat .mrooms button.on b{background:currentColor}
+#dlgMat .mrooms .find{color:var(--accent)}
+#dlgMat .mtabs{gap:2px;margin:4px -14px 0;padding:2px 10px 8px}
+#dlgMat .mtabs button{display:flex;flex:1 0 auto;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:46px;height:50px;padding:0 5px;border:none;border-radius:14px;font-size:11.5px;line-height:1;font-weight:500}
+#dlgMat .mtabs svg{margin:0;width:21px;height:21px}
+#dlgMat .mtabs button.on{background:color-mix(in srgb,var(--accent) 18%,transparent);font-weight:700}
+#dlgMat .mbody{padding:10px 14px 18px}
+#dlgMat .matrow:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 10px;padding:14px;border:none;border-radius:18px;background:var(--card);overflow:clip}
+#dlgMat .matrow.cabtop:not([hidden]){top:-10px;margin:-10px -14px 10px;padding:12px 16px 8px;gap:6px;border-radius:0;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+#dlgMat .matrow .mh{font-size:15px;font-weight:700}
+#dlgMat .mfrom{font-size:13px;margin-top:-6px}
+#dlgMat .matrow:not(:has(.mh select))>*{grid-column:1/-1}
+#dlgMat .dlab{margin:0;font-size:13px;color:var(--muted);font-weight:500}
+#dlgMat .dlab small{font-size:11px}
+#dlgMat select,#dlgMat .mname input,#dlgMat .cn input{border:none;border-radius:12px;background-color:var(--soft)}
+#dlgMat select option{background:var(--panel);color:var(--ink)}
+#dlgMat .stp button,#dlgMat .stp input,#dlgMat .cbt button,#dlgMat .mquick button,#dlgMat .cn button{border:none;background:var(--soft);box-shadow:none}
+#dlgMat .mguide{border:none;border-radius:14px;padding:0 12px;background:var(--soft);font-size:13px}
+#dlgMat .mone{padding:4px;margin-bottom:10px;border-radius:16px;background:var(--soft)}
+#dlgMat .mone[hidden]{display:none}
+#dlgMat .mone button{border:none;border-radius:12px;background:none;box-shadow:none;margin:0;font-size:14px}
+#dlgMat .mone button.on{background:var(--accent);color:var(--paper);font-weight:700}
+#dlgMat .mapply{border:none;border-radius:18px;padding:14px;background:var(--card)}
+#dlgMat .mall{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--soft)}
+#dlgMat .mall p{padding:0}
+#dlgMat .mall button{height:44px;border:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent);font-size:14px;font-weight:700;box-shadow:none}
+#dlgMat .matrow .mathint{padding:0}
+/* samples: the colour or the picture itself, its name under it, and a ring around the chosen one */
+#dlgMat .sw{gap:10px;padding:4px;margin:-4px}
+#dlgMat .sw button,#dlgMat .swc{width:58px;height:70px;gap:7px;padding:0;border:none;background:none;box-shadow:none;border-radius:14px;overflow:visible;font-size:12px;color:var(--ink)}
+#dlgMat .sw i{height:44px;border-radius:14px;border:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+#dlgMat .sw .swc:not(.on) i{background:conic-gradient(#e9826f,#e8c86a,#8cc58a,#6fb3d8,#a08bd8,#e9826f)!important}
+#dlgMat .sw button.on,#dlgMat .sw .swc.on{color:var(--accent);font-weight:700;box-shadow:none}
+#dlgMat .sw :is(button,.swc).on i,#dlgMat .sw button.on .fp{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
+#dlgMat .sw:is(.wz,.dz,.hz,.cz) button{background:var(--soft);padding:7px 4px;border-radius:14px}
+#dlgMat .sw:is(.wz,.dz,.hz,.cz) button.on{background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
+#dlgMat .sw.dz svg{height:68px}
+#dlgMat .sw.lz button{width:76px;height:76px}
+#dlgMat .sw.lz .fp{display:block;width:100%;height:50px;flex:none;border-radius:14px}
+#dlgMat .sw.lz span{white-space:nowrap}
+#dlgMat .sw.lz button:has(span){width:auto;min-width:76px}
+#dlgMat .sw.pz button{width:auto;height:44px;padding:0 14px;justify-content:center;border:3px solid transparent;border-inline-width:0;border-radius:22px;background:var(--soft) padding-box;font-size:14px;white-space:nowrap}
+#dlgMat .sw.pz button.on{background:var(--accent) padding-box;color:var(--paper)}
+#dlgMat .fopt{display:grid;gap:8px}
+#dlgMat .fopt:has(.pz){grid-template-columns:62px minmax(0,1fr);align-items:center;gap:0}
+#dlgMat .fopt .pz{margin-inline-start:0;padding-inline-start:4px}
 .mrooms .find{border-style:dashed;border-color:var(--accent);color:var(--accent);font-weight:600}
 @media (min-width:761px){.app.v3d.matopen #zoomBox{right:400px}.app.matopen .toast{left:calc(50% - 195px);max-width:min(520px,calc(100% - 420px))}}
 @media (max-width:760px){
@@ -668,9 +735,6 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
   #dlgMat.peek .mbody,#dlgMat.peek .mtabs{display:none}
   #dlgMat.dlg.side.peek .dlg-box{height:auto;padding-bottom:8px}
   #dlgMat .mhead{padding-top:0}
-  #dlgMat h2{position:absolute;inset-inline-end:6px;top:19px;margin:0;z-index:1;background:var(--panel);padding-inline-start:6px}
-  #dlgMat h2 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #dlgMat .ib{width:44px;height:44px;border:none;background:none;font-size:24px}
   #dlgMat .dlg-box{position:relative}
   .mrooms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px 44px;padding-inline:12px 8px}
   .mrooms button{height:44px;border-radius:22px;padding:0 13px;font-size:14px}
@@ -713,6 +777,21 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
   .app.peek .sunbox:not(.only) :is(.sunrow,.sunends,#sunR){display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:760px){
+  #dlgMat.dlg.side .dlg-box{border-radius:26px 26px 0 0;border:none;height:var(--mh,clamp(290px,51vh,470px));box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+  #dlgMat .mhead{padding-top:0}
+  #dlgMat .grip{height:22px;margin-bottom:-2px}
+  #dlgMat .grip i{width:36px;height:4px}
+  #dlgMat .sw{margin:-4px -14px;padding:4px 14px}
+  #dlgMat .sw button,#dlgMat .swc{width:60px;height:70px}
+  #dlgMat .sw i{height:44px}
+  #dlgMat .mbody{padding-top:8px}
+  #dlgMat .mtabs{padding-bottom:6px}
+  #dlgMat .matrow.fl{gap:10px;padding-top:12px}
+  .sunbox:not(.only){border-radius:26px 26px 0 0;border:none}
+  .grip i{width:36px;height:4px}
+}
+@media (min-width:761px){#dlgMat .mrooms{flex-wrap:wrap;gap:6px;max-height:122px;overflow-y:auto;scrollbar-width:thin}#dlgMat .mrooms button{height:32px;border:none;padding:0 11px;font-size:13px}#dlgMat .sw.pz button{height:38px}#dlgMat .fopt:has(.pz){align-items:start}#dlgMat .fopt:has(.pz) .dlab{line-height:38px}#dlgMat .sw.ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}#dlgMat .sw.ft button{width:auto;min-width:0;height:auto;gap:5px}#dlgMat .sw.ft .fp{height:38px}#dlgMat .sw.ft span{white-space:normal}}
 </style>
 
 </head>
@@ -1166,9 +1245,9 @@ svg.cab .se{stroke-width:3.5;stroke-dasharray:none;fill:color-mix(in srgb,var(--
     <div class="dlg-box" role="dialog" aria-labelledby="matTitle">
       <div class="mhead">
         <div class="grip" id="matGrip" role="button" tabindex="0" aria-label="קיפול או פתיחה של החלונית" title="לחיצה מקפלת, גרירה משנה גובה"><i></i></div>
-        <h2 id="matTitle"><span>🎨 צבעים וחומרים</span><button type="button" id="matX" class="ib" aria-label="סגור" title="סגור (Esc)">×</button></h2>
+        <h2 id="matTitle">צבעים וחומרים</h2>
+        <div class="mscope"><span class="ms" id="matScope" aria-live="polite"></span><button type="button" id="matNameBtn" class="sq" aria-label="שינוי שם החדר וגבולותיו" title="שינוי שם החדר וגבולותיו"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2 2 0 0 1 3 3L8 18.500zM14.500 6l3.500 3.500"/></svg></button><button type="button" id="matApplyBtn">החל על…</button><button id="matReset" type="button">איפוס</button><button type="button" id="matX" class="ib" aria-label="סגור" title="סגור (Esc)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
         <div class="mrooms" id="matPick" role="group" aria-label="מה עורכים: כל הבית או חדר אחד"></div>
-        <div class="mscope"><span class="ms" id="matScope" aria-live="polite"></span><button type="button" id="matNameBtn" aria-label="שינוי שם החדר וגבולותיו" title="שינוי שם החדר וגבולותיו">✎ שם</button><button type="button" id="matApplyBtn">📋 החל גם על…</button><button id="matReset" type="button">איפוס</button></div>
         <div class="mtabs" id="matTabs" role="group" aria-label="מה צובעים"></div>
       </div>
       <div class="mbody" id="matBody">
@@ -3276,7 +3355,7 @@ var FLOOR_P={plain:[['בז׳','#d2bf9f'],['לבן','#ece9e3'],['אפור','#b4b4
   carpet:[['שמנת','#ddd3c2'],['אפור','#a5a5a3'],['חול','#c0aa8b'],['כחול','#5f7187'],['פחם','#56575a']]};
 /* small choices that come with a colour row */
 var MAT_S={
-  doorT:{n:'דגם',o:[['flat','חלקה'],['panel','2 פאנלים'],['tall','פאנל גבוה'],['shaker','שייקר'],['six','6 פאנלים'],['arch','פאנל קשת'],['lines','חריצי רוחב'],['vlines','חריצי אורך'],['geo','גאומטרי'],['inlay','פסי מתכת'],['slat','למלות עץ'],['glass','זכוכית חלבית'],['half','חצי זכוכית'],['strip','צוהר צר'],['grid','ברזל וזכוכית'],['steel','דלת כניסה'],['hid','נסתרת, כמו חזית ארון']]},
+  doorT:{n:'דגם',o:[['flat','חלקה'],['panel','2 פאנלים'],['tall','פאנל גבוה'],['shaker','שייקר'],['six','6 פאנלים'],['arch','פאנל קשת'],['lines','חריצי רוחב'],['vlines','חריצי אורך'],['geo','גאומטרי'],['inlay','פסי מתכת'],['slat','למלות עץ'],['glass','זכוכית חלבית'],['half','חצי זכוכית'],['strip','צוהר צר'],['grid','ברזל וזכוכית'],['steel','דלת כניסה'],['hid','נסתרת, כמו ארון']]},
   doorH:{n:'ידית',o:[['round','עגולה'],['square','מרובעת'],['curve','מעוגלת'],['plate','על פלטה'],['knob','גולה'],['bar','מוט משיכה']]},
   doorM:{n:'גימור הידית',o:[['nickel','ניקל מוברש'],['chrome','כרום מבריק'],['black','שחור מט'],['brass','פליז'],['bronze','ברונזה']]},
   doorF:{n:'משקוף',o:[['flat','ישר, בצבע הדלת'],['white','ישר לבן'],['class','קלאסי מעוטר'],['slim','דק ומודרני']]},
@@ -5320,7 +5399,7 @@ function cabPanel(id){
   var kit=isKitchenFurn(o),own=isHex(o.cc)?o.cc.toLowerCase():'',pal=rowsOf('kitchen'),hit=!own;
   h+='<div class="matrow"><div class="mh"><span>צבע הארון</span></div><div class="sw"><button type="button" data-ck=""'+(own?'':' class="on" aria-pressed="true"')+'><i style="background:'+(kit?mats().kitchen:'#c8b79c')+'"></i>'+(kit?'כמו במטבח':'רגיל')+'</button>'+
     pal.map(function(q){var on=q[1].toLowerCase()===own;if(on)hit=true;return '<button type="button" data-ck="'+q[1]+'"'+(on?' class="on" aria-pressed="true"':'')+'><i style="background:'+q[1]+'"></i>'+q[0]+'</button>';}).join('')+
-    '<label class="swc'+(hit?'':' on')+'" title="כל צבע אחר"><i style="background:'+(own||mats().kitchen)+'"></i>🎨 אחר…<input type="color" data-ck="1" value="'+(own||mats().kitchen)+'" aria-label="צבע אחר לארון"></label></div></div>';
+    '<label class="swc'+(hit?'':' on')+'" title="כל צבע אחר"><i style="background:'+(own||mats().kitchen)+'"></i>אחר…<input type="color" data-ck="1" value="'+(own||mats().kitchen)+'" aria-label="צבע אחר לארון"></label></div></div>';
   h+='<div class="matrow"><div class="mh"><span>כל הארון</span></div><div class="mopts">'+num('גובה','fh',S.h,'ס״מ')+'</div><div class="cbt">'+
     (k==='cabinet'&&S.h>150?b('ceil','⇧ עד התקרה')+b('row','🧱 שורה אחת עם הארונות שליד',chain.length<2,chain.length<2?'אין ארון גבוה או מקרר שנוגע בו':'אותו גובה, אותו עומק ואותו קו לדלתות העליונות. מקרר שעומד ביניהם נכנס לתוך השורה'):'')+
     (k==='upper'?b('ceil','⇧ עד התקרה'):'')+b('turn','↻ החזית לצד השני')+(cabRaw(o)?b('auto','↺ חלוקה אוטומטית'):'')+'</div></div>';
@@ -8438,7 +8517,7 @@ function roomCustom(id){
 function swBtns(key,list,cur,name,own){
   var c=String(cur||'').toLowerCase(),hit=false;
   var h='<div class="sw">'+list.map(function(p){var on=p[1]&&p[1].toLowerCase()===c;if(on)hit=true;return '<button type="button" data-mk="'+key+'" data-v="'+p[1]+'"'+(on?' class="on" aria-pressed="true"':'')+'><i style="background:'+p[1]+'"></i>'+p[0]+'</button>';}).join('');
-  if(cur)h+='<label class="swc'+(!hit&&own?' on':'')+'" title="כל צבע אחר"><i style="background:'+cur+'"></i>🎨 אחר…<input type="color" data-mk="'+key+'" value="'+cur+'" aria-label="צבע אחר ל'+name+'"></label>';
+  if(cur)h+='<label class="swc'+(!hit&&own?' on':'')+'" title="כל צבע אחר"><i style="background:'+cur+'"></i>אחר…<input type="color" data-mk="'+key+'" value="'+cur+'" aria-label="צבע אחר ל'+name+'"></label>';
   return h+'</div>';
 }
 /* one row: name, colour, presets, and either "inherited from ..." or a reset. below: what follows the colours (floor size, layout, tiler's notes) */
@@ -8447,19 +8526,63 @@ function matRow(name,key,col,list,own,from,extra,below){
   if(from)h+='<div class="mfrom">'+(own?'מותאם · <button type="button" class="lnk" data-mk="'+key+'" data-v="">✕ חזרה ל'+from+'</button>':from)+'</div>';
   return h+swBtns(key,list,col,name,own)+(below||'')+'</div>';
 }
+/* a small drawing of a floor: its material and the way it is laid */
+function floorPic(type,lay,col){
+  var W=60,H=44,dk=lumOf(col)>115,ln='stroke="'+(dk?'rgba(0,0,0,.34)':'rgba(255,255,255,.42)')+'"',s='',c2,i,j,x,y;
+  function P(d,a){return '<path d="'+d+'" '+(a||ln+' fill="none"')+'/>';}
+  function rows(w,h,step,al){var d='',n=0;for(y=0;y<H;y+=h,n++){d+='M0 '+y+'H'+W;for(x=((n*step)%w)-w;x<W;x+=w)d+='M'+x.toFixed(1)+' '+y+'v'+h;}return P(d,al);}
+  function turned(t){return '<g transform="rotate(45 30 22)">'+t+'</g>';}
+  function chk(){var t='';c2=floorC2(type,lay,col);for(i=-2;i<7;i++)for(j=-2;j<6;j++)if((i+j)&1)t+='<rect x="'+i*12+'" y="'+j*11+'" width="12" height="11" fill="'+c2+'"/>';return t;}
+  if(type==='concrete')s='<g fill="'+(dk?'#000':'#fff')+'" opacity=".09"><ellipse cx="14" cy="12" rx="16" ry="8"/><ellipse cx="46" cy="30" rx="18" ry="9"/><ellipse cx="20" cy="38" rx="10" ry="4"/></g>';
+  else if(type==='carpet'){for(y=2;y<H;y+=4)for(x=(y%8?2:4);x<W;x+=4)s+='M'+x+' '+y+'l1.500 1.500';s=P(s);}
+  else if(type==='hex'){
+    c2=floorC2(type,lay,col);for(i=-1;i<6;i++)for(j=-1;j<5;j++){x=i*13.5;y=j*15.6+(i&1?7.8:0);var k=(i*2+j*5+20)%3;
+      s+='<path d="M'+(x-9)+' '+y+'l4.500 -7.800h9l4.500 7.800l-4.500 7.800h-9z" '+ln+' fill="'+(lay==='dots'&&k===0?c2:lay==='mix'?hexMix(col,dk?'#000000':'#ffffff',k*.1):col)+'"/>';}
+  }else if(type==='decor'){
+    for(i=0;i<3;i++)for(j=0;j<3;j++){x=i*22-3;y=j*22-11;s+='<g transform="translate('+(x+11)+' '+(y+11)+')"><rect x="-11" y="-11" width="22" height="22" fill="'+DECO_BG+'" stroke="rgba(0,0,0,.25)"/><path fill="'+col+'" d="'+
+      ({star:'M0 -9L2.500 -2.500L9 0L2.500 2.500L0 9L-2.500 2.500L-9 0L-2.500 -2.500z',petal:'M0 0Q0 -9 9 -9Q9 0 0 0Q9 0 9 9Q0 9 0 0Q0 9 -9 9Q-9 0 0 0Q-9 0 -9 -9Q0 -9 0 0',diam:'M0 -9L9 0L0 9L-9 0zM0 -4L-4 0L0 4L4 0z',cross:'M-3 -9H3V-3H9V3H3V9H-3V3H-9V-3H-3z'}[lay]||'M0 -9L9 0L0 9L-9 0z')+'"/></g>';}
+  }else if(lay==='herring'){for(i=-3;i<6;i++)for(j=-4;j<8;j++){x=i*16+j*8;y=j*8;s+='M'+x+' '+y+'h16v8h-16zM'+x+' '+(y+8)+'h8v16h-8z';}s=turned(P(s));}
+  else if(lay==='chevron'){for(x=0;x<=W;x+=15)s+='M'+x+' 0V44';for(i=-2;i<8;i++){s+='M0 '+(i*7+9);for(j=1;j<5;j++)s+='L'+j*15+' '+(i*7+(j&1?0:9));}s=P(s);}
+  else if(type==='parquet'||type==='deck')s=rows(lay==='half'?30:37,type==='deck'?9:7.4,lay==='half'?15:23,type==='deck'?'stroke="rgba(0,0,0,.55)" stroke-width="1.600" fill="none"':'');
+  else if(lay==='check'||lay==='checks')s=chk();
+  else if(lay==='checkd')s=turned(chk());
+  else if(isTl(type))s=lay==='diag'?turned('<g transform="translate(-20 -20) scale(1.7)">'+rows(9,8,0)+'</g>'):rows(20,lay==='half'||lay==='third'?11:14.7,lay==='half'?10:lay==='third'?6.67:0);
+  if(type==='marble')s+=P('M-2 12C12 8 16 24 30 20S48 6 62 12M20 46C26 34 40 38 50 28',ln+' fill="none" stroke-width=".8"');
+  if(type==='terrazzo'){var q='';for(i=0;i<34;i++)q+='<circle cx="'+((i*37+i*i*11)%61)+'" cy="'+((i*29+i*i*7)%45)+'" r="'+(1+i%3*.5)+'" fill="'+['#8b5e48','#5d6a70','#c9a36b','#f5f2ea'][i%4]+'" opacity=".75"/>';s+=q;}
+  return '<svg class="fp" viewBox="0 0 60 44" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="44" fill="'+col+'"/>'+s+'</svg>';
+}
+/* a floor: what it is made of, then its size and layout, and only then the colours. own: the type chosen in this scope; fo: floorOpts */
+function floorRow(name,ft,F,own,from,inhT,colBtns,fo,guide,below){
+  var L=FLOOR_T.slice();if(from)L.unshift(['',from]);
+  return '<div class="matrow fl" data-tab="floor"><div class="mh"><span>'+name+'</span></div><div class="sw lz ft" role="group" aria-label="סוג '+name+'">'+L.map(function(t){
+    var ty=t[0]||inhT,on=t[0]===own;return '<button type="button" data-ft="'+ft+'" data-ftv="'+t[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+floorPic(ty,FLOOR_LAY[ty]?FLOOR_LAY[ty][0][0]:'',ty===F.type?F.show:FLOOR_P[ty][0][1])+'<span>'+t[1]+'</span></button>';}).join('')+'</div>'+
+    (fo?fo.look:/^(plain|concrete|carpet)$/.test(F.type)?'<p class="mathint">גודל ופריסה מופיעים כאן כשבוחרים אריחים או פרקט.</p>':'')+
+    '<div class="fopt col"><span class="dlab">צבע</span>'+colBtns+'</div>'+(fo?fo.gr+guide:'')+(below||'')+'</div>';
+}
+/* rooms whose floor is not the one of the house, and the button that gives all of them the same one */
+function floorAll(MT){
+  var own=roomRects().filter(function(q){return !partHost(q)&&hasFloorOwn(roomOver(q.id));}),A=floorOf({id:'',label:''},MT),B=floorOf({id:'',label:'רחצה'},MT);
+  var wet=A.type!=='plain'&&roomRects().some(function(q){return isWetRoom(q.label);})&&['type','show','sz','lay','gr'].some(function(k){return A[k]!==B[k];});
+  if(!own.length&&!wet)return '';
+  return '<div class="mall"><p class="mathint">'+(own.length?(own.length===1?'לחדר אחד יש':'ל־'+own.length+' חדרים יש')+' ריצוף משל'+(own.length===1?'ו':'הם')+(wet?', ולחדרים הרטובים רצפה נפרדת':''):'לחדרים הרטובים יש רצפה נפרדת')+'.</p><button type="button" id="matFloorAll">אותו ריצוף בכל הבית</button></div>';
+}
 /* size, layout and grout of a tiled or parquet floor. keys: the keys to store under; inh: label of the inherited value, or null at house level */
 function floorOpts(F,keys,cur,inh){
   if(!FLOOR_SZ[F.type])return '';
-  function sel(k,label,list,v,inhV){
-    var h='<label>'+label+' <select data-fk="'+k+'">';
-    if(inh)h+='<option value="">כמו בבית ('+inhV+')</option>';
-    list.forEach(function(it){var val=typeof it==='string'?it:it[0],t=typeof it==='string'?it:it[1];h+='<option value="'+val+'"'+(v===val?' selected':'')+'>'+t+'</option>';});
-    return h+'</select></label>';
-  }
   function nm(list,v){for(var i=0;i<list.length;i++){if(list[i]===v)return v;if(list[i][0]===v)return list[i][1];}return v;}
-  var h='<div class="mopts">'+sel(keys[0],'גודל (ס״מ)',FLOOR_SZ[F.type],cur[0],inh&&inh.sz)+sel(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],inh&&nm(FLOOR_LAY[F.type],inh.lay));
-  if(isTl(F.type))h+=sel(keys[2],'רובה',FLOOR_GR,cur[2],inh&&nm(FLOOR_GR,inh.gr));
-  h+='</div>';
+  function sel(k,label,list,v,inhV){
+    var h='<label>'+label+' <select data-fk="'+k+'">';if(inh)h+='<option value="">כמו בבית ('+inhV+')</option>';
+    list.forEach(function(it){h+='<option value="'+it[0]+'"'+(v===it[0]?' selected':'')+'>'+it[1]+'</option>';});return h+'</select></label>';
+  }
+  function num(v){return '<bdi dir="ltr">'+v+'</bdi>';}
+  /* choices to tap: the inherited one first */
+  function pick(k,label,list,v,inhV,pic){
+    var L=list.map(function(it){return typeof it==='string'?[it,num(it)]:it;});if(inh)L.unshift(['','כמו בבית'+(pic?'':' · '+inhV)]);
+    return '<div class="fopt"><span class="dlab">'+label+'</span><div class="sw '+(pic?'lz':'pz')+'" role="group" aria-label="'+label+'">'+L.map(function(q){
+      return '<button type="button" data-mk="'+k+'" data-v="'+q[0]+'" aria-pressed="'+(q[0]===v)+'"'+(q[0]===v?' class="on"':'')+'>'+(pic?floorPic(F.type,q[0]||inh.lay,F.show):'')+'<span>'+q[1]+'</span></button>';}).join('')+'</div></div>';
+  }
+  var h=pick(keys[0],'גודל <small>ס״מ</small>',FLOOR_SZ[F.type],cur[0],inh&&num(inh.sz))+pick(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],'',true);
+  var gr=isTl(F.type)?pick(keys[2],'רובה',FLOOR_GR,cur[2],inh&&nm(FLOOR_GR,inh.gr)):'';
   function numIn(k,label,v,iv){
     var val=v===''||v===undefined||v===null?'':v;
     return '<span class="mnum"><span>'+label+'</span><span class="stp"><button type="button" data-st="'+k+'" data-d="5" aria-label="'+label+' 5 ס״מ יותר">+</button>'+
@@ -8474,20 +8597,20 @@ function floorOpts(F,keys,cur,inh){
   var at=(ax==='c'&&ay==='c')?'ממרכז החדר':(nm(FLOOR_AX,ax).replace(/ \(.*\)/,'')+' · '+nm(FLOOR_AY,ay).replace(/ \(.*\)/,''));
   var sx=+(cur[5]!==''&&cur[5]!=null?cur[5]:(inh?inh.dx:0))||0,sy=+(cur[6]!==''&&cur[6]!=null?cur[6]:(inh?inh.dy:0))||0;
   if(sx||sy)at+=' · הוזז '+[sx?sx+' ימינה':'',sy?sy+' למטה':''].filter(Boolean).join(', ');
-  return {look:h,guide:g,at:at};
+  return {look:h,gr:gr,guide:g,at:at};
 }
 /* the folded "for the tiler" section: start point, shifts, and (for a room) the cuts at each wall */
 var matGuideOpen=false;
 function guideBox(o,cuts,pic,fix){
   var warn=/⚠/.test(cuts||'');
-  return '<details class="mguide"'+(matGuideOpen?' open':'')+'><summary><span class="gt">📏 הנחיות לרצף</span><span class="gs">'+(warn?'<b>⚠ חיתוך צר</b>':'התחלה: '+o.at)+'</span></summary>'+
+  return '<details class="mguide"'+(matGuideOpen?' open':'')+'><summary><span class="gt">הנחיות לרצף</span><span class="gs">'+(warn?'<b>⚠ חיתוך צר</b>':'התחלה: '+o.at)+'</span></summary>'+
     '<p class="gh">מאיפה מתחילים אריחים שלמים, ואיפה יהיו החיתוכים. מופיע בעמוד פריסת הריצוף בייצוא PDF.</p>'+
     o.guide+(pic||'')+(cuts?'<div class="mcuts'+(warn?' warn':'')+'">'+cuts+'</div>':'')+(warn&&fix?'<div class="row"><button type="button" id="matAuto" class="pri">✨ התאם אוטומטית</button><span class="gh" style="align-self:center">מזיז את נקודת ההתחלה כך שהחיתוך הצר יהיה רחב ככל האפשר</span></div>':'')+'</details>';
 }
 function rowsOf(k){for(var i=0;i<MAT_ROWS.length;i++)if(MAT_ROWS[i].k===k)return MAT_ROWS[i].p;return [];}
 function kitRoom(r){return /מטבח/.test(r.label||'')||state.objs.some(function(o){if(o.type!=='rect'||o.kind==='room')return false;var x=o.x+o.w/2,y=o.y+o.h/2;return x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h&&(isTop(o)||/כיור מטבח|כיריים/.test(o.label||''));});}
 /* what a strip of samples is about */
-function swKey(e){var b=e.querySelector('button');return b?['data-mk','data-cp','data-ct','data-co','data-ck','data-cab'].map(function(a){return b.hasAttribute(a)?a+(a==='data-mk'?b.getAttribute(a):''):'';}).join(''):'';}
+function swKey(e){var b=e.querySelector('button');return b?['data-ftv','data-mk','data-cp','data-ct','data-co','data-ck','data-cab'].map(function(a){return b.hasAttribute(a)?a+(a==='data-mk'?b.getAttribute(a):''):'';}).join(''):'';}
 function renderMat(){
   if(MS.room)MS.room=hostId(MS.room);
   var MT=mats(),h='',rooms=roomRects().filter(function(q){return !partHost(q);});
@@ -8503,12 +8626,14 @@ function renderMat(){
       if(R.k==='ext'&&!MT.set.ext)col=MT.wall;
       if(fl&&type!=='plain'&&!MT.set[R.k])col=FLOOR_P[type][0][1];
       if(fl&&type==='plain'&&!MT.set[R.k])col=fl==='wet'?'#bccdd4':'#d2bf9f';
-      var sel=fl?'<select data-ft="'+fl+'" aria-label="סוג '+R.n+'">'+FLOOR_T.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===type?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>':'';
       var list=fl?FLOOR_P[type].concat(type==='plain'?[['לפי החדר','']]:[]):R.p,opts='';
-      if(fl){var HF=floorOf({id:'',label:fl==='wet'?'רחצה':''},MT),o0=matObj()||{};var fo=floorOpts(HF,[fl+'Sz',fl+'Lay',fl+'Gr',fl+'Ax',fl+'Ay',fl+'Dx',fl+'Dy'],[HF.sz,HF.lay,HF.gr,HF.ax,HF.ay,o0[fl+'Dx'],o0[fl+'Dy']],null);opts=fo?fo.look+guideBox(fo,''):'';}
+      if(fl){
+        var HF=floorOf({id:'',label:fl==='wet'?'רחצה':''},MT),o0=matObj()||{},fo=floorOpts(HF,[fl+'Sz',fl+'Lay',fl+'Gr',fl+'Ax',fl+'Ay',fl+'Dx',fl+'Dy'],[HF.sz,HF.lay,HF.gr,HF.ax,HF.ay,o0[fl+'Dx'],o0[fl+'Dy']],null);
+        h+=floorRow(R.n,fl,Object.assign({},HF,{show:col}),type,'',type,swBtns(R.k,list,col,R.n,!!MT.set[R.k]),fo,fo?guideBox(fo,''):'',fl==='floor'?floorAll(MT):'');return;
+      }
       if(R.s)opts+='<div class="mopts">'+R.s.map(function(q){return selOf(q,MAT_S[q].n,MAT_S[q].o,MT[q],null);}).join('')+'</div>';
       if(R.k==='door')opts=doorOpts(MT,null,col);if(R.k==='alu')opts=winOpts(MT,null,col);
-      h+=matRow(R.n,R.k,col,list,!!MT.set[R.k],null,sel,opts);
+      h+=matRow(R.n,R.k,col,list,!!MT.set[R.k],null,'',opts);
     }
   if(MS.item&&MS.item[0]==='l'){
     var lid=MS.item.slice(2),lR=MS.room?roomOver(MS.room):{};
@@ -8526,14 +8651,14 @@ function renderMat(){
   }else if(MS.room){
     var R=roomOver(MS.room),rm=byId(MS.room),F=floorOf(rm,MT),wet=isWetRoom(rm.label);
     var ht=wet?MT.wet:MT.floor,tn=function(t){for(var i=0;i<FLOOR_T.length;i++)if(FLOOR_T[i][0]===t)return FLOOR_T[i][1];return t;};
-    var sel='<select data-ft="floor" aria-label="סוג ריצוף"><option value="">כמו בבית ('+tn(ht)+')</option>'+FLOOR_T.map(function(t){return '<option value="'+t[0]+'"'+(R.floor===t[0]?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>';
     var HF=floorOf({id:'',label:rm.label},MT);
     if(FLOOR_P[R.floor]&&R.floor!==HF.type)HF={sz:FLOOR_SZ[F.type]?FLOOR_SZ[F.type][0]:'',lay:FLOOR_LAY[F.type]?FLOOR_LAY[F.type][0][0]:'',gr:'light'};
     if(!HF.ax){HF.ax='c';HF.ay='c';HF.dx=0;HF.dy=0;}
     var fo=floorOpts(F,['sz','lay','gr','ax','ay','dx','dy'],[R.sz||'',R.lay||'',R.gr||'',R.ax||'',R.ay||'',R.dx,R.dy],HF);
     var LL=fo?floorLayout(rm,F):null;
-    var opts=fo?fo.look+guideBox(fo,cutsText(LL),LL?cutsPic(rm,F,LL):'',!!bestStart(rm,F)):'';
-    h+=matRow('ריצוף','floorC',F.show,FLOOR_P[F.type],!!(R.floor||R.floorC||R.sz||R.lay||R.gr||R.ax||R.ay||R.dx||R.dy),'כמו בבית',sel,opts);
+    var fown=!!(R.floor||R.floorC||R.sz||R.lay||R.gr||R.ax||R.ay||R.dx||R.dy);
+    h+=floorRow('ריצוף','floor',F,FLOOR_P[R.floor]?R.floor:'','כמו בבית',ht,swBtns('floorC',FLOOR_P[F.type],F.show,'ריצוף',fown),fo,fo?guideBox(fo,cutsText(LL),LL?cutsPic(rm,F,LL):'',!!bestStart(rm,F)):'',
+      fown?'<div class="mfrom"><button type="button" class="lnk" data-mk="floorC" data-v="">חזרה לריצוף של הבית</button></div>':'');
     h+=matRow('קירות','wall',isHex(R.wall)?R.wall:MT.wall,rowsOf('wall'),isHex(R.wall),'כמו בבית');
     h+=finRow('ציפוי קירות','fin',finP(R.fin),'כמו בבית');
     h+=matRow('דלתות שנפתחות לחדר','door',isHex(R.door)?R.door:MT.door,rowsOf('door'),hasDoorOwn(R),'כמו בבית','',doorOpts(R,MT,isHex(R.door)?R.door:MT.door));
@@ -8572,6 +8697,7 @@ function renderMat(){
    Every .matrow is placed in a tab by the key of its first swatch or list: MAT_TAB, or `tab` on its MAT_ROWS entry, or data-tab on the
    element itself; an unknown key goes to "עוד". A tab with no rows is not shown. */
 var MAT_TABS=[['floor','רצפה'],['wall','קירות'],['open','דלתות וחלונות'],['kit','מטבח'],['light','תאורה'],['decor','וילונות'],['more','עוד']];
+var TAB_I={floor:'M3 9l9-5 9 5-9 5zM7.500 6.500l9 5M16.500 6.500l-9 5M3 14l9 5 9-5',wall:'M4 5h16v14H4zM4 9.700h16M4 14.300h16M10 5v4.700M15 9.700v4.600M9 14.300V19',open:'M6 21V3h12v18M3.500 21h17M14.500 12v1.500',kit:'M4 10h16v10H4zM12 10v10M9.500 13v2M14.500 13v2M3 10h18M8 10V6.500a2 2 0 0 1 4 0',light:'M12 3v5M6 15a6 6 0 0 1 12 0zM10 18a2 2 0 0 0 4 0',decor:'M3 4h18M5 4c0 7 0 11-1 16h5c1.500-5 1-10 0-16M19 4c0 7 0 11 1 16h-5c-1.500-5-1-10 0-16',more:'M5 12h.01M12 12h.01M19 12h.01'};
 var MAT_TAB={floorC:'floor',wetC:'floor',wall:'wall',fin:'wall',finC:'wall',wetFin:'wall',wetFinC:'wall',ext:'wall',door:'open',doorT:'open',alu:'open',kitchen:'kit',kitchenT:'kit',kitchenH:'kit',kitchenG:'kit',doorH:'open',doorM:'open',doorF:'open',winT:'open',winS:'open',winP:'open',lampM:'light',counter:'kit',counterT:'kit',stool:'kit',stoolT:'kit',splash:'kit',splashC:'kit',lamp:'light',cur:'decor',curC:'decor'};
 var matTab='floor',matWas='',matOne=null; /* matOne: the wall, door or window last tapped, to paint only it */
 function rowTab(el){
@@ -8584,6 +8710,7 @@ function inView(box){
   var o=box.querySelector('.on');if(!o)return;
   var a=box.getBoundingClientRect(),b=o.getBoundingClientRect();
   if(b.left<a.left+12||b.right>a.right-12)box.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
+  if(b.top<a.top||b.bottom>a.bottom)box.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
 }
 /* two rooms with one name are told apart by a number */
 function chipName(r,rooms){
@@ -8599,16 +8726,16 @@ function nameRoom(v){
   renderMat();
 }
 function matChrome(rooms,MT){
-  var nAuto=wallSpaces().rooms.length,strip=$('matPick'),sl=strip.scrollLeft,kind=MS.item?MS.item[0]:'',on=MS.ext||kind==='a'||(kind==='c'&&!MS.room)?'':(MS.room||'');
+  var nAuto=wallSpaces().rooms.length,strip=$('matPick'),sl=strip.scrollLeft,su=strip.scrollTop,kind=MS.item?MS.item[0]:'',on=MS.ext||kind==='a'||(kind==='c'&&!MS.room)?'':(MS.room||'');
   function chip(id,name,col,own){return '<button type="button" data-room="'+id+'" aria-pressed="'+(on===id)+'"'+(on===id?' class="on"':'')+(own?' title="לחדר הזה יש בחירה משלו"':'')+'>'+(col?'<i style="background:'+col+'"></i>':'')+name+(own?'<b role="img" aria-label="יש בחירה משלו"></b>':'')+'</button>';}
-  strip.innerHTML=chip('','🏠 כל הבית','',false)+(nAuto?'<button type="button" class="find" id="matFind">✨ '+(nAuto===1?'הוסף חדר שזוהה':'הוסף '+nAuto+' חדרים שזוהו')+'</button>':'')+rooms.map(function(r){return chip(r.id,esc(chipName(r,rooms)),floorOf(r,MT).show,roomCustom(r.id));}).join('');
-  strip.scrollLeft=sl;inView(strip);
+  strip.innerHTML=chip('','<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/></svg>כל הבית','',false)+(nAuto?'<button type="button" class="find" id="matFind">+ '+(nAuto===1?'הוסף חדר שזוהה':'הוסף '+nAuto+' חדרים שזוהו')+'</button>':'')+rooms.map(function(r){return chip(r.id,esc(chipName(r,rooms)),floorOf(r,MT).show,roomCustom(r.id));}).join('');
+  strip.scrollLeft=sl;strip.scrollTop=su;inView(strip);
   var rm=MS.room?byId(MS.room):null,nm=rm?esc(chipName(rm,rooms)):'',R=rm?roomOver(MS.room):{},own=[],nOwn=rooms.filter(function(r){return roomCustom(r.id);}).length,txt;
   if(hasFloorOwn(R))own.push('ריצוף');if(isHex(R.wall)||R.fin)own.push('קירות');if(hasDoorOwn(R))own.push('דלתות');if(R.lamp||R.lampM)own.push('מנורה');if(R.cur||R.curC)own.push('וילונות');
   if(rm&&!own.length&&roomCustom(MS.room))own.push('פריט');
-  if(MS.item)txt='עורכים: <b>'+MS.label+'</b>';
-  else if(rm)txt='עורכים: <b>'+nm+'</b> <small>'+(own.length?own.join(', ')+' משלו':'הכול כמו בבית')+'</small>';
-  else txt='עורכים: <b>כל הבית</b>'+(nOwn?' <small>'+(nOwn===1?'לחדר אחד יש':'ל־'+nOwn+' חדרים יש')+' בחירה משלו'.replace(/ו$/,nOwn===1?'ו':'הם')+'</small>':'');
+  if(MS.item)txt='<b>'+MS.label+'</b>';
+  else if(rm)txt='<b>'+nm+'</b><small>'+(own.length?own.join(', ')+' משלו':'הכול כמו בבית')+'</small>';
+  else txt='<b>כל הבית</b>'+(nOwn?'<small>'+(nOwn===1?'לחדר אחד יש':'ל־'+nOwn+' חדרים יש')+' בחירה משלו'.replace(/ו$/,nOwn===1?'ו':'הם')+'</small>':'');
   $('matScope').innerHTML=txt;
   $('matNameBtn').hidden=!rm||!!MS.item;if(!rm||MS.item||matNaming!==MS.room)matNaming=null;
   $('matNameBtn').classList.toggle('on',!!matNaming);
@@ -8618,15 +8745,15 @@ function matChrome(rooms,MT){
       '<div class="mquick"><button type="button" data-ra="edit">📐 שינוי גבולות בתוכנית</button><button type="button" data-ra="del">🗑 מחיקת החדר</button>'+
       (openTo(rm)?'<button type="button" data-ra="join">🔗 צירוף ל'+esc(roomName(openTo(rm).id))+'</button>':'')+(partsOf(rm.id).length?'<button type="button" data-ra="split">✂ הפרדת החלקים שצורפו</button>':'')+'</div>':'';
   }
-  $('matApplyBtn').hidden=!!MS.item||!rm||rooms.length<2;$('matApplyBtn').textContent=matApply?'✕ ביטול':'📋 החל גם על…';
+  $('matApplyBtn').hidden=!!MS.item||!rm||rooms.length<2;$('matApplyBtn').textContent=matApply?'ביטול':'החל על…';
   var set=matObj()&&Object.keys(matObj()).some(function(k){return !/^(id|type|north)$/.test(k);});
-  $('matReset').hidden=!!MS.item||matApply||(rm?!roomCustom(MS.room):!set);$('matReset').textContent=rm?'איפוס':'איפוס הכול';
+  $('matReset').hidden=!!MS.item||matApply||(rm?!roomCustom(MS.room):!set);$('matReset').title=rm?'איפוס: החדר יחזור להיות כמו בבית':'איפוס כל הצבעים והחומרים';$('matReset').setAttribute('aria-label',rm?'איפוס החדר':'איפוס הכול');
   /* tabs */
   var rows=Array.prototype.slice.call($('matRows').querySelectorAll('.matrow')),tabs=rows.map(rowTab);
   if(!MS.item&&tabs.length&&tabs.indexOf(matTab)<0)matTab=tabs[0];
   var bar=MAT_TABS.filter(function(t){return tabs.indexOf(t[0])>=0;}),bs=$('matTabs').scrollLeft;
   $('matTabs').hidden=!!MS.item||matApply;
-  $('matTabs').innerHTML=bar.map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===matTab)+'"'+(t[0]===matTab?' class="on"':'')+'>'+t[1]+'</button>';}).join('');
+  $('matTabs').innerHTML=bar.map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(t[0]===matTab)+'"'+(t[0]===matTab?' class="on"':'')+'><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+TAB_I[t[0]]+'"/></svg>'+t[1]+'</button>';}).join('');
   $('matTabs').scrollLeft=bs;inView($('matTabs'));
   var first=true;
   rows.forEach(function(e,i){var show=!matApply&&(!!MS.item||tabs[i]===matTab);e.hidden=!show;e.classList.toggle('first',show&&first);if(show)first=false;});
@@ -8911,18 +9038,24 @@ $('matRows').addEventListener('change',function(e){
   if(fk){setMat(fk,e.target.value||null);if(fk==='cur')setMat('curC',null);renderMat();return;}
   var fn=e.target.getAttribute('data-fn');
   if(fn){var v=e.target.value.trim();setMat(fn,v===''||!isFinite(v)?null:Math.round(+v));renderMat();return;}
-  var ft=e.target.getAttribute('data-ft');
-  if(ft){
-    if(MS.room){setMat('floor',e.target.value||null);['floorC','sz','lay','gr'].forEach(function(q){setMat(q,null);});}
-    else{setMat(ft,e.target.value);setMat(ft==='wet'?'wetC':'floorC',null);}
-    renderMat();return;
-  }
   if(e.target.type==='color')renderMat();
 });
 $('matRows').addEventListener('click',function(e){
   var cc=e.target.closest&&e.target.closest('[data-cc]');
   if(cc){var cv=cc.getAttribute('data-cc').split(',');CE.i=+cv[0];CE.j=+cv[1];renderMat();return;}
   var t=e.target.closest&&e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-ftv')){
+    var ft=t.getAttribute('data-ft'),fv=t.getAttribute('data-ftv');matWas='?';
+    if(MS.room){setMat('floor',fv||null);['floorC','sz','lay','gr'].forEach(function(q){setMat(q,null);});}
+    else{setMat(ft,fv);setMat(ft==='wet'?'wetC':'floorC',null);}
+    renderMat();return;
+  }
+  if(t.id==='matFloorAll'){
+    matBegin('floorAll');var fo=matRoot(),fa=floorOf({id:'',label:''},mats());
+    Object.keys(fo.rooms||{}).forEach(function(id){['floor','floorC','sz','lay','gr','ax','ay','dx','dy'].forEach(function(q){delete fo.rooms[id][q];});if(!Object.keys(fo.rooms[id]).length)delete fo.rooms[id];});
+    ['Sz','Lay','Gr','Ax','Ay','Dx','Dy'].forEach(function(q){if(fo['floor'+q]===undefined)delete fo['wet'+q];else fo['wet'+q]=fo['floor'+q];});
+    fo.wet=fa.type;fo.wetC=fa.show;matRebuild();renderMat();flashAct('אותו ריצוף בכל הבית','↶ ביטול',function(){doUndo();if(!$('dlgMat').hidden)renderMat();},8000);return;
+  }
   if(t.id==='matAuto'&&MS.room){
     var arm=byId(MS.room),bs=arm?bestStart(arm,floorOf(arm,mats())):null;if(!bs)return;
     setMat('ax','c');setMat('ay','c');if(bs.dx!==null)setMat('dx',bs.dx||null);setMat('dy',bs.dy||null);renderMat();
