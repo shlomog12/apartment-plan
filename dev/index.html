@@ -723,7 +723,8 @@ svg.cab.big .gp.v{cursor:ew-resize}
 #dlgMat .sw:is(.wz,.dz,.hz,.cz) button.on{background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:inset 0 0 0 2px var(--accent)}
 #dlgMat .sw.dz svg{height:68px}
 #dlgMat .sw.lz button{width:76px;height:76px}
-#dlgMat .sw.lz .fp{display:block;width:100%;height:50px;flex:none;border-radius:14px}
+#dlgMat .sw.lz .fp{display:block;width:100%;height:50px;flex:none;border-radius:14px;background-size:cover}
+#dlgMat .sw.lz .fp.none{background:linear-gradient(135deg,#f4f2ee,#dcd8cf)}
 #dlgMat .sw.lz span{white-space:nowrap}
 #dlgMat .sw.lz button:has(span){width:auto;min-width:76px}
 #dlgMat .sw.pz button{width:auto;height:44px;padding:0 14px;justify-content:center;border:3px solid transparent;border-inline-width:0;border-radius:22px;background:var(--soft) padding-box;font-size:14px;white-space:nowrap}
@@ -3435,7 +3436,20 @@ var FIN={
   fans:{n:'טפט מניפות',p:[['ירוק','#5d7a6c'],['כחול','#3f5670'],['שמנת','#e6dcc7'],['ורוד','#dcb9ab']]},
   stripe:{n:'טפט פסים',p:[['בז׳','#e2d8c6'],['אפור','#d5d5d2'],['כחול','#c5d1da'],['ירוק','#cdd5c4']]}
 };
-function finP(s){var a=String(s||'').split(':');return has(FIN,a[0])?{k:a[0],c:isHex(a[1])?a[1]:FIN[a[0]].p[0][1]}:s==='none'?{k:'none'}:null;}
+/* everything that can be laid on a floor can cover a wall too: 'f-type:#colour:size:layout:grout:direction', drawn by floorCanvas */
+FLOOR_T.forEach(function(q){if(q[0]!=='plain')FIN['f-'+q[0]]={n:q[0]==='carpet'?'ריפוד בד':q[1],t:isTl(q[0])||q[0]==='concrete'?1:0,fl:q[0],p:FLOOR_P[q[0]]};});
+FIN.marb.n='שיש 60×120';
+var FIN_DIR=[['x','לרוחב'],['y','לגובה']];
+function finP(s){
+  var a=String(s||'').split(':');if(s==='none')return {k:'none'};if(!has(FIN,a[0]))return null;
+  var f={k:a[0],c:isHex(a[1])?a[1]:FIN[a[0]].p[0][1]},t=FIN[a[0]].fl;if(!t)return f;
+  function one(L,v,d){return L&&flOpt(L,v)?v:d;}
+  f.sz=one(FLOOR_SZ[t],a[2],FLOOR_SZ[t]?FLOOR_SZ[t][0]:'');f.lay=one(FLOOR_LAY[t],a[3],FLOOR_LAY[t]?FLOOR_LAY[t][0][0]:'');
+  f.gr=isTl(t)?one(FLOOR_GR,a[4],'light'):'';f.dir=longPiece(t,f.sz,f.lay)&&a[5]==='y'?'y':'x';return f;
+}
+function finS(f){return FIN[f.k].fl?[f.k,f.c,f.sz,f.lay,f.gr,f.dir].join(':').replace(/:+$/,''):f.k+':'+f.c;}
+/* the same covering as a floor, for the functions that draw floors */
+function finF(f){return {type:FIN[f.k].fl,col:f.c,sz:f.sz,lay:f.lay,gr:f.gr,dir:f.dir};}
 /* the covering of one side of a wall in a room, or null for paint */
 function finOf(roomId,wid,side,MT,label){
   var f=finP(matItems()['f|'+wid+'|'+side+'|'+(roomId||'')]);
@@ -3444,11 +3458,11 @@ function finOf(roomId,wid,side,MT,label){
 }
 var FIN_CV={};
 /* one repeat of a covering, in cm; the bottom left corner of the picture sits at the start of the wall, on the floor */
-function finCanvas(f){
-  var key=f.k+f.c;if(FIN_CV[key])return FIN_CV[key];
+function finCanvas(f,small){
+  var key=f.k+f.c;if(!small&&FIN_CV[key])return FIN_CV[key];
   if(Object.keys(FIN_CV).length>8)FIN_CV={};
   var k=f.k,col=f.c,Z={metro:[120,120],zel:[120,120],fing:[60,60],porc:[240,240],marb:[240,240],brick:[125,120],stone:[200,160],slats:[60,240],board:[60,60],micro:[240,240],leaf:[90,90],fans:[60,60],stripe:[40,40]}[k],pw=Z[0],ph=Z[1];
-  var N=k==='board'||k==='stripe'||k==='fans'?512:1024,c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'),px=pw/N,seed=31,i,j,lum=lumOf(col),R={c:c,pw:pw,ph:ph,rough:.9,bump:0};
+  var N=small||(k==='board'||k==='stripe'||k==='fans'?512:1024),c=document.createElement('canvas');c.width=c.height=N;var x=c.getContext('2d'),px=pw/N,seed=31,i,j,lum=lumOf(col),R={c:c,pw:pw,ph:ph,rough:.9,bump:0};
   function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
   x.scale(N/pw,N/ph);x.fillStyle=col;x.fillRect(0,0,pw,ph);
   function photo(im,x0,y0,w,h,turn,cm,al){
@@ -3506,19 +3520,28 @@ function finCanvas(f){
     var ln=lum<150?'rgba(232,214,170,.85)':'rgba(150,118,70,.75)',rr=10;
     for(j=8;j>=-1;j--)for(i=-1;i<4;i++){var fx=i*20+(j&1?10:0),fy=ph-j*10+10;x.fillStyle=col;x.beginPath();x.arc(fx,fy,rr,Math.PI,0);x.fill();x.strokeStyle=ln;[1,.8,.6,.4,.2].forEach(function(s,n){x.lineWidth=n?.22:.42;x.beginPath();x.arc(fx,fy,rr*s,Math.PI,0);x.stroke();});}
   }else if(k==='stripe'){for(i=0;i<4;i++){x.fillStyle=shade(col,.91);x.fillRect(i*10,0,5,ph);x.fillStyle=shade(col,.8);x.fillRect(i*10+5,0,.14,ph);x.fillRect(i*10-.07,0,.14,ph);}x.fillStyle=shade(col,.8);x.fillRect(pw-.07,0,.07,ph);}
-  return FIN_CV[key]=R;
+  return small?R:FIN_CV[key]=R;
 }
 /* the material of a covering; its picture is laid by finUV. userData.avg: the colour it gives the room */
 function finMat(f,cache){
-  var key='fin'+f.k+f.c;if(cache[key])return cache[key];
-  var C=finCanvas(f),t=new THREE.CanvasTexture(C.c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=T.r.capabilities.getMaxAnisotropy();
+  var fl=FIN[f.k].fl,key='fin'+(fl?finS(f):f.k+f.c),m;if(cache[key])return cache[key];
+  if(fl==='carpet'){m=cache[key]=m3(hexN(f.c),{roughness:1,tex:'fabric',texK:1.3,envMapIntensity:.3});m.userData={avg:lin(hexN(f.c)).multiplyScalar(.97)};return m;}
+  var C=fl?floorCanvas(finF(f)):finCanvas(f),t=new THREE.CanvasTexture(C.c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=T.r.capabilities.getMaxAnisotropy();
   var o={map:t,roughness:C.rough,envMapIntensity:C.rough<.2?.8:.62};if(C.bump){o.bumpMap=t;o.bumpScale=C.bump;}
-  var m=cache[key]=m3(0xffffff,o);m.shadowSide=THREE.FrontSide;m.userData={pw:C.pw,ph:C.ph,avg:lin(hexN(f.c)).multiplyScalar(C.avg||.97)};return m;
+  /* as in floorMesh: a joint lighter than its tile is turned over, so that it is not raised */
+  if(fl){o.bumpMap=t;o.bumpScale=(isTl(fl)&&fl!=='decor'&&f.gr==='light'&&parseInt(f.c.slice(3,5),16)<195?-1:1)*(fl==='concrete'?.0015:.004);}
+  m=cache[key]=m3(0xffffff,o);m.shadowSide=THREE.FrontSide;m.userData={pw:C.pw,ph:C.ph,rot:C.rot||0,up:f.dir==='y',avg:lin(hexN(fl?floorAvg(fl,f.lay,f.c):f.c)).multiplyScalar(C.avg||.97)};return m;
 }
 /* lay coverings on the two faces of a piece of wall, in real size, running on from piece to piece */
 function finUV(m,p,n){
   var P=m.geometry.attributes.position,N=m.geometry.attributes.normal,U=m.geometry.attributes.uv;
-  for(var i=0;i<P.count;i++){var z=N.getZ(i),f=z>.5?p:z<-.5?n:null;if(f)U.setXY(i,(P.getX(i)+m.position.x)*100/f.userData.pw,(P.getY(i)+m.position.y)*100/f.userData.ph);}
+  for(var i=0;i<P.count;i++){
+    var z=N.getZ(i),f=z>.5?p:z<-.5?n:null,D=f&&f.userData;if(!D||!D.pw)continue;
+    var X=(P.getX(i)+m.position.x)*100,Y=(P.getY(i)+m.position.y)*100,X0=X,c,s;
+    if(D.up){X=-Y;Y=X0;}
+    if(D.rot){c=Math.cos(D.rot);s=Math.sin(D.rot);X0=X;X=X*c+Y*s;Y=Y*c-X0*s;}
+    U.setXY(i,X/D.pw,Y/D.ph);
+  }
   U.needsUpdate=true;
 }
 function matObj(){for(var i=0;i<state.objs.length;i++)if(state.objs[i].type==='mat')return state.objs[i];return null;}
@@ -4102,7 +4125,7 @@ function tdBuild(){
       var fp=finOf(ip,w.id,1,MT,rp&&rp.label),fn=finOf(im,w.id,-1,MT,rn&&rn.label);
       return {p:fp?finMat(fp,MC):mc(hp,PL),n:fn?finMat(fn,MC):mc(hn,PL),hp:hp,hn:hn,fp:fp,fn:fn,ud:{wall:w.id,rp:ip,rm:im,ep:ep,em:em}};
     }
-    function wbox(x0,x1,y0,y1,z0,z1){
+    function wbox(x0,x1,y0,y1,z0,z1,at){ /* at: ends that stand at an opening, 1 start, 2 end */
       var full=z0===undefined;if(full){z0=-t/2;z1=t/2;}
       var cuts=[x0].concat(K.filter(function(v){return v>x0+.5&&v<x1-.5;}),[x1]);
       /* neighbours that look the same and belong to the same rooms are one piece; the ends where pieces meet are not drawn,
@@ -4120,7 +4143,9 @@ function tdBuild(){
       }
       ps.forEach(function(q,i){
         var hid=q.c.fp?q.c.p:q.c.fn?q.c.n:noMat; /* beside a covering a hidden end would let light through the crack */
-        var m=boxZ(g,q.a,q.b,y0,y1,z0,z1,[i+1<ps.length?hid:wmat,i?hid:wmat,wmat,wmat,q.c.p,q.c.n]);
+        /* the end at an opening shows through the joint with the piece under it: covered too, and the opening gets its own painted side */
+        var cv=q.c.fp||q.c.fn;
+        var m=boxZ(g,q.a,q.b,y0,y1,z0,z1,[i+1<ps.length||cv&&at&2?hid:wmat,i||cv&&at&1?hid:wmat,wmat,wmat,q.c.p,q.c.n]);
         if(m){m.userData=q.c.ud;T.pick.push(m);if(q.c.fp||q.c.fn)finUV(m,q.c.fp&&q.c.p,q.c.fn&&q.c.n);}
         if(full&&y0===0&&y1>30)[[q.c.ud.rp,1],[q.c.ud.rm,-1]].forEach(function(f){var rm=f[0]&&byId(f[0]);if(rm&&!isWetRoom(rm.label)&&!OPEN_AIR.test(rm.label||''))skirt(TK,w,q.a,q.b,f[1],skm);});
       });
@@ -4178,17 +4203,17 @@ function tdBuild(){
       list.push({o:o,a:s-o.w/2,b:s+o.w/2,s:s,zs:zs});
     });
     list.sort(function(p,q){return p.a-q.a;});
-    var cur=-t/2;
+    var cur=-t/2,past=0;
     list.forEach(function(it){
       var a=Math.max(it.a,cur),b=Math.max(it.b,a),o=it.o,r=riseOf(o);
-      wbox(cur,a,0,H);
+      wbox(cur,a,0,H,undefined,undefined,past|2);past=1;
       var top=Math.min(H,o.sl+o.h),ys=top-r;
       if(isNiche(o)){
         /* cut into the wall: wall between the bays, and behind each bay what is left of the wall */
         var bx=bays(o),zb0=it.zs>0?-t/2:t/2-(t-o.depth),zb1=it.zs>0?-t/2+(t-o.depth):t/2,zr0=it.zs>0?zb1:-t/2,zr1=it.zs>0?t/2:zb0,c0=a,nmi=nmatOf(o,it.s);
         bx.forEach(function(q){
           var qa=Math.max(a,it.s+q[0]),qb=Math.min(b,it.s+q[1]);if(qb<=qa)return;
-          wbox(c0,qa,0,H);
+          wbox(c0,qa,0,H,undefined,undefined,3);
           wtop(qa,qb,top,r,H,undefined,undefined,nmi);
           if(o.sl>0)wbox(qa,qb,0,o.sl);
           wbox(qa,qb,o.sl,top,zb0,zb1);
@@ -4196,12 +4221,13 @@ function tdBuild(){
           shelves(o,qa,qb,o.sl,ys,zr0,zr1);
           c0=qb;
         });
-        wbox(c0,b,0,H);
+        wbox(c0,b,0,H,undefined,undefined,3);
         cur=b;return;
       }
       /* a hair into the wall beside them, or the joints show as thin lines */
       if(r>0)wtop(a,b,top,r,H);else wtop(a-.15,b+.15,top,r,H);
       if(o.sl>0)wbox(a-.15,b+.15,0,o.sl);
+      [[a,a+.7,a-2],[b-.7,b,b+2]].forEach(function(q){var c=wcol(q[2]);if(c.fp||c.fn)boxZ(g,q[0],q[1],o.sl,r>0?ys:top,-t/2+.02,t/2-.02,wmat);});
       var w2=b-a;
       if(o.type==='door'){
         /* the leaf is built separately (td3Doors) so it can be open or closed; an arch above it is fixed glass */
@@ -4231,7 +4257,7 @@ function tdBuild(){
       }
       cur=b;
     });
-    wbox(cur,L+t/2,0,H);
+    wbox(cur,L+t/2,0,H,undefined,undefined,past);
   });
   root.add(TK.group());
   td3Doors(root,function(c){
@@ -8758,7 +8784,7 @@ function setMat(k,v){
   if(fk){
     /* a covering and its colour are kept together */
     var ik=MS.item?'f'+MS.item.slice(1):null;k=fk[1];
-    if(fk[2]&&v!==null){var fc=finP(ik?matItems()[ik]:R0[k]);if(!fc||fc.k==='none')fc=finShown(k);v=fc?fc.k+':'+v:null;}
+    if(fk[2]&&v!==null){var fc=finP(ik?matItems()[ik]:R0[k]);if(!fc||fc.k==='none')fc=finShown(k);if(fc)fc.c=v;v=fc?finS(fc):null;}
     if(ik){o.items=o.items||{};if(v===null)delete o.items[ik];else o.items[ik]=v;matRebuild();return;}
   }
   if(MS.item){o.items=o.items||{};if(DOOR_K.indexOf(k)>=0||WIN_K.indexOf(k)>=0||/^lampM?$/.test(k)){k=k+'|'+MS.item.slice(2);if(v===null)delete o.items[k];else o.items[k]=v;}else if(v===null)delete o.items[MS.item];else o.items[MS.item]=v;}
@@ -8834,7 +8860,7 @@ function doorOpts(own,inh,col){
 function hasDoorOwn(R){return isHex(R.door)||DOOR_K.some(function(k){return !!R[k];});}
 /* the covering seen in the present scope, its own or inherited */
 function finShown(k){
-  var MT=mats(),r;if(!MS.room)return MT[k]&&MT[k].k!=='none'?MT[k]:null;
+  var MT=mats(),r;if(!MS.room||k==='splash')return MT[k]&&MT[k].k!=='none'?MT[k]:null;
   r=byId(MS.room);if(MS.item){var p=MS.item.split('|');return finOf(p[3]||MS.room,p[1],+p[2],MT,r&&r.label);}
   return finOf(MS.room,'','',MT,r&&r.label);
 }
@@ -8844,9 +8870,43 @@ function selOf(k,label,list,v,inh){
   return '<label>'+(label?label+' ':'')+'<select data-fk="'+k+'"'+(label?'':' aria-label="בחירה"')+'>'+(inh!==null&&inh!==undefined?'<option value="">'+(nm(inh)?'כמו בבית ('+nm(inh)+')':'כמו בבית')+'</option>':'')+list.map(function(q){return '<option value="'+q[0]+'"'+(q[0]===v?' selected':'')+'>'+q[1]+'</option>';}).join('')+'</select></label>';
 }
 function tbl(T){return Object.keys(T).map(function(k){return [k,T[k].n];});}
+var FIN_PIC={};
+/* a small picture of a covering that is not a floor type: a piece of its own drawing */
+function finPic(k,c){
+  var key=k+c+(GRAIN_IMG.stone?1:0)+(GRAIN_IMG.wood?1:0);if(FIN_PIC[key])return FIN_PIC[key];
+  var R=finCanvas({k:k,c:c},256),q=document.createElement('canvas'),w=Math.min(R.pw,/^(zel|fing|slats|board|stripe)$/.test(k)?40:k==='porc'||k==='marb'?130:64)/R.pw*256,h=Math.min(256,w*.7*R.pw/R.ph);q.width=112;q.height=78;
+  q.getContext('2d').drawImage(R.c,0,256-h,w,h,0,0,112,78);return FIN_PIC[key]=q.toDataURL('image/jpeg',.8);
+}
+/* the covering of walls: kind, size, direction, layout, colour and grout, as for a floor. up: the scope it is inherited from */
 function finRow(name,k,own,up,only){
-  var s=finShown(k),list=[['none',only?'בלי':'צבע בלבד']].concat(Object.keys(FIN).filter(function(q){return !only||only(q);}).map(function(q){return [q,FIN[q].n];}));
-  return matRow(name,k+'C',s?s.c:null,s?FIN[s.k].p:[],!!own,up,selOf(k,'',list,own?own.k:up?'':'none',up?'':null));
+  var s=finShown(k),fl=s&&FIN[s.k].fl,now=own?own.k:up?'':'none',KS=Object.keys(FIN).filter(function(q){return !only||only(q);});
+  /* the kinds of the floor first */
+  KS.sort(function(a,b){return (FIN[b].fl?1:0)-(FIN[a].fl?1:0);});
+  var L=(up?[['',up]]:[]).concat([['none',only?'בלי':'צבע בלבד']],KS.map(function(q){return [q,FIN[q].n];}));
+  function face(q){
+    var f=q===''?s:q==='none'?null:s&&s.k===q?s:finP(q);if(!f)return '<span class="fp none"></span>';
+    return FIN[f.k].fl?floorPic(FIN[f.k].fl,f.lay,f.c,f.dir):'<span class="fp" style="background-image:url('+finPic(f.k,f.c)+')"></span>';
+  }
+  function strip(part,label,list,v,pic){
+    return '<div class="fopt"><span class="dlab">'+label+'</span><div class="sw '+(pic?'lz':'pz')+'" role="group" aria-label="'+label.replace(/<.*/,'')+'">'+list.map(function(q){
+      if(typeof q==='string')q=[q,'<bdi dir="ltr">'+q+'</bdi>'];var on=q[0]===v;
+      return '<button type="button" data-fw="'+k+'|'+part+'" data-v="'+q[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+(pic?pic(q[0]):'')+'<span>'+q[1]+'</span></button>';}).join('')+'</div></div>';
+  }
+  var h='<div class="matrow fl" data-tab="'+(k==='splash'?'kit':'wall')+'"><div class="mh"><span>'+name+'</span></div><div class="sw lz ft" role="group" aria-label="סוג '+name+'">'+L.map(function(q){
+    var on=q[0]===now;return '<button type="button" data-fw="'+k+'|k" data-v="'+q[0]+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+face(q[0])+'<span>'+q[1]+'</span></button>';}).join('')+'</div>';
+  if(fl&&FLOOR_SZ[fl]){
+    h+=strip('sz','גודל <small>ס״מ</small>',FLOOR_SZ[fl],s.sz);
+    if(longPiece(fl,s.sz,s.lay))h+=strip('dir','כיוון',FIN_DIR.map(function(q){return [q[0],dirPic(q[0])+q[1]];}),s.dir);
+    h+=strip('lay',fl==='hex'?'גוונים':fl==='decor'?'דוגמה':'פריסה',FLOOR_LAY[fl],s.lay,function(q){return floorPic(fl,q,s.c,longPiece(fl,s.sz,q)?s.dir:'x');});
+  }
+  if(s)h+='<div class="fopt col"><span class="dlab">צבע</span>'+swBtns(k+'C',FIN[s.k].p,s.c,name,!!own)+'</div>';
+  if(fl&&isTl(fl))h+=strip('gr','רובה',FLOOR_GR,s.gr);
+  return h+'</div>';
+}
+/* one choice in the row above */
+function finSet(k,part,v){
+  if(part==='k'){setMat(k,v===''||(v==='none'&&!MS.room&&!MS.item)?null:v);return;}
+  var f=finShown(k);if(!f)return;f=Object.assign({},f);f[part]=v;setMat(k,finS(f));
 }
 /* the room an item belongs to: a side of a wall, or a lamp */
 function itemRoom(k){var p=k.split('|');if(!/^lampM?$/.test(p[0]))return p[3]&&hostId(p[3]);var q=byId(p[1]),r=q?spaceAt(q.x,q.y):null;return r?hostId(r.id):undefined;}
@@ -8923,7 +8983,7 @@ function floorOpts(F,keys,cur,inh){
     return '<div class="fopt"><span class="dlab">'+label+'</span><div class="sw '+(pic?'lz':'pz')+'" role="group" aria-label="'+label+'">'+L.map(function(q){
       return '<button type="button" data-mk="'+k+'" data-v="'+q[0]+'" aria-pressed="'+(q[0]===v)+'"'+(q[0]===v?' class="on"':'')+'>'+(pic?floorPic(F.type,q[0]||inh.lay,F.show,longPiece(F.type,F.sz,q[0]||inh.lay)?dirNow:'x'):'')+'<span>'+q[1]+'</span></button>';}).join('')+'</div></div>';
   }
-  var h=pick(keys[0],'גודל <small>ס״מ</small>',FLOOR_SZ[F.type],cur[0],inh&&num(inh.sz))+(longPiece(F.type,F.sz,F.lay)?pick(keys[7],'כיוון',FLOOR_DIR.map(function(q){return [q[0],'<svg class="dr" viewBox="0 0 20 20" aria-hidden="true"><rect '+(q[0]==='x'?'x="1.500" y="6" width="17" height="8"':'x="6" y="1.500" width="8" height="17"')+' rx="1.500"/></svg>'+q[1]];}),cur[7],inh&&nm(FLOOR_DIR,inh.dir)):'')+pick(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],'',true);
+  var h=pick(keys[0],'גודל <small>ס״מ</small>',FLOOR_SZ[F.type],cur[0],inh&&num(inh.sz))+(longPiece(F.type,F.sz,F.lay)?pick(keys[7],'כיוון',FLOOR_DIR.map(function(q){return [q[0],dirPic(q[0])+q[1]];}),cur[7],inh&&nm(FLOOR_DIR,inh.dir)):'')+pick(keys[1],F.type==='decor'||F.type==='hex'?'דוגמה':'פריסה',FLOOR_LAY[F.type],cur[1],'',true);
   var gr=isTl(F.type)?pick(keys[2],'רובה',FLOOR_GR,cur[2],inh&&nm(FLOOR_GR,inh.gr)):'';
   function numIn(k,label,v,iv){
     var val=v===''||v===undefined||v===null?'':v;
@@ -8942,6 +9002,7 @@ function floorOpts(F,keys,cur,inh){
   return {look:h,gr:gr,guide:g,at:at};
 }
 /* the folded "for the tiler" section: start point, shifts, and (for a room) the cuts at each wall */
+function dirPic(d){return '<svg class="dr" viewBox="0 0 20 20" aria-hidden="true"><rect '+(d==='x'?'x="1.500" y="6" width="17" height="8"':'x="6" y="1.500" width="8" height="17"')+' rx="1.500"/></svg>';}
 var matGuideOpen=false;
 function guideBox(o,cuts,pic,fix){
   var warn=/⚠/.test(cuts||'');
@@ -8952,7 +9013,7 @@ function guideBox(o,cuts,pic,fix){
 function rowsOf(k){for(var i=0;i<MAT_ROWS.length;i++)if(MAT_ROWS[i].k===k)return MAT_ROWS[i].p;return [];}
 function kitRoom(r){return /מטבח/.test(r.label||'')||state.objs.some(function(o){if(o.type!=='rect'||o.kind==='room')return false;var x=o.x+o.w/2,y=o.y+o.h/2;return x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h&&(isTop(o)||/כיור מטבח|כיריים/.test(o.label||''));});}
 /* what a strip of samples is about */
-function swKey(e){var b=e.querySelector('button');return b?['data-ftv','data-mk','data-cp','data-ct','data-co','data-ck','data-cab'].map(function(a){return b.hasAttribute(a)?a+(a==='data-mk'?b.getAttribute(a):''):'';}).join(''):'';}
+function swKey(e){var b=e.querySelector('button');return b?['data-ftv','data-mk','data-fw','data-cp','data-ct','data-co','data-ck','data-cab'].map(function(a){return b.hasAttribute(a)?a+(a==='data-mk'||a==='data-fw'?b.getAttribute(a):''):'';}).join(''):'';}
 function renderMat(){
   if(MS.room)MS.room=hostId(MS.room);
   var MT=mats(),h='',rooms=roomRects().filter(function(q){return !partHost(q);});
@@ -9434,6 +9495,7 @@ $('matRows').addEventListener('click',function(e){
     else{setMat(ft,fv);setMat(ft==='wet'?'wetC':'floorC',null);}
     renderMat();return;
   }
+  if(t.hasAttribute('data-fw')){var fw=t.getAttribute('data-fw').split('|');finSet(fw[0],fw[1],t.getAttribute('data-v'));renderMat();return;}
   if(t.id==='joinPdf'){joinPdf();return;}
   if(t.id==='matFloorAll'){
     matBegin('floorAll');var fo=matRoot(),fa=floorOf({id:'',label:''},mats());
