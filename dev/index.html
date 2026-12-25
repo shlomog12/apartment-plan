@@ -508,7 +508,7 @@ button.danger{color:var(--sel)}
 @keyframes hl{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--sel) 45%,transparent)}}
 button.hl{animation:hl .6s ease 3;border-color:var(--sel)}
 /* ---------- 3D view: one row of tools, and panels as sheets ----------
-   #tdTools: the view (three joined buttons), a place for #vPhoto, colours, sun, and a menu with the rest.
+   #tdTools: the view (three joined buttons), colours, sun, and a menu with the rest (#vPhoto is there).
    A tool is <span class="ic">icon</span><span class="lb">label</span><span class="sb">short label for a phone</span>. */
 #tdTools{left:8px;right:8px;max-width:none;flex-wrap:nowrap;z-index:7;gap:6px}
 #tdTools .sb{display:none}
@@ -916,16 +916,16 @@ svg.dr{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
         <button id="vTop" type="button"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 13h7M11 4v5M11 13v3M11 20v-1M15 13h5"/></svg></span><span class="tx">מלמעלה</span></button>
         <button id="vIn" type="button"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.700"/><path d="M6.500 20v-3.500a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V20"/></svg></span><span class="tx">מבפנים</span></button>
       </div>
-      <button id="vPhoto" type="button" class="tl pri" aria-label="תמונה ריאליסטית" title="תמונה אחת באיכות של צילום, מהמקום שבו אתם עומדים"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.4" r="3.6"/></svg></span><span class="lb">תמונה ריאליסטית</span><span class="sb">תמונה</span></button>
       <button id="vMat" type="button" class="tl" aria-label="צבעים וחומרים" title="צבע וריצוף לכל הבית או לכל חדר בנפרד"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.5 0 2-1 1.6-2.1-.5-1.5.3-2.7 1.9-2.7h2.2c1.9 0 3.1-1.3 3.1-3.3C20.800 7 16.900 3.200 12 3.200z"/><circle class="f" cx="7.600" cy="12" r="1.200"/><circle class="f" cx="10" cy="7.800" r="1.200"/><circle class="f" cx="14.800" cy="7.800" r="1.200"/></svg></span><span class="lb">צבעים וחומרים</span><span class="sb">עיצוב</span></button>
       <button id="vSun" type="button" class="tl" aria-label="שמש וצפון" title="איפה הצפון, והשמש לפי תאריך ושעה"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2.200M12 19v2.200M2.800 12H5M19 12h2.200M5.500 5.500l1.600 1.600M16.900 16.900l1.600 1.600M5.500 18.500l1.600-1.600M16.900 7.100l1.600-1.600"/></svg></span><span class="lb">שמש וצפון</span><span class="sb">שמש</span></button>
-      <button id="vMore" type="button" class="tl" aria-label="עוד" aria-expanded="false" aria-controls="tdMore" title="דלתות, נוי, שכבות ושמירת תמונה"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5.500" cy="12" r="1.700"/><circle class="f" cx="12" cy="12" r="1.700"/><circle class="f" cx="18.500" cy="12" r="1.700"/></svg></span><span class="lb">עוד</span><span class="sb">עוד</span></button>
+      <button id="vMore" type="button" class="tl" aria-label="עוד" aria-expanded="false" aria-controls="tdMore" title="דלתות, נוי, שכבות, תמונה ריאליסטית ושמירת תמונה"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="5.500" cy="12" r="1.700"/><circle class="f" cx="12" cy="12" r="1.700"/><circle class="f" cx="18.500" cy="12" r="1.700"/></svg></span><span class="lb">עוד</span><span class="sb">עוד</span></button>
       <div class="tdmore" id="tdMore" role="group" aria-label="עוד" hidden>
         <button id="vDoors" type="button" class="on" title="פתיחה או סגירה של כל הדלתות. אפשר גם ללחוץ על דלת אחת">🚪 דלתות פתוחות</button>
         <button id="vDecor" type="button" title="וילונות, תמונות ועציצים להמחשה. הם לא חלק מהתוכנית">🪴 נוי</button>
         <button id="vPts" type="button" class="on" hidden title="הצג או הסתר את נקודות החשמל">⚡ חשמל</button>
         <button id="vPlumb" type="button" class="on" hidden title="הצג או הסתר את נקודות האינסטלציה">💧 אינסטלציה</button>
         <div class="ey" id="vEye" hidden><button type="button" data-ey="-10" aria-label="להנמיך את המבט">−</button><span id="vEyeT" role="status"></span><button type="button" data-ey="10" aria-label="להגביה את המבט">+</button></div>
+        <button id="vPhoto" type="button" title="תמונה אחת באיכות של צילום, מהמקום שבו אתם עומדים">📷 תמונה ריאליסטית</button>
         <button id="vPng" type="button">💾 שמור תמונה</button>
         <div class="zr"><button id="vZout" type="button" aria-label="הקטן">−</button><span>זום</span><button id="vZin" type="button" aria-label="הגדל">+</button></div>
       </div>
@@ -7087,7 +7087,7 @@ function phStart(w,h,spp,lensV){
 /* the screen: takes the picture, shows it as it clears up, saves or shares it */
 var PHO=null,PH_WIDE=true,PH_PX=[1.05e6,2e6],PH_RAYS=300;
 function phOpen(){
-  if(T.mode!=='inside'){tdMode('inside');flash('עמדו במקום שרוצים לצלם, הסתכלו לכיוון הנכון, ולחצו שוב על 📷',6000);return;}
+  if(T.mode!=='inside'){tdMode('inside');flashAct('עמדו במקום שרוצים לצלם','📷 לצלם',phOpen,30000);return;}
   if(!phOk()){flash('הדפדפן הזה לא תומך בתמונה ריאליסטית. אפשר לשמור תמונה רגילה');return;}
   tdStop();$('photo').hidden=false;$('phoX').focus();phShoot();
 }
@@ -8170,7 +8170,7 @@ var NEW_KEY='apt-new-3';
 var NEWS=[
   {i:'🪑',nw:1,t:'צבע לכל ארון, כיסאות בר וגובה מבט',d:'אי או ארון בצבע משלו, ידיות לשונית קטנות, דגם וצבע לכיסאות הבר, וגובה המצלמה ב"עוד". וגם פריט חדש: נישת קפה שעומדת על השיש.',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;openMat();matGo({},'kit');}},
   {i:'🗄',nw:1,t:'עורך חזיתות לארונות',d:'לכל ארון: כמה דלתות, מגירות ותאים פתוחים, ובאיזה רוחב. וגם תנורים, מקרר וקולט בנויים בתוך הארון.',a:'נסו',f:function(){setView('3d');if(view!=='3d')return;openMat();matGo({},'kit');}},
-  {i:'📷',nw:1,t:'תמונה ריאליסטית',d:'עומדים בחדר, לוחצים 📷, ותוך דקה או שתיים מקבלים תמונה באיכות של צילום, לשמירה ולשיתוף.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
+  {i:'📷',nw:1,t:'תמונה ריאליסטית',d:'עומדים בחדר, לוחצים עוד ואז 📷, ותוך דקה או שתיים מקבלים תמונה באיכות של צילום, לשמירה ולשיתוף.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
   {i:'🪴',nw:1,t:'אור וצללים אמיתיים',d:'האור חוזר מהקירות ומהרצפה, הצללים רכים, ויש מנורות, וילונות ותמונות להמחשה. 🪴 נוי בתפריט ⋯ מסתיר אותם.',a:'נסו',f:function(){setView('3d');if(view==='3d')tdMode('inside');}},
   {i:'🛋',nw:1,t:'רהיטים ואביזרים חדשים',d:'עציצים, שטיחים, מנורות, תמונות, מראות, טלוויזיה, מכשירי מטבח ועוד. בוחרים ב"+ ריהוט".',a:'נסו',f:function(){if(view!=='plan')setView('plan');openAdd();}},
   {i:'☀',nw:1,t:'שמש, צפון ונוף',d:'מסובבים את חץ הצפון, בוחרים תאריך ושעה, ורואים מאיפה השמש נכנסת לכל חדר.',a:'נסו',f:function(){setView('3d');if(view==='3d'){tdMode('inside');sunShow(true);}}},
